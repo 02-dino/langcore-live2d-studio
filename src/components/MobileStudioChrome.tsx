@@ -26,6 +26,7 @@ import {
   X,
   AlertCircle,
   CheckCircle2,
+  ZoomIn,
 } from 'lucide-react';
 import {
   EXPRESSION_PRESETS,
@@ -49,6 +50,7 @@ import { StudioSlider } from './StudioSlider';
 import { useI18n } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { BrandLinkWithGuide, GitHubLogoIcon, GITHUB_REPO_URL, XLogoIcon, X_POST_URL } from './BrandLinkWithGuide';
+import { PartPreviewModal } from './PartPreviewModal';
 
 export type MobileSheetId = 'expr' | 'tracking' | 'params' | 'parts' | 'physics' | null;
 type PartFilter = 'all' | 'face' | 'hair' | 'body' | 'accessory';
@@ -179,6 +181,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
   const { t, getModeLabel, getPartLabel } = useI18n();
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
+  const [previewPartId, setPreviewPartId] = useState<string | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
 
   const currentBgIdx = BG_CYCLE.findIndex((b) => b.id === renderOptions.backgroundStyle);
@@ -870,8 +873,11 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                           opacity: st.visible ? 1 : 0.52,
                         }}
                       >
-                        <div
-                          className="w-8 h-8 rounded-[8px] checker-backdrop overflow-hidden flex items-center justify-center shrink-0"
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPartId(part.id)}
+                          aria-label={t.previewLayer}
+                          className="w-9 h-9 rounded-[8px] checker-backdrop overflow-hidden flex items-center justify-center shrink-0 cursor-pointer"
                           style={{ border: '1px solid var(--md-sys-color-outline-variant)' }}
                         >
                           <img
@@ -879,9 +885,12 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                             alt={getPartLabel(part)}
                             className="max-w-full max-h-full object-contain"
                           />
-                        </div>
+                        </button>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1">
+                          <div
+                            onClick={() => setPreviewPartId(part.id)}
+                            className="flex items-center gap-1 cursor-pointer"
+                          >
                             <span className="text-[12px] font-medium truncate">
                               {getPartLabel(part)}
                             </span>
@@ -903,6 +912,18 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                             />
                           )}
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPartId(part.id)}
+                          aria-label={t.previewLayer}
+                          className="md3-interactive w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+                          style={{
+                            background: 'var(--md-sys-color-surface-container)',
+                            color: 'var(--md-sys-color-on-surface-variant)',
+                          }}
+                        >
+                          <ZoomIn className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => onChangePartState(part.id, { visible: !st.visible })}
@@ -1081,6 +1102,13 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           );
         })}
       </nav>
+
+      <PartPreviewModal
+        parts={sortedParts}
+        activePartId={previewPartId}
+        onSelectPart={setPreviewPartId}
+        onClose={() => setPreviewPartId(null)}
+      />
     </>
   );
 };

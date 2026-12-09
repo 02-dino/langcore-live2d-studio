@@ -9,6 +9,7 @@ import {
   Wind,
   ChevronDown,
   ChevronRight,
+  ZoomIn,
 } from 'lucide-react';
 import {
   PARAM_DEFINITIONS,
@@ -21,6 +22,7 @@ import {
 } from '../types/live2d';
 import { StudioSlider } from './StudioSlider';
 import { useI18n } from '../i18n/translations';
+import { PartPreviewModal } from './PartPreviewModal';
 
 type InspectorTab = 'params' | 'parts' | 'physics';
 type PartFilter = 'all' | 'face' | 'hair' | 'body' | 'accessory';
@@ -72,6 +74,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   const { t, getPartLabel } = useI18n();
   const [tab, setTab] = useState<InspectorTab>('params');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
+  const [previewPartId, setPreviewPartId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({
     brows: true,
     physics: true,
@@ -91,6 +94,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     : [];
 
   return (
+    <>
     <aside className="fixed top-[76px] bottom-3 right-3 z-20 w-[308px] rounded-[20px] hig-material flex flex-col overflow-hidden">
       {/* Segmented Inspector Tabs */}
       <div
@@ -267,17 +271,24 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div
-                      className="w-8.5 h-8.5 rounded-[9px] checker-backdrop overflow-hidden flex items-center justify-center shrink-0"
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPartId(part.id)}
+                      title={t.previewLayer}
+                      className="group relative w-9 h-9 rounded-[9px] checker-backdrop overflow-hidden flex items-center justify-center shrink-0 cursor-pointer"
                       style={{ border: '1px solid var(--md-sys-color-outline-variant)' }}
                     >
                       <img
                         src={part.src}
                         alt={getPartLabel(part)}
-                        className="max-w-full max-h-full object-contain"
+                        className="max-w-full max-h-full object-contain transition-transform group-hover:scale-110"
                       />
-                    </div>
-                    <div className="flex-1 min-w-0">
+                    </button>
+                    <div
+                      onClick={() => setPreviewPartId(part.id)}
+                      className="flex-1 min-w-0 cursor-pointer"
+                      title={t.previewLayer}
+                    >
                       <div className="flex items-center gap-1.5">
                         <span className="text-[12px] font-medium truncate">
                           {getPartLabel(part)}
@@ -293,6 +304,19 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         {part.clipBy && <span>· {t.maskBadge}</span>}
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPartId(part.id)}
+                      aria-label={t.previewLayer}
+                      title={t.previewLayer}
+                      className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+                      style={{
+                        background: 'var(--md-sys-color-surface-container)',
+                        color: 'var(--md-sys-color-on-surface-variant)',
+                      }}
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => onChangePartState(part.id, { visible: !st.visible })}
@@ -460,5 +484,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         )}
       </div>
     </aside>
+
+    <PartPreviewModal
+      parts={sortedParts}
+      activePartId={previewPartId}
+      onSelectPart={setPreviewPartId}
+      onClose={() => setPreviewPartId(null)}
+    />
+    </>
   );
 };

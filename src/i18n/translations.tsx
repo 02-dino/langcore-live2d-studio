@@ -138,6 +138,10 @@ export interface TranslationDict {
   xPostLabel: string;
   xPostTooltip: string;
   githubTooltip: string;
+  previewLayer: string;
+  previewBackdrop: string;
+  downloadPng: string;
+  fitView: string;
   // Param groups
   paramGroups: Record<ParamGroupId, string>;
   // Expressions
@@ -235,6 +239,10 @@ const ZH_CN: TranslationDict = {
   xPostLabel: '推文',
   xPostTooltip: '前往 X (Twitter) 查看讨论',
   githubTooltip: '查看 GitHub 开源仓库',
+  previewLayer: '放大预览图层',
+  previewBackdrop: '切换底色',
+  downloadPng: '下载 PNG',
+  fitView: '适配',
   paramGroups: {
     head: '头部',
     eyes: '眼部',
@@ -389,6 +397,10 @@ const ZH_TW: TranslationDict = {
   xPostLabel: '貼文',
   xPostTooltip: '前往 X (Twitter) 查看討論',
   githubTooltip: '查看 GitHub 開源倉庫',
+  previewLayer: '放大預覽圖層',
+  previewBackdrop: '切換底色',
+  downloadPng: '下載 PNG',
+  fitView: '適配',
   paramGroups: {
     head: '頭部',
     eyes: '眼部',
@@ -543,6 +555,10 @@ const EN: TranslationDict = {
   xPostLabel: 'X Post',
   xPostTooltip: 'View post on X (Twitter)',
   githubTooltip: 'View GitHub Repository',
+  previewLayer: 'Inspect Layer',
+  previewBackdrop: 'Backdrop',
+  downloadPng: 'Download PNG',
+  fitView: 'Fit',
   paramGroups: {
     head: 'Head',
     eyes: 'Eyes',
@@ -697,6 +713,10 @@ const JA: TranslationDict = {
   xPostLabel: 'X 投稿',
   xPostTooltip: 'X (Twitter) で投稿を見る',
   githubTooltip: 'GitHub リポジトリを見る',
+  previewLayer: 'レイヤー拡大プレビュー',
+  previewBackdrop: '背景切替',
+  downloadPng: 'PNG 保存',
+  fitView: '全体',
   paramGroups: {
     head: '頭部',
     eyes: '目',
@@ -851,6 +871,10 @@ const KO: TranslationDict = {
   xPostLabel: 'X 게시물',
   xPostTooltip: 'X (Twitter) 게시물 보기',
   githubTooltip: 'GitHub 저장소 보기',
+  previewLayer: '레이어 확대 미리보기',
+  previewBackdrop: '배경 전환',
+  downloadPng: 'PNG 저장',
+  fitView: '맞춤',
   paramGroups: {
     head: '머리',
     eyes: '눈',
