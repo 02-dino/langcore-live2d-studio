@@ -127,3 +127,14 @@ npx wrangler deploy
 - **X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
 
 If this project or Agent Skill inspired you, consider giving it a **Star** ⭐ — it really helps!
+
+---
+
+## Star History
+
+<a href="https://www.star-history.com/?type=date&amp;repos=Misakago%2Flangcore-live2d-studio">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date&amp;theme=dark" />
+    <img alt="GitHub Star History for LangCore Live2D Studio" src="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date" />
+  </picture>
+</a>
