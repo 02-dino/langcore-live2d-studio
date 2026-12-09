@@ -1,4 +1,6 @@
-<p align="center">
+<div align="center">
+
+<p>
   <a href="./README.md">English</a> ·
   <a href="./README.zh-CN.md">简体中文</a> ·
   <strong>日本語</strong> ·
@@ -6,6 +8,21 @@
 </p>
 
 # LangCore Live2D Studio（語核ちゃん）
+
+<p>
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-今すぐ試す-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" /></a>
+  <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-同梱-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
+</p>
+
+<p>
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/hero-banner.jpg" alt="LangCore Live2D Studio" width="100%" />
+  </a>
+</p>
+
+</div>
 
 **Nano Banana 3** による高精度パーツ分けと、公式 SDK 不要の独自 **WebGL2** エンジンで構築されたブラウザ完結型 Live2D スタジオです。1 枚のキャラクター設定画から **47 枚のピクセル精度 RGBA レイヤー**へ分解し、Physics3 多段振り子物理とローカル ARKit 52 リアルタイム顔認識を実現しています。
 

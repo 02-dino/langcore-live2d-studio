@@ -225,7 +225,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
         <div className="flex items-center gap-1.5 min-w-0">
           <BrandLinkWithGuide />
           <span
-            className="font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full flex items-center gap-1 shrink-0"
+            className="hidden sm:flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 shrink-0"
             style={{
               background: 'var(--md-sys-color-surface-container-high)',
               color: 'var(--md-sys-color-on-surface-variant)',
@@ -236,7 +236,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
             onClick={() =>

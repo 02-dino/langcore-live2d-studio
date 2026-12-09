@@ -1,4 +1,6 @@
-<p align="center">
+<div align="center">
+
+<p>
   <a href="./README.md">English</a> ·
   <strong>简体中文</strong> ·
   <a href="./README.ja.md">日本語</a> ·
@@ -6,6 +8,24 @@
 </p>
 
 # 语核酱 Live2D Studio
+
+**一张人设图 → 47 层 Live2D 拆件（Nano Banana 3）· 零 SDK WebGL2 · 本地 ARKit 52 隐私面捕**
+
+<p>
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/在线体验-立即试玩-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="在线体验" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" /></a>
+  <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-已内置-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
+  <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-展示推文-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
+</p>
+
+<p>
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/hero-banner.jpg" alt="语核酱 Live2D Studio — 一张图 47 层 Live2D" width="100%" />
+  </a>
+</p>
+
+</div>
 
 基于 **Nano Banana 3** 精细拆件与零官方 SDK 自研 **WebGL2** 引擎打造的纯浏览器端 Live2D 互动工作台，将一张角色设定图拆解为 **47 组像素级对齐的 RGBA 图层**，支持多段耦合摆锤物理与纯本地 ARKit 52 实时面捕。
 
@@ -15,14 +35,31 @@
 
 ---
 
+## 实机预览（桌面端 & 移动端）
+
+<table>
+  <tr>
+    <td width="72%" align="center">
+      <img src="./docs/studio-desktop.png" alt="桌面端 Live2D Studio" width="100%" /><br/>
+      <sub><strong>桌面端工作台</strong> — 47 拆件图层放大检视、Physics3 物理与本地 ARKit 52 面捕</sub>
+    </td>
+    <td width="28%" align="center">
+      <img src="./docs/studio-mobile.png" alt="移动端 Live2D Studio" width="100%" /><br/>
+      <sub><strong>移动端工作台</strong> — 多点触控手势与非阻塞悬浮抽屉</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 核心特性
 
 - **Nano Banana 3 47 层精细拆件**：每眼 7 层果冻眼结构（眼白 Stencil 蒙版、虹膜、双层高光、星星眼、上下睫毛、双眼皮、微笑闭眼）、6 层 AIUEO + VBridger 口腔、无耳脸模 + 反视差双耳 + 高视差鼻尖、分层刘海/侧发/后发/呆毛、发光机械猫耳、独立双臂、百褶裙摆与垂坠飘带。
 - **零 SDK 自研 WebGL2 2.5D 引擎**（`src/engine/`）：不依赖闭源 Cubism SDK；实现 4×4 三次贝塞尔曲面变形（FFD）、1D 贝塞尔路径变形、`Body → Neck → Head` 统一前向运动学（大幅转头零头颈错位），以及地道二次元渲染约定（**透眉、透眼、动态刘海额头投影**）。
 - **Physics3 耦合多段摆锤物理**（`src/engine/physics.ts`）：10 组耦合摆锤实时驱动刘海、三段侧发/后发、高弹呆毛、机械猫耳、2D 果冻眼高光晃动、外眼角睫毛微颤、百褶裙摆与机能飘带。
 - **纯本地隐私面捕**（`src/engine/faceTracker.ts`）：离线打包 MediaPipe Face Landmarker（ARKit 52）+ 逐通道 One-Euro 自适应滤波 + 麦克风音频口型 + **隐私模式**（隐藏摄像头画面，仅渲染暗色面部捕捉点云）。
+- **单图层独立放大预览**：点击任意拆件缩略图即可在灯箱中 `50%–500%` 缩放平移、切换亮暗透明棋盘格底色，并支持单层 PNG 下载。
 - **全端适配与 5 语言切换**：遵循 Material Design 3 + Apple HIG 毛玻璃设计规范，内置 **简体中文 / 繁體中文 / English / 日本語 / 한국어** 一键切换、明暗双主题、移动端多点触控捏合缩放与非阻塞半高抽屉。
-- **附带完整可复用 Agent Skill**：整套端到端工作流已封装在 [`.agents/skills/nb3-live2d-studio/SKILL.md`](./.agents/skills/nb3-live2d-studio/SKILL.md)，可供 AI Agent 直接复用并迁移到任意新角色。
 
 ---
 
@@ -62,29 +99,11 @@ npx wrangler deploy
 
 ---
 
-## 目录结构
-
-```text
-.
-├── .agents/skills/nb3-live2d-studio/  # 完整可复用的端到端 Agent Skill 与技术参考
-├── public/
-│   ├── model/                         # 语核酱 47 拆件 RGBA 纹理与 rig.json
-│   └── mediapipe/                     # 纯本地 MediaPipe Vision WASM 与人脸模型
-├── scripts/
-│   └── process_rig.mjs                # 像素对齐 RGBA 提取与清单生成脚本
-├── src/
-│   ├── engine/                        # WebGL2 渲染器、贝塞尔变形、Physics3 物理、面捕
-│   ├── components/                    # 桌面端与移动端 MD3 + Apple HIG 工作台界面
-│   ├── i18n/                          # 5 语言词典（简/繁/英/日/韩）
-│   └── types/                         # 模型清单、参数与表情预设定义
-└── wrangler.jsonc                     # Cloudflare Workers Static Assets 部署配置
-```
-
----
-
 ## 相关链接
 
 - **语核科技官网**：https://langcore.cn/?s=misaka
 - **Noumi（海外站）**：https://noumi.ai/?s=misaka
 - **在线体验**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
+
+如果这个项目或 Agent Skill 对你有启发，欢迎点个 **Star** ⭐ 支持一下！

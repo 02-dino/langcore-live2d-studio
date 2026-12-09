@@ -1,4 +1,6 @@
-<p align="center">
+<div align="center">
+
+<p>
   <a href="./README.md">English</a> ·
   <a href="./README.zh-CN.md">简体中文</a> ·
   <a href="./README.ja.md">日本語</a> ·
@@ -6,6 +8,21 @@
 </p>
 
 # LangCore Live2D Studio
+
+<p>
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-바로%20체험하기-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" /></a>
+  <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-포함-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
+</p>
+
+<p>
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/hero-banner.jpg" alt="LangCore Live2D Studio" width="100%" />
+  </a>
+</p>
+
+</div>
 
 **Nano Banana 3** 기반 정밀 레이어 분해와 공식 SDK 없는 자체 **WebGL2** 엔진으로 구현된 브라우저 네이티브 Live2D 스튜디오입니다. 단 한 장의 캐릭터 시트를 **47개의 픽셀 정렬 RGBA 파츠**로 분해하고, Physics3 다단 진자 물리 및 로컬 MediaPipe ARKit 52 실시간 페이스트래킹을 제공합니다.
 
