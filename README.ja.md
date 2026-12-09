@@ -12,6 +12,7 @@
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-今すぐ試す-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/Discussions-参加する-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="Discussions" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" /></a>
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-同梱-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
 </p>
@@ -94,4 +95,5 @@ npx wrangler deploy
 - **語核科技（LangCore Tech）公式サイト**：https://langcore.cn/?s=misaka
 - **Noumi（グローバル）**：https://noumi.ai/?s=misaka
 - **オンラインデモ**：https://langcore-live2d-studio.togetherconsider.workers.dev
+- **Discussions**：https://github.com/Misakago/langcore-live2d-studio/discussions
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347

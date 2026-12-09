@@ -1,0 +1,38 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        把一个还没长成功能的想法丢在这里。不需要完整方案，方向、场景、反例都可以。
+
+        Drop an idea that is not a spec yet. Direction, use case, or a counter-example is enough.
+  - type: textarea
+    id: spark
+    attributes:
+      label: 想法 / The idea
+      description: 你希望 Studio、引擎、拆件流程或 Agent Skill 往哪边长？
+      placeholder: 例如：给裙摆加风场、给面捕加表情预设、让 Skill 支持兽耳以外的结构……
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 更相关的方向 / Area
+      options:
+        - 拆件 / Nano Banana 3
+        - WebGL2 引擎与变形
+        - Physics3 物理
+        - ARKit 面捕 / 口型
+        - Studio UI（桌面或移动）
+        - Agent Skill 工作流
+        - 接入到自己的产品
+        - 还不确定 / Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么值得做 / Why it matters
+      description: 可选。你自己会怎么用？谁会因此多打开一次 Demo？
+    validations:
+      required: false

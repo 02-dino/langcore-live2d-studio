@@ -1,0 +1,30 @@
+title: "[Show] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        晒拆件、晒复刻、晒把语核酱嵌进自己页面的实验。半成品也欢迎。
+
+        Share a decomposition, a Skill remake, or a page you dropped the rig into. WIPs are welcome.
+  - type: textarea
+    id: what
+    attributes:
+      label: 你做了什么 / What did you make
+      description: 角色、层数、用了官方 Skill 还是自己改过引擎，随便写。
+    validations:
+      required: true
+  - type: textarea
+    id: surprise
+    attributes:
+      label: 哪一步最意外 / What surprised you
+      description: 拆件对齐、物理、面捕、口型、移动端手势……哪一块没按你预想走？
+    validations:
+      required: false
+  - type: input
+    id: link
+    attributes:
+      label: 链接 / Link
+      description: Demo、仓库、截图相册都可以。没有链接也可以先发文字。
+      placeholder: https://
+    validations:
+      required: false
