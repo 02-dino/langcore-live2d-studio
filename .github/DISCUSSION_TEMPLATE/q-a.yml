@@ -3,35 +3,33 @@ body:
   - type: markdown
     attributes:
       value: |
-        具体问题放这里。闲聊和脑洞请走 General / Ideas。
-
-        Specific questions belong here. Open-ended chat fits General / Ideas better.
+        Ask a concrete engineering question. Include the file, command, or browser you hit.
   - type: dropdown
     id: topic
     attributes:
-      label: 卡在哪 / Where it breaks
+      label: Area
       options:
-        - 本地运行 / npm run dev
-        - 拆件与 PNG 对齐
-        - WebGL2 渲染 / 遮罩
+        - Local run (`npm run dev`)
+        - `scripts/process_rig.mjs` / PNG alignment
+        - WebGL2 renderer / stencil / FFD
         - Physics3
-        - MediaPipe 面捕
+        - MediaPipe ARKit 52
         - Agent Skill
-        - Cloudflare 部署
-        - 其他 / Other
+        - wrangler / Cloudflare deploy
+        - Other
     validations:
       required: true
   - type: textarea
     id: question
     attributes:
-      label: 问题 / Question
-      description: 你做了什么、期望看到什么、实际看到什么。
+      label: Question
+      description: What you did, what you expected, what you got (logs, screenshots, layer names).
     validations:
       required: true
   - type: textarea
     id: env
     attributes:
-      label: 环境 / Environment
-      placeholder: 浏览器、桌面或手机、是否开了面捕……
+      label: Environment
+      placeholder: Browser + OS, desktop or mobile, face tracking on/off, Node version
     validations:
       required: false
