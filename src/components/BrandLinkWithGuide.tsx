@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Sparkles, X } from 'lucide-react';
 import { useI18n } from '../i18n/translations';
 
-const GUIDE_STORAGE_KEY = 'langcore-studio-visit-guide-seen';
 export const LANGCORE_CN_URL = 'https://langcore.cn/?s=misaka';
 export const NOUMI_GLOBAL_URL = 'https://noumi.ai/?s=misaka';
 export const X_POST_URL = 'https://x.com/misakagogogo/status/2130546112713179347';
@@ -36,11 +35,6 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = ({ suffix }
   const targetUrl = isChinese ? LANGCORE_CN_URL : NOUMI_GLOBAL_URL;
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(GUIDE_STORAGE_KEY) === '1') return;
-    } catch {
-      // ignore storage errors
-    }
     const timer = window.setTimeout(() => {
       setShowGuide(true);
     }, 850);
@@ -49,11 +43,6 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = ({ suffix }
 
   const dismiss = () => {
     setShowGuide(false);
-    try {
-      window.localStorage.setItem(GUIDE_STORAGE_KEY, '1');
-    } catch {
-      // ignore
-    }
   };
 
   return (
