@@ -35,6 +35,16 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 
 ---
 
+## Demo
+
+<p align="center">
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/demo-preview.gif" alt="LangCore Live2D Studio demo — Physics3 and ARKit 52 tracking" width="100%" />
+  </a>
+</p>
+
+---
+
 ## Studio Preview (Desktop & Mobile)
 
 <table>

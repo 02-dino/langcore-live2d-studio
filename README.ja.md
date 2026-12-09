@@ -32,6 +32,16 @@
 
 ---
 
+## デモ
+
+<p align="center">
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/demo-preview.gif" alt="LangCore Live2D Studio デモ — Physics3 と ARKit 52 顔認識" width="100%" />
+  </a>
+</p>
+
+---
+
 ## 主な特徴
 
 - **Nano Banana 3 による 47 レイヤー精密パーツ分け**：片目 7 層のぷるぷる瞳構造（白目ステンシルマスク・虹彩・二重ハイライト・星目・上下まつ毛・二重線・笑顔閉じ目）、6 層 AIUEO＋VBridger 口構造、耳なし顔ベース＋逆視差の耳＋高視差の鼻、多層ヘア、発光サイバー猫耳、独立した両腕、プリーツスカート、揺れるリボン。

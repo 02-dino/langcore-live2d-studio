@@ -32,6 +32,16 @@
 
 ---
 
+## 데모
+
+<p align="center">
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/demo-preview.gif" alt="LangCore Live2D Studio 데모 — Physics3 및 ARKit 52 페이스트래킹" width="100%" />
+  </a>
+</p>
+
+---
+
 ## 주요 기능
 
 - **Nano Banana 3 47파츠 정밀 분해**: 한쪽 눈당 7레이어 젤리 눈동자(스텐실 흰자 마스크, 홍채, 이중 하이라이트, 별빛 눈동자, 상/하 속눈썹, 쌍꺼풀, 미소 감은 눈), 6레이어 AIUEO + VBridger 입 구조, 귀 분리 얼굴 베이스 + 역/정 시차 귀·코, 다층 헤어, 발광 사이버 고양이 귀, 독립 양팔, 플리츠 스커트 및 리본.

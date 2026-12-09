@@ -35,6 +35,16 @@
 
 ---
 
+## 演示
+
+<p align="center">
+  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
+    <img src="./docs/demo-preview.gif" alt="语核酱 Live2D Studio 演示 — Physics3 与 ARKit 52 面捕" width="100%" />
+  </a>
+</p>
+
+---
+
 ## 实机预览（桌面端 & 移动端）
 
 <table>
