@@ -26,6 +26,21 @@
 
 ---
 
+## 재사용 가능한 Agent Skill (`nb3-live2d-studio`)
+
+이 저장소에는 실전 검증된 **Agent Skill**([`.agents/skills/nb3-live2d-studio/SKILL.md`](./.agents/skills/nb3-live2d-studio/SKILL.md))이 함께 포함되어 있습니다. Antigravity, Claude Code, Cursor 등 AI 코딩 에이전트가 이 스킬을 로드하면 **원하는 캐릭터 시트 1장**만으로 동일한 Zero-SDK WebGL2 Live2D Studio 파이프라인을 그대로 재현할 수 있습니다.
+
+- **메인 워크플로우**: [`.agents/skills/nb3-live2d-studio/SKILL.md`](./.agents/skills/nb3-live2d-studio/SKILL.md) — 6단계 제작 절차 및 품질 검증 기준.
+- **세부 기술 레퍼런스**:
+  - [`nb3-part-decomposition.md`](./.agents/skills/nb3-live2d-studio/references/nb3-part-decomposition.md) — 47파츠 계층 구조, Nano Banana 3 분해 프롬프트 및 `pngjs` 픽셀 정렬 추출.
+  - [`webgl2-rig-physics-anime.md`](./.agents/skills/nb3-live2d-studio/references/webgl2-rig-physics-anime.md) — Zero-SDK WebGL2 베지어 FFD, 하드웨어 스텐실 마스크, 목 분리/눈 왜곡 방지 및 앞머리 투과 눈썹·속눈썹.
+  - [`studio-ui-tracking-mobile.md`](./.agents/skills/nb3-live2d-studio/references/studio-ui-tracking-mobile.md) — MD3 + Apple HIG 데스크톱/모바일 UI, 로컬 MediaPipe ARKit 52 + One-Euro 필터 및 프라이버시 모드.
+  - [`packaging-qa-cloudflare.md`](./.agents/skills/nb3-live2d-studio/references/packaging-qa-cloudflare.md) — Zero-CDN 정적 번들링, Playwright WebGL 시각 QA 및 Cloudflare Workers 배포.
+
+**사용 방법**: `.agents/skills/nb3-live2d-studio/` 폴더를 내 프로젝트의 `.agents/skills/`(또는 전역 `~/.gemini/config/skills/`)로 복사한 뒤, 에이전트에게 캐릭터 설정화를 전달하며 `nb3-live2d-studio` 스킬을 따라 제작해 달라고 요청하세요.
+
+---
+
 ## 빠른 시작
 
 ```bash
