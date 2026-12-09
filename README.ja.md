@@ -1,0 +1,55 @@
+<p align="center">
+  <a href="./README.md">English</a> ·
+  <a href="./README.zh-CN.md">简体中文</a> ·
+  <strong>日本語</strong> ·
+  <a href="./README.ko.md">한국어</a>
+</p>
+
+# LangCore Live2D Studio（語核ちゃん）
+
+**Nano Banana 3** による高精度パーツ分けと、公式 SDK 不要の独自 **WebGL2** エンジンで構築されたブラウザ完結型 Live2D スタジオです。1 枚のキャラクター設定画から **47 枚のピクセル精度 RGBA レイヤー**へ分解し、Physics3 多段振り子物理とローカル ARKit 52 リアルタイム顔認識を実現しています。
+
+- **ライブデモ（PC / モバイル対応）**：https://langcore-live2d-studio.togetherconsider.workers.dev
+- **X（Twitter）紹介ポスト**：https://x.com/misakagogogo/status/2130546112713179347
+- **LangCore Tech（語核科技）/ Noumi について**：本作のキャラクターは **語核科技（LangCore Tech）** のマスコット「語核ちゃん」をもとに制作されています。AI エコシステムの詳細は [langcore.cn](https://langcore.cn/?s=misaka)（中国向け）または [noumi.ai](https://noumi.ai/?s=misaka)（グローバル向け）をご覧ください。
+
+---
+
+## 主な特徴
+
+- **Nano Banana 3 による 47 レイヤー精密パーツ分け**：片目 7 層のぷるぷる瞳構造（白目ステンシルマスク・虹彩・二重ハイライト・星目・上下まつ毛・二重線・笑顔閉じ目）、6 層 AIUEO＋VBridger 口構造、耳なし顔ベース＋逆視差の耳＋高視差の鼻、多層ヘア、発光サイバー猫耳、独立した両腕、プリーツスカート、揺れるリボン。
+- **ゼロ SDK の WebGL2 2.5D エンジン**（`src/engine/`）：クローズドな Cubism SDK を使わず、4×4 三次ベジェ曲面変形（FFD）、1D ベジェパス変形、統一された `Body → Neck → Head` 順運動学（首ズレ防止）、そしてアニメ特有の**透け眉・透けまつ毛・前髪ダイナミック影**を実装。
+- **Physics3 連結多段振り子物理**（`src/engine/physics.ts`）：前髪、3 段横髪・後髪、アホ毛、猫耳、瞳ハイライトの 2D 揺れ、目尻まつ毛、スカート、リボンを 10 系統の連成振り子で自然に制御。
+- **完全ローカル＆プライバシー配慮の顔認識**（`src/engine/faceTracker.ts`）：MediaPipe Face Landmarker（ARKit 52）をローカル同梱＋One-Euro 適応フィルタ＋音声リップシンク＋カメラ映像を隠して点群のみ表示する**プライバシーモード**搭載。
+- **PC / モバイル完全対応＆ 5 言語 UI**：Material Design 3 ＋ Apple HIG のすりガラス UI、**简体中文 / 繁體中文 / English / 日本語 / 한국어** 切替、ライト/ダークテーマ、マルチタッチ操作に対応。
+- **再利用可能な Agent Skill 同梱**：制作パイプライン全体を [`.agents/skills/nb3-live2d-studio/SKILL.md`](./.agents/skills/nb3-live2d-studio/SKILL.md) にパッケージ化しています。
+
+---
+
+## クイックスタート
+
+```bash
+npm install
+npm run dev
+```
+
+外部 CDN 依存ゼロの静的バンドルをビルド：
+
+```bash
+npm run build
+```
+
+Cloudflare Workers Static Assets へデプロイ：
+
+```bash
+npx wrangler deploy
+```
+
+---
+
+## 関連リンク
+
+- **語核科技（LangCore Tech）公式サイト**：https://langcore.cn/?s=misaka
+- **Noumi（グローバル）**：https://noumi.ai/?s=misaka
+- **オンラインデモ**：https://langcore-live2d-studio.togetherconsider.workers.dev
+- **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
