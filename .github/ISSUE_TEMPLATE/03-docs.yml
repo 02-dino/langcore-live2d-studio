@@ -1,5 +1,5 @@
 name: 📚 Docs / Agent Skill / 文档
-description: Errors or gaps in README, LIVE2D_BEST_PRACTICES.md or the nb3-live2d-studio skill. 文档或技能说明问题。
+description: Errors or gaps in README, docs/LIVE2D_BEST_PRACTICES.md or the nb3-live2d-studio skill. 文档或技能说明问题。
 title: "[Docs]: "
 labels: ["documentation", "status: needs triage"]
 body:

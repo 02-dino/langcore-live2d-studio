@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { DEFAULT_CHARACTER_ID } from '../characters/registry';
 import type {
   PetBridgeMessage,
   PetCommandAction,
@@ -11,7 +12,7 @@ export const UNAVAILABLE_PET_STATUS: PetRuntimeStatus = {
   open: false,
   visible: false,
   clickThroughLocked: false,
-  characterId: 'langcore',
+  characterId: DEFAULT_CHARACTER_ID,
   webcamActive: false,
   audioActive: false,
   electronAvailable: false,
@@ -45,7 +46,7 @@ export async function fetchPetStatus(): Promise<PetRuntimeStatus> {
       open: Boolean(data.open),
       visible: Boolean(data.visible),
       clickThroughLocked: Boolean(data.clickThroughLocked),
-      characterId: typeof data.characterId === 'string' ? data.characterId : 'langcore',
+      characterId: typeof data.characterId === 'string' ? data.characterId : DEFAULT_CHARACTER_ID,
       webcamActive: Boolean(data.webcamActive),
       audioActive: Boolean(data.audioActive),
       electronAvailable: data.electronAvailable !== false,

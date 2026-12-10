@@ -7,6 +7,7 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
+import type { CharacterRenderConfig } from '../characters/types';
 import type { ParamValues, RenderOptions, RigManifest } from '../types/live2d';
 import { Live2DWebGLRenderer } from '../engine/webglRenderer';
 import {
@@ -23,6 +24,7 @@ import { useI18n } from '../i18n/translations';
 export interface MiniStagePipViewProps {
   pipWindow: Window;
   manifest: RigManifest | null;
+  renderConfig?: CharacterRenderConfig;
   partStates: Record<string, { visible: boolean; opacity: number }>;
   showMeshWireframe: boolean;
   webcamActive: boolean;
@@ -39,6 +41,7 @@ export interface MiniStagePipViewProps {
 export const MiniStagePipView: React.FC<MiniStagePipViewProps> = ({
   pipWindow,
   manifest,
+  renderConfig,
   partStates,
   showMeshWireframe,
   webcamActive,
@@ -140,7 +143,7 @@ export const MiniStagePipView: React.FC<MiniStagePipViewProps> = ({
 
     setRigLoading(true);
     void renderer
-      .loadRig(manifest)
+      .loadRig(manifest, renderConfig)
       .then(() => {
         if (cancelled) return;
         renderer.updatePartState(partStatesRef.current);
@@ -155,7 +158,7 @@ export const MiniStagePipView: React.FC<MiniStagePipViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [manifest]);
+  }, [manifest, renderConfig]);
 
   // Sync part visibility/opacity changes in real time
   useEffect(() => {

@@ -1,16 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createDefaultParams,
-  STUDIO_CHARACTERS,
   type FaceTrackingConfig,
   type ParamId,
   type ParamValues,
   type PhysicsConfig,
   type RenderOptions,
-  type RigManifest,
   type TrackingMode,
   type TrackingTelemetry,
 } from './types/live2d';
+import {
+  CHARACTER_PACKS,
+  DEFAULT_CHARACTER_ID,
+  findCharacterPack,
+  getCharacterPack,
+  resolvePackCopy,
+} from './characters/registry';
+import { parseRigManifest } from './characters/parseRig';
 import type {
   PetBridgeMessage,
   PetCharacterOption,
@@ -81,8 +87,8 @@ function lerp(a: number, b: number, t: number): number {
 
 function getInitialCharacterId(): string {
   const param = new URLSearchParams(window.location.search).get('character');
-  if (param) return param;
-  return STUDIO_CHARACTERS[0]?.id ?? 'langcore';
+  const matched = findCharacterPack(param ?? undefined);
+  return matched?.id ?? DEFAULT_CHARACTER_ID;
 }
 
 function charactersEqual(a: PetCharacterOption[], b: PetCharacterOption[]): boolean {
@@ -103,16 +109,16 @@ function pointInElement(el: HTMLElement | null, x: number, y: number, pad = 6): 
 }
 
 export function PetApp() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   const defaultCharacters = useMemo<PetCharacterOption[]>(
     () =>
-      STUDIO_CHARACTERS.map((c) => ({
+      CHARACTER_PACKS.map((c) => ({
         id: c.id,
-        name: t.charNames[c.id]?.name ?? c.name,
+        name: resolvePackCopy(c, locale).name,
         rigUrl: c.rigUrl,
       })),
-    [t]
+    [locale]
   );
 
   const [characters, setCharacters] = useState<PetCharacterOption[]>(defaultCharacters);
@@ -326,13 +332,15 @@ export function PetApp() {
     async function loadRig() {
       setLoading(true);
       try {
+        const pack = findCharacterPack(characterId) ?? getCharacterPack(DEFAULT_CHARACTER_ID);
         const res = await fetch(activeRigUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const manifest: RigManifest = await res.json();
+        const rawJson: unknown = await res.json();
+        const data = parseRigManifest(rawJson, pack.id);
         if (cancelled) return;
         physicsRef.current.reset();
         if (rendererRef.current) {
-          await rendererRef.current.loadRig(manifest);
+          await rendererRef.current.loadRig(data, pack.render);
           if (!cancelled && Object.keys(partStatesRef.current).length > 0) {
             rendererRef.current.updatePartState(partStatesRef.current);
           }
@@ -348,7 +356,7 @@ export function PetApp() {
     return () => {
       cancelled = true;
     };
-  }, [activeRigUrl]);
+  }, [activeRigUrl, characterId]);
 
   // Apply synced state from Studio WebUI
   const applySyncState = useCallback(

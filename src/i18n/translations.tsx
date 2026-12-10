@@ -4,7 +4,6 @@ import type {
   ParamGroupId,
   ParamId,
   RenderOptions,
-  StudioCharacter,
   TrackingMode,
 } from '../types/live2d';
 
@@ -60,7 +59,18 @@ export interface TranslationDict {
   bgDark: string;
   bgTransparent: string;
   bgChroma: string;
+  bgImage: string;
   switchBg: string;
+  uploadBg: string;
+  music: string;
+  musicDefault: string;
+  musicCustom: string;
+  musicUpload: string;
+  musicOff: string;
+  musicPromptTitle: string;
+  musicPromptBody: string;
+  musicPromptOn: string;
+  musicPromptOff: string;
   recenter: string;
   zoomIn: string;
   zoomOut: string;
@@ -92,6 +102,25 @@ export interface TranslationDict {
   smoothing: string;
   headGain: string;
   exprGain: string;
+  // iPhone VTS & OBS sync
+  sourceWebcam: string;
+  sourceIphoneVts: string;
+  iphoneIpLabel: string;
+  iphoneIpPlaceholder: string;
+  iphoneConnecting: string;
+  iphoneConnect: string;
+  iphoneDisconnect: string;
+  iphoneWaitingData: string;
+  copyObsUrl: string;
+  iphoneBridgeLocalOnly: string;
+  toastIphoneNeedIp: string;
+  toastIphoneInvalidIp: string;
+  toastIphoneRequested: string;
+  toastIphoneDisconnected: string;
+  toastIphoneConnectFailed: string;
+  toastObsUrlCopied: string;
+  shareLink: string;
+  toastShareCopied: string;
   // Inspector tabs & labels
   controlPanel: string;
   closePanel: string;
@@ -143,13 +172,50 @@ export interface TranslationDict {
   guideDesc: string;
   guideCta: string;
   guideDismiss: string;
+  guideDontShow: string;
+  onlineCount: string;
   xPostLabel: string;
   xPostTooltip: string;
+  biliLabel: string;
+  biliTooltip: string;
+  qqLabel: string;
+  qqTooltip: string;
+  discordLabel: string;
+  discordTooltip: string;
   githubTooltip: string;
   previewLayer: string;
   previewBackdrop: string;
   downloadPng: string;
   fitView: string;
+  // Multi-character switcher
+  switchCharacter: string;
+  characterRoster: string;
+  characterActive: string;
+  characterSwitched: string;
+  characterNoLedHint: string;
+  // Command palette
+  commandPalette: string;
+  commandSearchPlaceholder: string;
+  commandEmpty: string;
+  commandHint: string;
+  commandGroupActions: string;
+  commandGroupCharacters: string;
+  commandGroupExpressions: string;
+  commandGroupModes: string;
+  // Undo / Redo
+  undo: string;
+  redo: string;
+  toastUndone: string;
+  toastRedone: string;
+  nothingToUndo: string;
+  nothingToRedo: string;
+  // Contextual hints
+  contextHintTitle: string;
+  contextHintCursor: string;
+  contextHintManual: string;
+  contextHintDemo: string;
+  contextHintWebcam: string;
+  contextHintCharacter: string;
   // Desktop Pet mode
   petMode: string;
   petRunning: string;
@@ -189,8 +255,6 @@ export interface TranslationDict {
   paramGroups: Record<ParamGroupId, string>;
   // Expressions
   exprNames: Record<string, string>;
-  // Characters
-  charNames: Record<StudioCharacter['id'], { name: string; studioTitle: string }>;
   // Params
   paramLabels: Record<ParamId, string>;
 }
@@ -210,7 +274,18 @@ const ZH_CN: TranslationDict = {
   bgDark: '暗夜',
   bgTransparent: '透明',
   bgChroma: '绿幕',
+  bgImage: '图片',
+  uploadBg: '上传背景',
   switchBg: '切换背景',
+  music: '音乐',
+  musicDefault: '默认音乐',
+  musicCustom: '自定义音乐',
+  musicUpload: '上传音乐',
+  musicOff: '关闭',
+  musicPromptTitle: '开启背景音乐？',
+  musicPromptBody: '默认音乐会循环播放，可以随时在工具栏关掉。',
+  musicPromptOn: '开启',
+  musicPromptOff: '暂不',
   recenter: '居中',
   zoomIn: '放大画布',
   zoomOut: '缩小画布',
@@ -240,6 +315,24 @@ const ZH_CN: TranslationDict = {
   smoothing: '平滑度',
   headGain: '头部增益',
   exprGain: '表情增益',
+  sourceWebcam: '摄像头',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 局域网 IP',
+  iphoneIpPlaceholder: '例如 192.168.1.105',
+  iphoneConnecting: '正在连接...',
+  iphoneConnect: '连接 iPhone 面捕',
+  iphoneDisconnect: '断开 iPhone',
+  iphoneWaitingData: '等待 iPhone 数据 (点此断开)',
+  copyObsUrl: '复制 OBS 透明源链接',
+  iphoneBridgeLocalOnly: 'iPhone UDP 桥接需在本地运行 npm run dev / preview 使用',
+  toastIphoneNeedIp: '请先输入 iPhone 局域网 IP',
+  toastIphoneInvalidIp: '请输入有效的 IPv4 地址（例如 192.168.1.105）',
+  toastIphoneRequested: '已请求 iPhone 面捕，请保持 VTube Studio 在前台',
+  toastIphoneDisconnected: '已断开 iPhone 面捕',
+  toastIphoneConnectFailed: '连接 iPhone 失败',
+  toastObsUrlCopied: '已复制 OBS 透明源链接',
+  shareLink: '分享',
+  toastShareCopied: '链接已复制',
   controlPanel: '控制面板',
   closePanel: '收起面板',
   tabParams: '参数',
@@ -285,15 +378,48 @@ const ZH_CN: TranslationDict = {
   toastViewReset: '视角已居中',
   guideTitle: '探索 LangCore 语核',
   guideDesc: '了解语核酱背后的 AI 生态与产品',
-  guideCta: '去看看',
+  guideCta: '语核',
   guideDismiss: '关闭引导',
+  guideDontShow: '下次不再弹出',
+  onlineCount: '{n} 人在线',
   xPostLabel: '推文',
   xPostTooltip: '前往 X (Twitter) 查看讨论',
+  biliLabel: 'B站',
+  biliTooltip: '前往 Bilibili 观看演示视频',
+  qqLabel: 'QQ群',
+  qqTooltip: '加入 langcore-live2d-studio 交流群',
+  discordLabel: 'Discord',
+  discordTooltip: '加入 Discord',
   githubTooltip: '查看 GitHub 开源仓库',
   previewLayer: '放大预览图层',
   previewBackdrop: '切换底色',
   downloadPng: '下载 PNG',
   fitView: '适配',
+  switchCharacter: '切换角色',
+  characterRoster: '角色列表',
+  characterActive: '当前',
+  characterSwitched: '已切换至',
+  characterNoLedHint: '该角色无霓虹灯效部件',
+  commandPalette: '命令面板',
+  commandSearchPlaceholder: '搜索操作、表情、角色或参数…',
+  commandEmpty: '未找到匹配的命令',
+  commandHint: '按 ⌘K / Ctrl+K 打开命令面板',
+  commandGroupActions: '快捷操作',
+  commandGroupCharacters: '角色切换',
+  commandGroupExpressions: '表情预设',
+  commandGroupModes: '追踪模式',
+  undo: '撤销',
+  redo: '重做',
+  toastUndone: '已撤销',
+  toastRedone: '已重做',
+  nothingToUndo: '暂无可撤销操作',
+  nothingToRedo: '暂无可重做操作',
+  contextHintTitle: '提示',
+  contextHintCursor: '移动光标引导视线与头部，拖拽画布平移、滚轮缩放',
+  contextHintManual: '在右侧面板精调参数',
+  contextHintDemo: '正在自动演示呼吸、视线游移与微表情',
+  contextHintWebcam: '纯本地面捕与音捕，视频流仅在浏览器内处理',
+  contextHintCharacter: '支持实时热切换角色并自动匹配专属物理效果',
   petMode: '桌宠',
   petRunning: '桌宠运行中',
   petStageTitle: '桌宠正在桌面运行',
@@ -345,9 +471,6 @@ const ZH_CN: TranslationDict = {
     surprised: '星芒惊喜',
     smug: '得意坏笑',
   },
-  charNames: {
-    langcore: { name: '语核酱', studioTitle: '语核酱 Studio' },
-  },
   paramLabels: {
     ParamAngleX: '左右转 (X)',
     ParamAngleY: '上下抬 (Y)',
@@ -391,6 +514,7 @@ const ZH_CN: TranslationDict = {
     ParamLashWiggle: '睫毛微颤',
     ParamSkirtSway: '裙摆物理',
     ParamRibbonSway: '飘带物理',
+    ParamTailSway: '鲸鱼尾摆',
   },
 };
 
@@ -409,7 +533,18 @@ const ZH_TW: TranslationDict = {
   bgDark: '暗夜',
   bgTransparent: '透明',
   bgChroma: '綠幕',
+  bgImage: '圖片',
+  uploadBg: '上傳背景',
   switchBg: '切換背景',
+  music: '音樂',
+  musicDefault: '預設音樂',
+  musicCustom: '自訂音樂',
+  musicUpload: '上傳音樂',
+  musicOff: '關閉',
+  musicPromptTitle: '開啟背景音樂？',
+  musicPromptBody: '預設音樂會循環播放，可以隨時在工具列關掉。',
+  musicPromptOn: '開啟',
+  musicPromptOff: '暫不',
   recenter: '置中',
   zoomIn: '放大畫布',
   zoomOut: '縮小畫布',
@@ -439,6 +574,24 @@ const ZH_TW: TranslationDict = {
   smoothing: '平滑度',
   headGain: '頭部增益',
   exprGain: '表情增益',
+  sourceWebcam: '攝影機',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 區域網路 IP',
+  iphoneIpPlaceholder: '例如 192.168.1.105',
+  iphoneConnecting: '連線中...',
+  iphoneConnect: '連線 iPhone 面捕',
+  iphoneDisconnect: '中斷 iPhone',
+  iphoneWaitingData: '等待 iPhone 資料 (點此中斷)',
+  copyObsUrl: '複製 OBS 透明來源連結',
+  iphoneBridgeLocalOnly: 'iPhone UDP 橋接需在本地執行 npm run dev / preview 使用',
+  toastIphoneNeedIp: '請先輸入 iPhone 區域網路 IP',
+  toastIphoneInvalidIp: '請輸入有效的 IPv4 位址（例如 192.168.1.105）',
+  toastIphoneRequested: '已請求 iPhone 面捕，請保持 VTube Studio 在前景',
+  toastIphoneDisconnected: '已中斷 iPhone 面捕',
+  toastIphoneConnectFailed: '連線 iPhone 失敗',
+  toastObsUrlCopied: '已複製 OBS 透明來源連結',
+  shareLink: '分享',
+  toastShareCopied: '連結已複製',
   controlPanel: '控制面板',
   closePanel: '收合面板',
   tabParams: '參數',
@@ -484,15 +637,48 @@ const ZH_TW: TranslationDict = {
   toastViewReset: '視角已置中',
   guideTitle: '探索 LangCore 語核',
   guideDesc: '了解語核醬背後的 AI 生態與產品',
-  guideCta: '去看看',
+  guideCta: '語核',
   guideDismiss: '關閉引導',
+  guideDontShow: '下次不再彈出',
+  onlineCount: '{n} 人在線',
   xPostLabel: '貼文',
   xPostTooltip: '前往 X (Twitter) 查看討論',
+  biliLabel: 'B站',
+  biliTooltip: '前往 Bilibili 觀看演示影片',
+  qqLabel: 'QQ群',
+  qqTooltip: '加入 langcore-live2d-studio 交流群',
+  discordLabel: 'Discord',
+  discordTooltip: '加入 Discord',
   githubTooltip: '查看 GitHub 開源倉庫',
   previewLayer: '放大預覽圖層',
   previewBackdrop: '切換底色',
   downloadPng: '下載 PNG',
   fitView: '適配',
+  switchCharacter: '切換角色',
+  characterRoster: '角色列表',
+  characterActive: '目前',
+  characterSwitched: '已切換至',
+  characterNoLedHint: '此角色無霓虹燈效部件',
+  commandPalette: '命令面板',
+  commandSearchPlaceholder: '搜尋操作、表情、角色或參數…',
+  commandEmpty: '找不到相符的命令',
+  commandHint: '按 ⌘K / Ctrl+K 開啟命令面板',
+  commandGroupActions: '快捷操作',
+  commandGroupCharacters: '角色切換',
+  commandGroupExpressions: '表情預設',
+  commandGroupModes: '追蹤模式',
+  undo: '復原',
+  redo: '重做',
+  toastUndone: '已復原',
+  toastRedone: '已重做',
+  nothingToUndo: '暫無可復原操作',
+  nothingToRedo: '暫無可重做操作',
+  contextHintTitle: '提示',
+  contextHintCursor: '移動游標引導視線與頭部，拖曳畫布平移、滾輪縮放',
+  contextHintManual: '在右側面板微調參數',
+  contextHintDemo: '正在自動展示呼吸、視線游移與微表情',
+  contextHintWebcam: '純本機面捕與音捕，視訊串流僅在瀏覽器內處理',
+  contextHintCharacter: '支援即時熱切換角色並自動匹配專屬物理效果',
   petMode: '桌寵',
   petRunning: '桌寵執行中',
   petStageTitle: '桌寵正在桌面執行',
@@ -544,9 +730,6 @@ const ZH_TW: TranslationDict = {
     surprised: '星芒驚喜',
     smug: '得意壞笑',
   },
-  charNames: {
-    langcore: { name: '語核醬', studioTitle: '語核醬 Studio' },
-  },
   paramLabels: {
     ParamAngleX: '左右轉 (X)',
     ParamAngleY: '上下抬 (Y)',
@@ -590,6 +773,7 @@ const ZH_TW: TranslationDict = {
     ParamLashWiggle: '睫毛微顫',
     ParamSkirtSway: '裙襬物理',
     ParamRibbonSway: '飄帶物理',
+    ParamTailSway: '鯨魚尾擺',
   },
 };
 
@@ -608,7 +792,18 @@ const EN: TranslationDict = {
   bgDark: 'Dark',
   bgTransparent: 'Alpha',
   bgChroma: 'Green',
+  bgImage: 'Image',
+  uploadBg: 'Upload background',
   switchBg: 'Background',
+  music: 'Music',
+  musicDefault: 'Default music',
+  musicCustom: 'Custom music',
+  musicUpload: 'Upload music',
+  musicOff: 'Off',
+  musicPromptTitle: 'Play background music?',
+  musicPromptBody: 'The default track loops. You can turn it off from the toolbar anytime.',
+  musicPromptOn: 'Play',
+  musicPromptOff: 'Not now',
   recenter: 'Reset',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -638,6 +833,24 @@ const EN: TranslationDict = {
   smoothing: 'Smoothing',
   headGain: 'Head Gain',
   exprGain: 'Expr Gain',
+  sourceWebcam: 'Webcam',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone LAN IP',
+  iphoneIpPlaceholder: 'e.g. 192.168.1.105',
+  iphoneConnecting: 'Connecting...',
+  iphoneConnect: 'Connect iPhone',
+  iphoneDisconnect: 'Disconnect',
+  iphoneWaitingData: 'Waiting for iPhone (Stop)',
+  copyObsUrl: 'Copy OBS Transparent URL',
+  iphoneBridgeLocalOnly: 'iPhone UDP bridge requires running locally via npm run dev / preview',
+  toastIphoneNeedIp: 'Enter your iPhone LAN IP first',
+  toastIphoneInvalidIp: 'Enter a valid IPv4 address (e.g. 192.168.1.105)',
+  toastIphoneRequested: 'Requested iPhone stream — keep VTube Studio open',
+  toastIphoneDisconnected: 'iPhone disconnected',
+  toastIphoneConnectFailed: 'Failed to connect to iPhone',
+  toastObsUrlCopied: 'OBS transparent URL copied',
+  shareLink: 'Share',
+  toastShareCopied: 'Link copied',
   controlPanel: 'Control panel',
   closePanel: 'Close panel',
   tabParams: 'Params',
@@ -683,15 +896,48 @@ const EN: TranslationDict = {
   toastViewReset: 'View recentered',
   guideTitle: 'Discover LangCore',
   guideDesc: 'Explore the AI ecosystem behind her',
-  guideCta: 'Visit',
+  guideCta: 'LangCore',
   guideDismiss: 'Dismiss',
+  guideDontShow: "Don't show again",
+  onlineCount: '{n} online',
   xPostLabel: 'X Post',
   xPostTooltip: 'View post on X (Twitter)',
+  biliLabel: 'Bili',
+  biliTooltip: 'Watch the demo on Bilibili',
+  qqLabel: 'QQ',
+  qqTooltip: 'Join the langcore-live2d-studio QQ group',
+  discordLabel: 'Discord',
+  discordTooltip: 'Join the Discord server',
   githubTooltip: 'View GitHub Repository',
   previewLayer: 'Inspect Layer',
   previewBackdrop: 'Backdrop',
   downloadPng: 'Download PNG',
   fitView: 'Fit',
+  switchCharacter: 'Switch Character',
+  characterRoster: 'Characters',
+  characterActive: 'Active',
+  characterSwitched: 'Switched to',
+  characterNoLedHint: 'This character has no LED accessory',
+  commandPalette: 'Command Palette',
+  commandSearchPlaceholder: 'Search actions, expressions, characters, or params…',
+  commandEmpty: 'No matching commands found',
+  commandHint: 'Press ⌘K / Ctrl+K for Command Palette',
+  commandGroupActions: 'Actions',
+  commandGroupCharacters: 'Characters',
+  commandGroupExpressions: 'Expressions',
+  commandGroupModes: 'Tracking Modes',
+  undo: 'Undo',
+  redo: 'Redo',
+  toastUndone: 'Undone',
+  toastRedone: 'Redone',
+  nothingToUndo: 'Nothing to undo',
+  nothingToRedo: 'Nothing to redo',
+  contextHintTitle: 'Studio Tip',
+  contextHintCursor: 'Move cursor to guide gaze & head; drag canvas to pan, scroll to zoom',
+  contextHintManual: 'Fine-tune sliders on the right',
+  contextHintDemo: 'Auto-playing idle breathing, gaze drift & subtle expressions',
+  contextHintWebcam: 'Local face & audio tracking — video never leaves your browser',
+  contextHintCharacter: 'Hot-swap characters with tailored physics rigs',
   petMode: 'Desktop Pet',
   petRunning: 'Pet Active',
   petStageTitle: 'Desktop Pet Is Running',
@@ -743,9 +989,6 @@ const EN: TranslationDict = {
     surprised: 'Starry',
     smug: 'Smug',
   },
-  charNames: {
-    langcore: { name: 'LangCore', studioTitle: 'LangCore Studio' },
-  },
   paramLabels: {
     ParamAngleX: 'Head Yaw (X)',
     ParamAngleY: 'Head Pitch (Y)',
@@ -789,6 +1032,7 @@ const EN: TranslationDict = {
     ParamLashWiggle: 'Lash Wiggle',
     ParamSkirtSway: 'Skirt Sway',
     ParamRibbonSway: 'Ribbon Sway',
+    ParamTailSway: 'Whale Tail',
   },
 };
 
@@ -807,7 +1051,18 @@ const JA: TranslationDict = {
   bgDark: 'ダーク',
   bgTransparent: '透過',
   bgChroma: 'クロマ',
+  bgImage: '画像',
+  uploadBg: '背景をアップロード',
   switchBg: '背景切替',
+  music: '音楽',
+  musicDefault: 'デフォルト',
+  musicCustom: 'カスタム',
+  musicUpload: '音楽をアップロード',
+  musicOff: 'オフ',
+  musicPromptTitle: 'BGMを再生しますか？',
+  musicPromptBody: 'デフォルトの曲がループします。ツールバーからいつでも止められます。',
+  musicPromptOn: '再生',
+  musicPromptOff: 'あとで',
   recenter: '中央',
   zoomIn: '拡大',
   zoomOut: '縮小',
@@ -837,6 +1092,24 @@ const JA: TranslationDict = {
   smoothing: 'スムージング',
   headGain: '頭部ゲイン',
   exprGain: '表情ゲイン',
+  sourceWebcam: 'カメラ',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone LAN IP',
+  iphoneIpPlaceholder: '例: 192.168.1.105',
+  iphoneConnecting: '接続中...',
+  iphoneConnect: 'iPhone に接続',
+  iphoneDisconnect: '切断',
+  iphoneWaitingData: 'iPhone 待機中 (切断)',
+  copyObsUrl: 'OBS 透過 URL をコピー',
+  iphoneBridgeLocalOnly: 'iPhone UDP 連携はローカルの npm run dev / preview で利用できます',
+  toastIphoneNeedIp: '先に iPhone の LAN IP を入力してください',
+  toastIphoneInvalidIp: '有効な IPv4 アドレスを入力してください',
+  toastIphoneRequested: 'iPhone に要求しました（VTube Studio を前面に保持）',
+  toastIphoneDisconnected: 'iPhone 接続を解除しました',
+  toastIphoneConnectFailed: 'iPhone への接続に失敗しました',
+  toastObsUrlCopied: 'OBS 透過 URL をコピーしました',
+  shareLink: '共有',
+  toastShareCopied: 'リンクをコピーしました',
   controlPanel: 'コントロールパネル',
   closePanel: 'パネルを閉じる',
   tabParams: 'パラメータ',
@@ -882,15 +1155,48 @@ const JA: TranslationDict = {
   toastViewReset: '表示を中央に戻しました',
   guideTitle: 'LangCore をチェック',
   guideDesc: '語核ちゃんの AI エコシステムを見る',
-  guideCta: '公式サイトへ',
+  guideCta: 'LangCore',
   guideDismiss: '閉じる',
+  guideDontShow: '次回から表示しない',
+  onlineCount: '{n} 人オンライン',
   xPostLabel: 'X 投稿',
   xPostTooltip: 'X (Twitter) で投稿を見る',
+  biliLabel: 'Bili',
+  biliTooltip: 'Bilibili でデモ動画を見る',
+  qqLabel: 'QQ',
+  qqTooltip: 'langcore-live2d-studio の QQ グループに参加',
+  discordLabel: 'Discord',
+  discordTooltip: 'Discord サーバーに参加',
   githubTooltip: 'GitHub リポジトリを見る',
   previewLayer: 'レイヤー拡大プレビュー',
   previewBackdrop: '背景切替',
   downloadPng: 'PNG 保存',
   fitView: '全体',
+  switchCharacter: 'キャラ切替',
+  characterRoster: 'キャラクター',
+  characterActive: '使用中',
+  characterSwitched: '切り替えました:',
+  characterNoLedHint: 'このキャラには発光パーツがありません',
+  commandPalette: 'コマンドパレット',
+  commandSearchPlaceholder: '操作・表情・キャラ・パラメータを検索…',
+  commandEmpty: '一致するコマンドがありません',
+  commandHint: '⌘K / Ctrl+K でコマンドパレットを開く',
+  commandGroupActions: 'クイック操作',
+  commandGroupCharacters: 'キャラ切替',
+  commandGroupExpressions: '表情プリセット',
+  commandGroupModes: 'トラッキングモード',
+  undo: '元に戻す',
+  redo: 'やり直す',
+  toastUndone: '元に戻しました',
+  toastRedone: 'やり直しました',
+  nothingToUndo: '元に戻せる操作はありません',
+  nothingToRedo: 'やり直せる操作はありません',
+  contextHintTitle: 'ヒント',
+  contextHintCursor: 'カーソルで視線と頭部を操作、ドラッグで移動、スクロールで拡大縮小',
+  contextHintManual: '右パネルでパラメータを微調整',
+  contextHintDemo: '呼吸・視線移動・自然な表情を自動再生中',
+  contextHintWebcam: 'ローカル顔認識・音声リップシンク対応（映像は端末内で処理）',
+  contextHintCharacter: 'キャラクターをリアルタイム切替＆専用物理を自動適用',
   petMode: 'デスクトップ',
   petRunning: 'ペット起動中',
   petStageTitle: 'デスクトップペット実行中',
@@ -942,9 +1248,6 @@ const JA: TranslationDict = {
     surprised: 'キラキラ',
     smug: 'ドヤ顔',
   },
-  charNames: {
-    langcore: { name: '語核ちゃん', studioTitle: 'LangCore Studio' },
-  },
   paramLabels: {
     ParamAngleX: '角度 X',
     ParamAngleY: '角度 Y',
@@ -988,6 +1291,7 @@ const JA: TranslationDict = {
     ParamLashWiggle: 'まつ毛揺れ',
     ParamSkirtSway: 'スカート揺れ',
     ParamRibbonSway: 'リボン揺れ',
+    ParamTailSway: 'クジラ尻尾',
   },
 };
 
@@ -1006,7 +1310,18 @@ const KO: TranslationDict = {
   bgDark: '다크',
   bgTransparent: '투명',
   bgChroma: '크로마',
+  bgImage: '이미지',
+  uploadBg: '배경 업로드',
   switchBg: '배경 전환',
+  music: '음악',
+  musicDefault: '기본 음악',
+  musicCustom: '사용자 음악',
+  musicUpload: '음악 업로드',
+  musicOff: '끄기',
+  musicPromptTitle: '배경 음악을 켤까요?',
+  musicPromptBody: '기본 곡이 반복 재생됩니다. 도구 모음에서 언제든 끌 수 있습니다.',
+  musicPromptOn: '켜기',
+  musicPromptOff: '나중에',
   recenter: '중앙',
   zoomIn: '확대',
   zoomOut: '축소',
@@ -1036,6 +1351,24 @@ const KO: TranslationDict = {
   smoothing: '부드러움',
   headGain: '머리 감도',
   exprGain: '표정 감도',
+  sourceWebcam: '웹캠',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 로컬 IP',
+  iphoneIpPlaceholder: '예: 192.168.1.105',
+  iphoneConnecting: '연결 중...',
+  iphoneConnect: 'iPhone 연결',
+  iphoneDisconnect: '연결 해제',
+  iphoneWaitingData: 'iPhone 대기 중 (중지)',
+  copyObsUrl: 'OBS 투명 소스 URL 복사',
+  iphoneBridgeLocalOnly: 'iPhone UDP 브리지는 로컬 npm run dev / preview 실행 시 사용할 수 있습니다',
+  toastIphoneNeedIp: '먼저 iPhone 로컬 IP를 입력하세요',
+  toastIphoneInvalidIp: '유효한 IPv4 주소를 입력하세요',
+  toastIphoneRequested: 'iPhone 트래킹 요청됨 (VTube Studio 활성화 유지)',
+  toastIphoneDisconnected: 'iPhone 연결 해제됨',
+  toastIphoneConnectFailed: 'iPhone 연결 실패',
+  toastObsUrlCopied: 'OBS 투명 소스 URL 복사됨',
+  shareLink: '공유',
+  toastShareCopied: '링크를 복사했습니다',
   controlPanel: '제어 패널',
   closePanel: '패널 닫기',
   tabParams: '파라미터',
@@ -1081,15 +1414,48 @@ const KO: TranslationDict = {
   toastViewReset: '화면 중앙 정렬됨',
   guideTitle: 'LangCore 살펴보기',
   guideDesc: '랑코어 AI 생태계와 제품을 만나보세요',
-  guideCta: '방문하기',
+  guideCta: 'LangCore',
   guideDismiss: '닫기',
+  guideDontShow: '다시 표시하지 않기',
+  onlineCount: '{n}명 접속 중',
   xPostLabel: 'X 게시물',
   xPostTooltip: 'X (Twitter) 게시물 보기',
+  biliLabel: 'Bili',
+  biliTooltip: 'Bilibili에서 데모 영상 보기',
+  qqLabel: 'QQ',
+  qqTooltip: 'langcore-live2d-studio QQ 그룹 참여',
+  discordLabel: 'Discord',
+  discordTooltip: 'Discord 서버 참여',
   githubTooltip: 'GitHub 저장소 보기',
   previewLayer: '레이어 확대 미리보기',
   previewBackdrop: '배경 전환',
   downloadPng: 'PNG 저장',
   fitView: '맞춤',
+  switchCharacter: '캐릭터 전환',
+  characterRoster: '캐릭터 목록',
+  characterActive: '사용 중',
+  characterSwitched: '전환됨:',
+  characterNoLedHint: '이 캐릭터는 발광 파츠가 없습니다',
+  commandPalette: '명령 팔레트',
+  commandSearchPlaceholder: '작업, 표정, 캐릭터, 파라미터 검색…',
+  commandEmpty: '일치하는 명령이 없습니다',
+  commandHint: '⌘K / Ctrl+K로 명령 팔레트 열기',
+  commandGroupActions: '빠른 작업',
+  commandGroupCharacters: '캐릭터 전환',
+  commandGroupExpressions: '표정 프리셋',
+  commandGroupModes: '트래킹 모드',
+  undo: '실행 취소',
+  redo: '다시 실행',
+  toastUndone: '실행 취소됨',
+  toastRedone: '다시 실행됨',
+  nothingToUndo: '되돌릴 작업이 없습니다',
+  nothingToRedo: '다시 실행할 작업이 없습니다',
+  contextHintTitle: '팁',
+  contextHintCursor: '커서로 시선과 머리를 움직이고, 드래그로 이동, 휠로 확대/축소',
+  contextHintManual: '오른쪽 패널에서 파라미터를 미세 조정하세요',
+  contextHintDemo: '대기 호흡, 시선 이동 및 자연스러운 표정을 자동 재생 중입니다',
+  contextHintWebcam: '로컬 페이스 및 오디오 트래킹 — 영상은 브라우저 내에서만 처리됩니다',
+  contextHintCharacter: '캐릭터를 실시간 전환하고 전용 물리 효과를 자동 적용합니다',
   petMode: '데스크톱 펫',
   petRunning: '펫 실행 중',
   petStageTitle: '데스크톱 펫이 실행 중입니다',
@@ -1141,9 +1507,6 @@ const KO: TranslationDict = {
     surprised: '반짝임',
     smug: '능글미소',
   },
-  charNames: {
-    langcore: { name: '랑코어', studioTitle: 'LangCore Studio' },
-  },
   paramLabels: {
     ParamAngleX: '고개 좌우 (X)',
     ParamAngleY: '고개 상하 (Y)',
@@ -1187,6 +1550,7 @@ const KO: TranslationDict = {
     ParamLashWiggle: '속눈썹 떨림',
     ParamSkirtSway: '치마 흔들림',
     ParamRibbonSway: '리본 흔들림',
+    ParamTailSway: '고래 꼬리',
   },
 };
 
@@ -1238,6 +1602,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (bg === 'studio') return t.bgStudio;
         if (bg === 'dark') return t.bgDark;
         if (bg === 'transparent') return t.bgTransparent;
+        if (bg === 'image') return t.bgImage;
         return t.bgChroma;
       },
       getModeLabel: (mode, compact = false) => {

@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ChevronDown,
+  ChevronUp,
   Crosshair,
   FlipHorizontal2,
   Mic,
@@ -11,22 +13,35 @@ import {
   CheckCircle2,
   Shield,
   Eye,
+  Smartphone,
+  Copy,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import {
   EXPRESSION_PRESETS,
   VOWEL_PRESETS,
   type FaceTrackingConfig,
+  type IPhoneBridgeStatus,
+  type TrackingSource,
   type TrackingTelemetry,
   type VowelPreset,
 } from '../types/live2d';
 import { StudioSlider } from './StudioSlider';
 import { useI18n } from '../i18n/translations';
+import type { CharacterPropSpec } from '../characters/types';
+import { resolvePropLabel } from '../characters/registry';
+import { useStudioExtras } from './studioI18nExtras';
 
 interface TrackingDockProps {
   activeExpressionId: string;
   onSelectExpression: (id: string) => void;
   activeVowelId: VowelPreset['id'] | null;
   onSelectVowel: (vowel: VowelPreset) => void;
+  characterProps: readonly CharacterPropSpec[];
+  partStates: Record<string, { visible: boolean; opacity: number }>;
+  onToggleProp: (propId: string) => void;
+  onToggleAllProps: (visible: boolean) => void;
   trackingConfig: FaceTrackingConfig;
   onChangeTrackingConfig: (patch: Partial<FaceTrackingConfig>) => void;
   telemetry: TrackingTelemetry;
@@ -37,13 +52,28 @@ interface TrackingDockProps {
   audioActive: boolean;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   overlayCanvasRef: React.RefObject<HTMLCanvasElement | null>;
+  trackingSource: TrackingSource;
+  onChangeTrackingSource: (src: TrackingSource) => void;
+  iphoneBridgeAvailable: boolean | null;
+  iphoneStatus: IPhoneBridgeStatus;
+  iphoneIpInput: string;
+  onChangeIphoneIpInput: (ip: string) => void;
+  iphonePortInput: string;
+  onChangeIphonePortInput: (port: string) => void;
+  iphoneConnecting: boolean;
+  onToggleIphoneConnect: () => void;
+  onCopyObsUrl: () => void;
 }
 
-export const TrackingDock: React.FC<TrackingDockProps> = ({
+export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
   activeExpressionId,
   onSelectExpression,
   activeVowelId,
   onSelectVowel,
+  characterProps,
+  partStates,
+  onToggleProp,
+  onToggleAllProps,
   trackingConfig,
   onChangeTrackingConfig,
   telemetry,
@@ -54,15 +84,42 @@ export const TrackingDock: React.FC<TrackingDockProps> = ({
   audioActive,
   videoRef,
   overlayCanvasRef,
+  trackingSource,
+  onChangeTrackingSource,
+  iphoneBridgeAvailable,
+  iphoneStatus,
+  iphoneIpInput,
+  onChangeIphoneIpInput,
+  iphonePortInput,
+  onChangeIphonePortInput,
+  iphoneConnecting,
+  onToggleIphoneConnect,
+  onCopyObsUrl,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const extras = useStudioExtras(locale);
+  const [expressionsOpen, setExpressionsOpen] = useState(true);
+  const [trackingOpen, setTrackingOpen] = useState(true);
+  const expressionName = t.exprNames[activeExpressionId] ?? activeExpressionId;
+  const trackingOn = telemetry.active;
+
   return (
-    <aside className="fixed top-[76px] bottom-3 left-3 z-20 w-[264px] flex flex-col gap-2.5 pointer-events-none">
-      {/* Section 1: Clean Expressions & AIUEO Vowels */}
+    <aside className="fixed top-[76px] bottom-[76px] left-3 z-20 w-[264px] max-w-[calc(100vw-1.5rem)] flex flex-col gap-2.5 pointer-events-none">
+      {expressionsOpen ? (
       <section className="pointer-events-auto rounded-[20px] hig-material p-3 flex flex-col gap-2.5">
         <div className="flex items-center gap-1.5">
           <Smile className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
-          <h2 className="text-[12.5px] font-semibold tracking-[-0.01em]">{t.expressions}</h2>
+          <h2 className="text-[12.5px] font-semibold tracking-[-0.01em] flex-1">{t.expressions}</h2>
+          <button
+            type="button"
+            onClick={() => setExpressionsOpen(false)}
+            aria-label={t.expressions}
+            title={t.expressions}
+            className="md3-interactive w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+            style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+          >
+            <ChevronUp className="w-3.5 h-3.5" />
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-1.5">
@@ -127,14 +184,96 @@ export const TrackingDock: React.FC<TrackingDockProps> = ({
             })}
           </div>
         </div>
-      </section>
 
-      {/* Section 2: Face Capture & Privacy Mode */}
+        {/* Declarative Character Props (progressive disclosure — hidden when pack declares none) */}
+        {characterProps.length > 0 && (() => {
+          const activeCount = characterProps.filter((p) => partStates[p.id]?.visible).length;
+          const allOn = activeCount === characterProps.length;
+          return (
+            <div
+              className="pt-2 border-t flex flex-col gap-1.5"
+              style={{ borderColor: 'var(--hig-separator)' }}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {extras.propsTitle}
+                  {activeCount > 0 ? ` (${activeCount}/${characterProps.length})` : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onToggleAllProps(!allOn)}
+                  className="md3-interactive px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer"
+                  style={{
+                    background: allOn
+                      ? 'var(--md-sys-color-secondary-container)'
+                      : 'var(--md-sys-color-primary-container)',
+                    color: allOn
+                      ? 'var(--md-sys-color-on-secondary-container)'
+                      : 'var(--md-sys-color-on-primary-container)',
+                  }}
+                >
+                  {allOn ? extras.propsAllOff : extras.propsAllOn}
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {characterProps.map((prop) => {
+                  const active = !!partStates[prop.id]?.visible;
+                  const label = resolvePropLabel(prop, locale);
+                  return (
+                    <button
+                      key={prop.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onToggleProp(prop.id)}
+                      title={label}
+                      className="md3-interactive h-7.5 px-2 rounded-[10px] text-[11px] font-medium cursor-pointer flex items-center gap-1.5 truncate"
+                      style={{
+                        background: active
+                          ? 'var(--md-sys-color-tertiary-container)'
+                          : 'var(--md-sys-color-surface-container)',
+                        color: active
+                          ? 'var(--md-sys-color-on-tertiary-container)'
+                          : 'var(--md-sys-color-on-surface)',
+                        border: active
+                          ? '1px solid var(--md-sys-color-tertiary)'
+                          : '1px solid var(--md-sys-color-outline-variant)',
+                      }}
+                    >
+                      <span className="text-[12.5px] leading-none shrink-0" aria-hidden="true">
+                        {prop.icon}
+                      </span>
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+      </section>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setExpressionsOpen(true)}
+          aria-label={t.expressions}
+          className="pointer-events-auto w-full h-11 px-3 rounded-[16px] hig-material flex items-center gap-2 cursor-pointer text-left shrink-0"
+          style={{ color: 'var(--md-sys-color-on-surface)' }}
+        >
+          <Smile className="w-3.5 h-3.5 shrink-0 text-[var(--md-sys-color-primary)]" />
+          <span className="text-[12px] font-semibold shrink-0">{t.expressions}</span>
+          <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            {expressionName}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 ml-auto shrink-0" />
+        </button>
+      )}
+
+      {trackingOpen ? (
       <section className="pointer-events-auto flex-1 min-h-0 rounded-[20px] hig-material p-3 flex flex-col gap-2 overflow-y-auto studio-scroll">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Video className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
-            <h2 className="text-[12.5px] font-semibold tracking-[-0.01em]">{t.tracking}</h2>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Video className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)] shrink-0" />
+            <h2 className="text-[12.5px] font-semibold tracking-[-0.01em] truncate">{t.tracking}</h2>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -160,12 +299,66 @@ export const TrackingDock: React.FC<TrackingDockProps> = ({
                 )}
               </span>
             )}
+            <button
+              type="button"
+              onClick={() => setTrackingOpen(false)}
+              aria-label={t.tracking}
+              title={t.tracking}
+              className="md3-interactive w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+              style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+            >
+              <ChevronUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* Camera / Privacy Landmarks Viewport */}
+        {/* Tracking Source Switcher: Local Webcam vs iPhone VTube Studio ARKit 52 */}
         <div
-          className="relative w-full aspect-[16/10] rounded-[13px] overflow-hidden shrink-0"
+          className="grid grid-cols-2 p-0.5 rounded-full gap-0.5 shrink-0"
+          style={{
+            background: 'var(--md-sys-color-surface-container-high)',
+            border: '1px solid var(--md-sys-color-outline-variant)',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => onChangeTrackingSource('webcam')}
+            className="md3-interactive h-7 rounded-full text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer"
+            style={{
+              background:
+                trackingSource === 'webcam' ? 'var(--md-sys-color-primary-container)' : 'transparent',
+              color:
+                trackingSource === 'webcam'
+                  ? 'var(--md-sys-color-on-primary-container)'
+                  : 'var(--md-sys-color-on-surface-variant)',
+            }}
+          >
+            <Video className="w-3 h-3" />
+            <span>{t.sourceWebcam}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeTrackingSource('iphone')}
+            className="md3-interactive h-7 rounded-full text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer"
+            style={{
+              background:
+                trackingSource === 'iphone' ? 'var(--md-sys-color-primary-container)' : 'transparent',
+              color:
+                trackingSource === 'iphone'
+                  ? 'var(--md-sys-color-on-primary-container)'
+                  : 'var(--md-sys-color-on-surface-variant)',
+            }}
+          >
+            <Smartphone className="w-3 h-3" />
+            <span>{t.sourceIphoneVts}</span>
+          </button>
+        </div>
+
+        {/* Camera / Privacy Landmarks Viewport (always mounted so webcam stream survives tab toggle) */}
+        <div
+          className={`relative w-full aspect-[16/10] rounded-[13px] overflow-hidden shrink-0 ${
+            trackingSource === 'iphone' ? 'hidden' : ''
+          }`}
           style={{
             background:
               telemetry.active && trackingConfig.privacyMode
@@ -223,6 +416,113 @@ export const TrackingDock: React.FC<TrackingDockProps> = ({
           )}
         </div>
 
+        {/* iPhone VTube Studio Direct UDP ARKit 52 Panel */}
+        {trackingSource === 'iphone' && (
+          <div
+            className="rounded-[13px] p-2.5 flex flex-col gap-2 shrink-0"
+            style={{
+              background: 'var(--md-sys-color-surface-container-low)',
+              border: '1px solid var(--md-sys-color-outline-variant)',
+            }}
+          >
+            <div className="flex items-center justify-between gap-1 text-[10.5px]">
+              <span className="font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                {t.iphoneIpLabel}
+              </span>
+              <span className="font-mono-num text-[10px] text-[var(--md-sys-color-on-surface-variant)]">
+                {iphoneStatus.pcIps[0]
+                  ? `PC ${iphoneStatus.pcIps[0]}`
+                  : `UDP ${iphoneStatus.listenPort || 11125}`}
+              </span>
+            </div>
+
+            {iphoneBridgeAvailable === false && (
+              <div
+                className="flex items-start gap-1.5 p-2 rounded-[10px] text-[10.5px] leading-snug"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-high)',
+                  color: 'var(--md-sys-color-on-surface-variant)',
+                }}
+              >
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--md-sys-color-primary)]" />
+                <span>{t.iphoneBridgeLocalOnly}</span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={iphoneIpInput}
+                onChange={(e) => onChangeIphoneIpInput(e.target.value)}
+                placeholder={t.iphoneIpPlaceholder}
+                className="flex-1 min-w-0 h-8 px-2.5 rounded-[10px] text-[12px] font-mono-num outline-none"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-lowest)',
+                  color: 'var(--md-sys-color-on-surface)',
+                  border: '1px solid var(--md-sys-color-outline-variant)',
+                }}
+              />
+              <input
+                type="text"
+                value={iphonePortInput}
+                onChange={(e) => onChangeIphonePortInput(e.target.value)}
+                placeholder="21412"
+                aria-label="iPhone UDP Port"
+                className="w-[58px] h-8 px-2 rounded-[10px] text-[11.5px] font-mono-num text-center outline-none shrink-0"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-lowest)',
+                  color: 'var(--md-sys-color-on-surface)',
+                  border: '1px solid var(--md-sys-color-outline-variant)',
+                }}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={onToggleIphoneConnect}
+              disabled={iphoneConnecting || iphoneBridgeAvailable === false}
+              className="md3-interactive w-full h-8.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              style={{
+                background: iphoneStatus.connected
+                  ? 'var(--md-sys-color-error-container)'
+                  : 'var(--md-sys-color-primary)',
+                color: iphoneStatus.connected
+                  ? 'var(--md-sys-color-on-error-container)'
+                  : 'var(--md-sys-color-on-primary)',
+                opacity: iphoneConnecting ? 0.7 : undefined,
+              }}
+            >
+              {iphoneStatus.connected ? (
+                <WifiOff className="w-3.5 h-3.5" />
+              ) : (
+                <Wifi className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {iphoneConnecting
+                  ? t.iphoneConnecting
+                  : iphoneStatus.connected
+                    ? iphoneStatus.receiving
+                      ? `${t.iphoneDisconnect} (${iphoneStatus.pps || 60} FPS)`
+                      : t.iphoneWaitingData
+                    : t.iphoneConnect}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onCopyObsUrl}
+              className="md3-interactive w-full h-7.5 rounded-full text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+              style={{
+                background: 'var(--md-sys-color-secondary-container)',
+                color: 'var(--md-sys-color-on-secondary-container)',
+              }}
+            >
+              <Copy className="w-3 h-3" />
+              <span>{t.copyObsUrl}</span>
+            </button>
+          </div>
+        )}
+
         {telemetry.error && (
           <div
             className="flex items-start gap-1.5 p-2 rounded-[11px] text-[11px] leading-snug"
@@ -236,26 +536,28 @@ export const TrackingDock: React.FC<TrackingDockProps> = ({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={onToggleCamera}
-          disabled={cameraStarting}
-          className="md3-interactive w-full h-8.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-          style={{
-            background: telemetry.active
-              ? 'var(--md-sys-color-error-container)'
-              : 'var(--md-sys-color-primary)',
-            color: telemetry.active
-              ? 'var(--md-sys-color-on-error-container)'
-              : 'var(--md-sys-color-on-primary)',
-            opacity: cameraStarting ? 0.7 : 1,
-          }}
-        >
-          {telemetry.active ? <VideoOff className="w-3.5 h-3.5" /> : <Video className="w-3.5 h-3.5" />}
-          <span>
-            {cameraStarting ? t.startingCamera : telemetry.active ? t.stopTracking : t.startTracking}
-          </span>
-        </button>
+        {trackingSource === 'webcam' && (
+          <button
+            type="button"
+            onClick={onToggleCamera}
+            disabled={cameraStarting}
+            className="md3-interactive w-full h-8.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            style={{
+              background: telemetry.active
+                ? 'var(--md-sys-color-error-container)'
+                : 'var(--md-sys-color-primary)',
+              color: telemetry.active
+                ? 'var(--md-sys-color-on-error-container)'
+                : 'var(--md-sys-color-on-primary)',
+              opacity: cameraStarting ? 0.7 : 1,
+            }}
+          >
+            {telemetry.active ? <VideoOff className="w-3.5 h-3.5" /> : <Video className="w-3.5 h-3.5" />}
+            <span>
+              {cameraStarting ? t.startingCamera : telemetry.active ? t.stopTracking : t.startTracking}
+            </span>
+          </button>
+        )}
 
         {/* 4-Button Utility Row: Privacy / Calibrate / Mirror / Audio */}
         <div className="grid grid-cols-4 gap-1">
@@ -417,6 +719,22 @@ export const TrackingDock: React.FC<TrackingDockProps> = ({
           />
         </div>
       </section>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setTrackingOpen(true)}
+          aria-label={t.tracking}
+          className="pointer-events-auto w-full h-11 px-3 rounded-[16px] hig-material flex items-center gap-2 cursor-pointer text-left shrink-0"
+          style={{ color: 'var(--md-sys-color-on-surface)' }}
+        >
+          <Video className="w-3.5 h-3.5 shrink-0 text-[var(--md-sys-color-primary)]" />
+          <span className="text-[12px] font-semibold shrink-0">{t.tracking}</span>
+          <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            {trackingOn ? (telemetry.faceDetected ? t.captured : t.waitingFace) : t.cameraOff}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 ml-auto shrink-0" />
+        </button>
+      )}
     </aside>
   );
-};
+});

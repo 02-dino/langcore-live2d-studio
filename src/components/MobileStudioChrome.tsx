@@ -8,7 +8,9 @@ import {
   FlipHorizontal2,
   Grid3X3,
   Hand,
+  Music2,
   Layers,
+  Link2,
   Maximize2,
   Mic,
   MicOff,
@@ -31,9 +33,8 @@ import {
 } from 'lucide-react';
 import {
   EXPRESSION_PRESETS,
-  PARAM_DEFINITIONS,
-  STUDIO_CHARACTERS,
   VOWEL_PRESETS,
+  type CharacterId,
   type FaceTrackingConfig,
   type Live2DPartMeta,
   type ParamGroupId,
@@ -41,18 +42,37 @@ import {
   type ParamValues,
   type PhysicsConfig,
   type RenderOptions,
+  type RigCapabilities,
   type RigManifest,
-  type StudioCharacter,
   type TrackingMode,
   type TrackingTelemetry,
   type VowelPreset,
 } from '../types/live2d';
+import type { CharacterPropSpec } from '../characters/types';
+import { resolvePropLabel } from '../characters/registry';
+import { CharacterSwitcher } from './CharacterSwitcher';
+import { useStudioExtras } from './studioI18nExtras';
+import { filterParamDefinitionsForCapabilities } from './studioPanelModel';
 import { StudioSlider } from './StudioSlider';
 import { SpeechPanel, useSpeechDict } from './SpeechPanel';
 import { useI18n } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { BrandLinkWithGuide, GitHubLogoIcon, GITHUB_REPO_URL, XLogoIcon, X_POST_URL } from './BrandLinkWithGuide';
+import {
+  BrandLinkWithGuide,
+  BilibiliLogoIcon,
+  BILIBILI_URL,
+  DiscordLogoIcon,
+  DISCORD_URL,
+  GitHubLogoIcon,
+  GITHUB_REPO_URL,
+  QQLogoIcon,
+  QQ_GROUP_URL,
+  XLogoIcon,
+  X_POST_URL,
+} from './BrandLinkWithGuide';
 import { PartPreviewModal } from './PartPreviewModal';
+import { WorkshopShelf } from './WorkshopShelf';
+import { OptionMenu, type MusicChoice } from './OptionMenu';
 
 export type MobileSheetId =
   | 'expr'
@@ -65,19 +85,30 @@ export type MobileSheetId =
 type PartFilter = 'all' | 'face' | 'hair' | 'body' | 'accessory';
 
 interface MobileStudioChromeProps {
-  activeCharacterId: StudioCharacter['id'];
-  onSelectCharacter: (id: StudioCharacter['id']) => void;
+  activeCharacterId: CharacterId;
+  onSelectCharacter: (id: CharacterId) => void;
+  characterLoading?: boolean;
+  capabilities: RigCapabilities;
+  characterProps: readonly CharacterPropSpec[];
+  onToggleProp: (propId: string) => void;
+  onToggleAllProps: (visible: boolean) => void;
   activeSheet: MobileSheetId;
   onChangeSheet: (sheet: MobileSheetId) => void;
   trackingMode: TrackingMode;
   onChangeMode: (mode: TrackingMode) => void;
   renderOptions: RenderOptions;
+  onUploadBackground: () => void;
+  musicChoice: MusicChoice;
+  hasCustomMusic?: boolean;
+  onChangeMusic: (choice: MusicChoice) => void;
+  onUploadMusic: () => void;
   onChangeRenderOptions: (patch: Partial<RenderOptions>) => void;
   onResetView: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onSnapshot: () => void;
-  renderFps: number;
+  onCopyShareUrl: () => void;
+  onlineLabel: string | null;
   // Expressions & vowels
   activeExpressionId: string;
   onSelectExpression: (id: string) => void;
@@ -113,12 +144,7 @@ const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode
   { id: 'manual', label: '手动', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
 ];
 
-const BG_CYCLE: Array<{ id: RenderOptions['backgroundStyle']; label: string }> = [
-  { id: 'studio', label: '网格' },
-  { id: 'dark', label: '暗夜' },
-  { id: 'transparent', label: '透明' },
-  { id: 'chroma', label: '绿幕' },
-];
+const BG_CYCLE: Array<RenderOptions['backgroundStyle']> = ['studio', 'dark', 'transparent', 'chroma'];
 
 const PARAM_GROUPS: Array<{ id: ParamGroupId; title: string }> = [
   { id: 'head', title: '头部' },
@@ -146,24 +172,31 @@ const DOCK_TABS: Array<{ id: Exclude<MobileSheetId, null>; label: string; icon: 
   { id: 'physics', label: '物理', icon: <Wind className="w-[18px] h-[18px]" /> },
 ];
 
-function cleanPartLabel(nameZh: string): string {
-  return nameZh.replace(/（[^）]*）/g, '').trim();
-}
-
-export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
+export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(({
   activeCharacterId,
   onSelectCharacter,
+  characterLoading = false,
+  capabilities,
+  characterProps,
+  onToggleProp,
+  onToggleAllProps,
   activeSheet,
   onChangeSheet,
   trackingMode,
   onChangeMode,
   renderOptions,
+  onUploadBackground,
+  musicChoice,
+  hasCustomMusic = false,
+  onChangeMusic,
+  onUploadMusic,
   onChangeRenderOptions,
   onResetView,
   theme,
   onToggleTheme,
   onSnapshot,
-  renderFps,
+  onCopyShareUrl,
+  onlineLabel,
   activeExpressionId,
   onSelectExpression,
   activeVowelId,
@@ -188,15 +221,62 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
   onChangePhysics,
   onExportRigJson,
 }) => {
-  const { t, getModeLabel, getPartLabel } = useI18n();
+  const { locale, t, getBgLabel, getModeLabel, getPartLabel } = useI18n();
   const speechDict = useSpeechDict();
+  const extras = useStudioExtras(locale);
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
 
-  const currentBgIdx = BG_CYCLE.findIndex((b) => b.id === renderOptions.backgroundStyle);
-  const nextBg = BG_CYCLE[(currentBgIdx + 1) % BG_CYCLE.length];
+  const backgroundItems = [
+    ...BG_CYCLE.map((id) => ({
+      id,
+      label: getBgLabel(id),
+      active: renderOptions.backgroundStyle === id,
+      onSelect: () => onChangeRenderOptions({ backgroundStyle: id }),
+    })),
+    ...(renderOptions.backgroundImageUrl
+      ? [{
+          id: 'image',
+          label: getBgLabel('image'),
+          active: renderOptions.backgroundStyle === 'image',
+          onSelect: () => onChangeRenderOptions({ backgroundStyle: 'image' }),
+        }]
+      : []),
+    {
+      id: 'upload',
+      label: t.uploadBg,
+      onSelect: onUploadBackground,
+    },
+  ];
+  const musicItems = [
+    {
+      id: 'default',
+      label: t.musicDefault,
+      active: musicChoice === 'default',
+      onSelect: () => onChangeMusic('default'),
+    },
+    ...(hasCustomMusic
+      ? [{
+          id: 'custom',
+          label: t.musicCustom,
+          active: musicChoice === 'custom',
+          onSelect: () => onChangeMusic('custom'),
+        }]
+      : []),
+    {
+      id: 'upload',
+      label: t.musicUpload,
+      onSelect: onUploadMusic,
+    },
+    {
+      id: 'off',
+      label: t.musicOff,
+      active: musicChoice === 'off',
+      onSelect: () => onChangeMusic('off'),
+    },
+  ];
 
   const sortedParts: Live2DPartMeta[] = manifest
     ? [...manifest.parts]
@@ -208,7 +288,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
         })
     : [];
 
-  const activeParams = PARAM_DEFINITIONS.filter((d) => d.group === paramGroup);
+  const activeParams = filterParamDefinitionsForCapabilities(paramGroup, capabilities);
 
   const showPiP = telemetry.active;
   const pipExpanded = activeSheet === 'tracking';
@@ -233,21 +313,29 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
         className="fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5"
         style={{ top: 'max(8px, env(safe-area-inset-top))' }}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <BrandLinkWithGuide />
-          <span
-            className="hidden sm:flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 shrink-0"
-            style={{
-              background: 'var(--md-sys-color-surface-container-high)',
-              color: 'var(--md-sys-color-on-surface-variant)',
-            }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
-            {renderFps}
-          </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <BrandLinkWithGuide compact />
+          <CharacterSwitcher
+            activeCharacterId={activeCharacterId}
+            onSelectCharacter={onSelectCharacter}
+            compact
+            loading={characterLoading}
+          />
+          {onlineLabel && (
+            <span
+              className="flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 shrink-0"
+              style={{
+                background: 'var(--md-sys-color-surface-container-high)',
+                color: 'var(--md-sys-color-on-surface-variant)',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
+              <span>{onlineLabel}</span>
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className="flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() =>
@@ -267,17 +355,34 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
             <Grid3X3 className="w-4 h-4" />
           </button>
 
+          <OptionMenu
+            compact
+            ariaLabel={t.switchBg}
+            icon={<Layers className="w-4 h-4" />}
+            highlighted={renderOptions.backgroundStyle === 'image'}
+            items={backgroundItems}
+          />
+
+          <OptionMenu
+            compact
+            ariaLabel={t.music}
+            icon={<Music2 className="w-4 h-4" />}
+            highlighted={musicChoice !== 'off'}
+            items={musicItems}
+          />
+
           <button
             type="button"
-            onClick={() => onChangeRenderOptions({ backgroundStyle: nextBg.id })}
-            aria-label={t.switchBg}
+            onClick={onCopyShareUrl}
+            aria-label={t.shareLink}
+            title={t.shareLink}
             className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface-variant)',
             }}
           >
-            <Layers className="w-4 h-4" />
+            <Link2 className="w-4 h-4" />
           </button>
 
           <button
@@ -305,7 +410,22 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            <GitHubLogoIcon className="w-4 h-4" />
+            <GitHubLogoIcon />
+          </a>
+
+          <a
+            href={BILIBILI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.biliTooltip}
+            title={t.biliTooltip}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+            }}
+          >
+            <BilibiliLogoIcon />
           </a>
 
           <a
@@ -320,7 +440,37 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            <XLogoIcon className="w-3.5 h-3.5" />
+            <XLogoIcon />
+          </a>
+
+          <a
+            href={QQ_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.qqTooltip}
+            title={t.qqTooltip}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+            }}
+          >
+            <QQLogoIcon />
+          </a>
+
+          <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.discordTooltip}
+            title={t.discordTooltip}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+            }}
+          >
+            <DiscordLogoIcon />
           </a>
 
           <LanguageSwitcher compact />
@@ -408,6 +558,10 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           </div>
         )}
       </div>
+
+      {!activeSheet && (
+        <WorkshopShelf placement="mobile" />
+      )}
 
       {/* 3. Quick Floating Mode Switcher Pill (visible when no bottom sheet is open) */}
       {!activeSheet && (
@@ -614,6 +768,67 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                     })}
                   </div>
                 </div>
+
+                {characterProps.length > 0 && (() => {
+                  const activeCount = characterProps.filter((p) => partStates[p.id]?.visible).length;
+                  const allOn = activeCount === characterProps.length;
+                  return (
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                          {extras.propsTitle}
+                          {activeCount > 0 ? ` (${activeCount}/${characterProps.length})` : ''}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onToggleAllProps(!allOn)}
+                          className="md3-interactive px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold cursor-pointer"
+                          style={{
+                            background: allOn
+                              ? 'var(--md-sys-color-secondary-container)'
+                              : 'var(--md-sys-color-primary-container)',
+                            color: allOn
+                              ? 'var(--md-sys-color-on-secondary-container)'
+                              : 'var(--md-sys-color-on-primary-container)',
+                          }}
+                        >
+                          {allOn ? extras.propsAllOff : extras.propsAllOn}
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {characterProps.map((prop) => {
+                          const active = !!partStates[prop.id]?.visible;
+                          const label = resolvePropLabel(prop, locale);
+                          return (
+                            <button
+                              key={prop.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => onToggleProp(prop.id)}
+                              className="md3-interactive h-9 px-2.5 rounded-[11px] text-[11.5px] font-medium cursor-pointer flex items-center gap-1.5 truncate"
+                              style={{
+                                background: active
+                                  ? 'var(--md-sys-color-tertiary-container)'
+                                  : 'var(--md-sys-color-surface-container)',
+                                color: active
+                                  ? 'var(--md-sys-color-on-tertiary-container)'
+                                  : 'var(--md-sys-color-on-surface)',
+                                border: active
+                                  ? '1px solid var(--md-sys-color-tertiary)'
+                                  : '1px solid var(--md-sys-color-outline-variant)',
+                              }}
+                            >
+                              <span className="text-[13px] leading-none shrink-0" aria-hidden="true">
+                                {prop.icon}
+                              </span>
+                              <span className="truncate">{label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
@@ -1128,4 +1343,4 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
       />
     </>
   );
-};
+});

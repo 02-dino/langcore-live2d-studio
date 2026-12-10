@@ -14,7 +14,7 @@ interface StudioSliderProps {
   onChange?: (val: number) => void;
 }
 
-export const StudioSlider: React.FC<StudioSliderProps> = ({
+export const StudioSlider: React.FC<StudioSliderProps> = React.memo(({
   label,
   sublabel,
   value,
@@ -37,15 +37,7 @@ export const StudioSlider: React.FC<StudioSliderProps> = ({
       : `${value >= 0 && hasZeroCenter ? '+' : ''}${value.toFixed(2)}${unit}`;
 
   return (
-    <div
-      className="group py-1.5"
-      onDoubleClick={() => {
-        if (!readOnly && defaultValue !== undefined && onChange) {
-          onChange(defaultValue);
-        }
-      }}
-      title={readOnly ? t.sliderPhysicsTip : t.sliderResetTip}
-    >
+    <div className="group py-1.5" title={readOnly ? t.sliderPhysicsTip : undefined}>
       <div className="flex items-baseline justify-between gap-2 mb-1">
         <div className="flex items-baseline gap-1.5 min-w-0">
           <span className="text-[12px] font-medium truncate text-[var(--md-sys-color-on-surface)]">
@@ -131,4 +123,4 @@ export const StudioSlider: React.FC<StudioSliderProps> = ({
       </div>
     </div>
   );
-};
+});

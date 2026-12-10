@@ -2,7 +2,7 @@
 
 ## 1. Zero-CDN Self-Contained Build Configuration
 Ensure the built `dist/` folder works on any static host or subpath with zero external network calls:
-1. **`vite.config.ts`**: Set `base: './'` so all JS, CSS, PNG, JSON, and WASM paths resolve relatively.
+1. **`config/vite.config.ts`**: Set `base: './'` so all JS, CSS, PNG, JSON, and WASM paths resolve relatively.
 2. **Fonts**: Use system UI / CJK font stack in `src/index.css` (`-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", ...`) — remove any Google Fonts `<link>` tags.
 3. **MediaPipe**: Keep `public/mediapipe/` (`face_landmarker.task` + WASM files) bundled inside `public/` so Vite copies them verbatim into `dist/mediapipe/`.
 4. **Rig Manifest**: Every `src` in `public/model/rig.json` must be relative (`./model/parts/<id>.png`).
@@ -48,15 +48,15 @@ rm -f <project-name>-static.zip
 (cd dist && zip -qr ../<project-name>-static.zip .)
 ```
 
-### B. `wrangler.jsonc` Template (Workers Static Assets — Not Legacy Pages)
+### B. `config/wrangler.jsonc` Template (Workers Static Assets — Not Legacy Pages)
 Always use **Cloudflare Workers Static Assets** with current `compatibility_date` and observability enabled:
 ```jsonc
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "<worker-name>",
   "compatibility_date": "2026-12-09",
   "assets": {
-    "directory": "./dist",
+    "directory": "../dist",
     "not_found_handling": "single-page-application"
   },
   "observability": {
@@ -72,8 +72,8 @@ Always use **Cloudflare Workers Static Assets** with current `compatibility_date
 1. Verify auth (`npx -y wrangler whoami`; if unauthenticated, ask user to run `npx wrangler login`).
 2. Dry-run and deploy:
    ```bash
-   npx -y wrangler deploy --dry-run
-   npx -y wrangler deploy
+   npx -y wrangler deploy --config config/wrangler.jsonc --dry-run
+   npm run deploy
    ```
 3. Smoke-test live endpoints (in `zsh`, **never** name a loop variable `path` because it shadows `$PATH`!):
    ```bash

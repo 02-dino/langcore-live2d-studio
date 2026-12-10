@@ -1,3 +1,5 @@
+import type { CharacterId } from '../characters/types';
+
 export type ParamId =
   | 'ParamAngleX'
   | 'ParamAngleY'
@@ -41,7 +43,8 @@ export type ParamId =
   | 'ParamEyeJellyY'
   | 'ParamLashWiggle'
   | 'ParamSkirtSway'
-  | 'ParamRibbonSway';
+  | 'ParamRibbonSway'
+  | 'ParamTailSway';
 
 export type ParamGroupId = 'head' | 'eyes' | 'brows' | 'mouth' | 'body' | 'physics';
 
@@ -67,16 +70,13 @@ export interface PartRect {
   h: number;
 }
 
-export interface StudioCharacter {
-  id: 'langcore';
-  name: string;
-  studioTitle: string;
-  rigUrl: string;
-}
-
-export const STUDIO_CHARACTERS: StudioCharacter[] = [
-  { id: 'langcore', name: '语核酱', studioTitle: '语核酱 Studio', rigUrl: './model/rig.json' },
-];
+export type {
+  CharacterId,
+  CharacterPack,
+  CharacterRenderConfig,
+  ParsedRigManifest as RigManifest,
+  RigCapabilities,
+} from '../characters/types';
 
 export interface Live2DPartMeta {
   id: string;
@@ -92,19 +92,6 @@ export interface Live2DPartMeta {
   visible: boolean;
   opacity: number;
   clipBy?: string;
-}
-
-export interface RigManifest {
-  modelName: string;
-  version: string;
-  canvasWidth: number;
-  canvasHeight: number;
-  headPivot: [number, number];
-  neckPivot: [number, number];
-  eyeLCenter: [number, number];
-  eyeRCenter: [number, number];
-  mouthCenter: [number, number];
-  parts: Live2DPartMeta[];
 }
 
 export interface ExpressionPreset {
@@ -139,6 +126,26 @@ export interface PhysicsConfig {
 }
 
 export type TrackingMode = 'manual' | 'cursor' | 'demo' | 'webcam';
+export type TrackingSource = 'webcam' | 'iphone';
+
+export interface IPhoneBridgeStatus {
+  connected: boolean;
+  receiving: boolean;
+  iphoneIp: string;
+  iphonePort: number;
+  listenPort: number;
+  pps: number;
+  pcIps: string[];
+  lastError: string | null;
+}
+
+export interface SharedStudioControl {
+  characterId?: CharacterId;
+  expressionId?: string;
+  partVisibility?: Record<string, boolean>;
+  calibrateSeq?: number;
+  trackingConfig?: Partial<FaceTrackingConfig>;
+}
 
 export interface FaceTrackingConfig {
   mode: TrackingMode;
@@ -170,7 +177,8 @@ export interface RenderOptions {
   showMeshWireframe: boolean;
   showPivots: boolean;
   showBounds: boolean;
-  backgroundStyle: 'studio' | 'transparent' | 'dark' | 'chroma';
+  backgroundStyle: 'studio' | 'transparent' | 'dark' | 'chroma' | 'image';
+  backgroundImageUrl?: string | null;
   zoom: number;
   panX: number;
   panY: number;
@@ -230,6 +238,7 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamLashWiggle', label: 'Lash Wiggle', labelZh: '睫毛微颤', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamSkirtSway', label: 'Skirt', labelZh: '裙摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamRibbonSway', label: 'Ribbon', labelZh: '飘带与腰包', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamTailSway', label: 'Whale Tail', labelZh: '鲸鱼尾摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
 ];
 
 export function createDefaultParams(): ParamValues {

@@ -1,13 +1,16 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Eye,
   EyeOff,
   Lock,
   Maximize2,
+  Music2,
   PictureInPicture2,
+  Redo2,
   RotateCcw,
   Sparkles,
+  Undo2,
   Unlock,
   ZoomIn,
   ZoomOut,
@@ -15,32 +18,32 @@ import {
 import {
   createDefaultParams,
   EXPRESSION_PRESETS,
-  STUDIO_CHARACTERS,
+  type CharacterId,
   type FaceTrackingConfig,
+  type IPhoneBridgeStatus,
+  type ParamGroupId,
   type ParamId,
   type ParamValues,
   type PhysicsConfig,
   type RenderOptions,
+  type RigCapabilities,
   type RigManifest,
-  type StudioCharacter,
+  type SharedStudioControl,
   type TrackingMode,
+  type TrackingSource,
   type TrackingTelemetry,
   type VowelPreset,
 } from './types/live2d';
-import type {
-  PetBridgeMessage,
-  PetCommandAction,
-  PetRuntimeStatus,
-  PetSyncState,
-} from './types/petBridge';
 import {
-  fetchPetStatus,
-  PetBridgeSocket,
-  requestClosePet,
-  requestOpenPet,
-  requestPetCommand,
-  UNAVAILABLE_PET_STATUS,
-} from './bridge/petBridgeClient';
+  CHARACTER_PACKS,
+  DEFAULT_CHARACTER_ID,
+  findCharacterPack,
+  getCharacterPack,
+  getNextCharacterId,
+  resolvePackCopy,
+  resolvePropLabel,
+} from './characters/registry';
+import { parseRigManifest } from './characters/parseRig';
 import {
   closeMiniStageWindow,
   isDocumentPipSupported,
@@ -51,13 +54,23 @@ import {
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
+import { IPhoneVtsTracker } from './engine/iphoneTracker';
 import { getSpeechEngine, type MouthShape } from './engine/speech';
-import { TopToolbar } from './components/TopToolbar';
+import { DesktopModeCapsule, TopToolbar } from './components/TopToolbar';
+import type { MusicChoice } from './components/OptionMenu';
 import { TrackingDock } from './components/TrackingDock';
-import { InspectorPanel } from './components/InspectorPanel';
+import { InspectorPanel, type InspectorTab } from './components/InspectorPanel';
 import { MiniStagePipView } from './components/MiniStagePipView';
 import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudioChrome';
+import { WorkshopShelf } from './components/WorkshopShelf';
+import { CommandPalette } from './components/CommandPalette';
+import { ShortcutHelpModal } from './components/ShortcutHelpModal';
+import { filterParamDefinitionsForCapabilities } from './components/studioPanelModel';
+import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
+import { useOnlineCount } from './components/BrandLinkWithGuide';
+import { PetBridgeSocket, fetchPetStatus, requestClosePet, requestOpenPet, requestPetCommand, UNAVAILABLE_PET_STATUS } from './bridge/petBridgeClient';
+import type { PetBridgeMessage, PetCommandAction, PetRuntimeStatus, PetSyncState } from './types/petBridge';
 
 const IDLE_TELEMETRY: TrackingTelemetry = {
   active: false,
@@ -72,9 +85,90 @@ const IDLE_TELEMETRY: TrackingTelemetry = {
   eyeBlinkR: 0,
 };
 
+const INITIAL_IPHONE_STATUS: IPhoneBridgeStatus = {
+  connected: false,
+  receiving: false,
+  iphoneIp: '',
+  iphonePort: 21412,
+  listenPort: 11125,
+  pps: 0,
+  pcIps: [],
+  lastError: null,
+};
+
+const EMPTY_CAPABILITIES: RigCapabilities = {
+  ledGlow: false,
+  whaleTail: false,
+  headFins: false,
+  catEars: false,
+  starryEyes: false,
+};
+
+const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
+  enabled: true,
+  hairStiffness: 1.0,
+  hairDamping: 0.72,
+  eyeJellyIntensity: 1.15,
+  clothIntensity: 1.15,
+  earBounce: 1.1,
+  breathEnabled: true,
+  breathSpeed: 1.0,
+  breathAmp: 1.0,
+  autoBlink: true,
+  blinkInterval: 3.4,
+  ledPulse: true,
+};
+
+const IPHONE_IP_STORAGE_KEY = 'live2d-studio-iphone-ip';
+const TRACKING_SOURCE_STORAGE_KEY = 'live2d-studio-tracking-source';
+const MAX_HISTORY = 30;
+
 const speechEngine = getSpeechEngine();
 const speechMouth: MouthShape = { open: 0, form: 0.25, funnel: 0, pucker: 0 };
 const petSpeechMouth: MouthShape = { open: 0, form: 0.25, funnel: 0, pucker: 0 };
+
+interface HistorySnapshot {
+  label: string;
+  params: ParamValues;
+  activeExpressionId: string;
+  activeVowelId: VowelPreset['id'] | null;
+  partStates: Record<string, { visible: boolean; opacity: number }>;
+  physicsConfig: PhysicsConfig;
+}
+
+interface ToastState {
+  id: number;
+  message: string;
+  canUndo?: boolean;
+}
+
+const UNINIT = Symbol('uninitialized');
+function useLazyRef<T>(factory: () => T): React.MutableRefObject<T> {
+  const ref = useRef<T | typeof UNINIT>(UNINIT);
+  if (ref.current === UNINIT) {
+    ref.current = factory();
+  }
+  return ref as React.MutableRefObject<T>;
+}
+
+const MUSIC_CONSENT_KEY = 'live2d-studio-bgm-consent';
+
+function readMusicConsent(): 'on' | 'off' | null {
+  try {
+    const value = window.localStorage.getItem(MUSIC_CONSENT_KEY);
+    return value === 'on' || value === 'off' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeMusicConsent(value: 'on' | 'off'): void {
+  try {
+    window.localStorage.setItem(MUSIC_CONSENT_KEY, value);
+  } catch {
+    // ignore
+  }
+}
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -85,45 +179,152 @@ function getIsMobileViewport(): boolean {
   return window.innerWidth < 1024;
 }
 
-export function App() {
-  const { t } = useI18n();
-  const [activeCharacterId, setActiveCharacterId] = useState<StudioCharacter['id']>(
-    STUDIO_CHARACTERS[0]?.id ?? 'langcore'
+function isLocalBridgeHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host.startsWith('192.168.') ||
+    host.startsWith('10.') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
   );
+}
+
+function clonePartStates(
+  src: Record<string, { visible: boolean; opacity: number }>
+): Record<string, { visible: boolean; opacity: number }> {
+  const out: Record<string, { visible: boolean; opacity: number }> = {};
+  for (const [k, v] of Object.entries(src)) {
+    out[k] = { visible: v.visible, opacity: v.opacity };
+  }
+  return out;
+}
+
+function parseInitialQuery() {
+  if (typeof window === 'undefined') {
+    return {
+      obsMode: false,
+      charId: DEFAULT_CHARACTER_ID,
+      mode: 'cursor' as TrackingMode,
+      source: null as TrackingSource | null,
+      zoom: null as number | null,
+      panX: null as number | null,
+      panY: null as number | null,
+      backgroundStyle: null as RenderOptions['backgroundStyle'] | null,
+    };
+  }
+  const sp = new URLSearchParams(window.location.search);
+  const obsMode = sp.get('obs') === '1' || sp.get('obs') === 'true';
+  const matchedPack = findCharacterPack(sp.get('char') ?? undefined);
+  const charId = matchedPack ? matchedPack.id : DEFAULT_CHARACTER_ID;
+  const modeRaw = sp.get('mode');
+  const mode: TrackingMode =
+    modeRaw === 'demo' || modeRaw === 'webcam' || modeRaw === 'manual' || modeRaw === 'cursor'
+      ? modeRaw
+      : obsMode
+        ? 'webcam'
+        : 'cursor';
+  const sourceRaw = sp.get('source');
+  const source: TrackingSource | null =
+    sourceRaw === 'webcam' ? 'webcam' : sourceRaw === 'iphone' ? 'iphone' : null;
+  const z = parseFloat(sp.get('zoom') ?? '');
+  const px = parseFloat(sp.get('panX') ?? '');
+  const py = parseFloat(sp.get('panY') ?? '');
+  const bg = sp.get('bg');
+  const backgroundStyle: RenderOptions['backgroundStyle'] | null =
+    bg === 'dark' || bg === 'transparent' || bg === 'chroma' || bg === 'studio' ? bg : null;
+  return {
+    obsMode,
+    charId,
+    mode,
+    source,
+    zoom: Number.isFinite(z) ? Math.max(0.55, Math.min(2.6, z)) : null,
+    panX: Number.isFinite(px) ? Math.max(-0.8, Math.min(0.8, px)) : null,
+    panY: Number.isFinite(py) ? Math.max(-0.8, Math.min(0.8, py)) : null,
+    backgroundStyle,
+  };
+}
+
+export function App() {
+  const { locale, t } = useI18n();
+  const onlineCount = useOnlineCount();
+  const onlineLabel = onlineCount == null ? null : t.onlineCount.replace('{n}', String(onlineCount));
+  const extras = useStudioExtras(locale);
+  const initialQueryRef = useLazyRef(parseInitialQuery);
+  const isObsMode = initialQueryRef.current.obsMode;
+  const initialMusicConsent = useLazyRef(readMusicConsent);
+  const [musicChoice, setMusicChoice] = useState<MusicChoice>(
+    initialMusicConsent.current === 'on' ? 'default' : 'off',
+  );
+  const [musicPromptOpen, setMusicPromptOpen] = useState(
+    !isObsMode && initialMusicConsent.current == null,
+  );
+  const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
+  const musicChoiceRef = useRef<MusicChoice>(initialMusicConsent.current === 'on' ? 'default' : 'off');
+  const musicFileRef = useRef<HTMLInputElement>(null);
+  const musicObjectUrlRef = useRef<string | null>(null);
+  const bgmRef = useRef<HTMLAudioElement | null>(null);
+  musicChoiceRef.current = musicChoice;
+
+  // Session state machine: targetCharacterId is the requested pack; shownCharacterId tracks loaded rig
+  const [targetCharacterId, setTargetCharacterId] = useState<CharacterId>(
+    initialQueryRef.current.charId
+  );
+  const [shownCharacterId, setShownCharacterId] = useState<CharacterId | null>(null);
+  const [contextRestoreTick, setContextRestoreTick] = useState(0);
+
   const [isMobile, setIsMobile] = useState<boolean>(getIsMobileViewport);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetId>(null);
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('params');
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [manifest, setManifest] = useState<RigManifest | null>(null);
-  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [trackingMode, setTrackingMode] = useState<TrackingMode>('cursor');
+  const [trackingMode, setTrackingMode] = useState<TrackingMode>(initialQueryRef.current.mode);
+  const [trackingSource, setTrackingSource] = useState<TrackingSource>(() => {
+    if (initialQueryRef.current.source) return initialQueryRef.current.source;
+    if (initialQueryRef.current.obsMode) return 'iphone';
+    try {
+      const saved = window.localStorage.getItem(TRACKING_SOURCE_STORAGE_KEY);
+      if (saved === 'webcam' || saved === 'iphone') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'webcam';
+  });
+  const [iphoneBridgeAvailable, setIphoneBridgeAvailable] = useState<boolean | null>(null);
+  const [iphoneStatus, setIphoneStatus] = useState<IPhoneBridgeStatus>(INITIAL_IPHONE_STATUS);
+  const [iphoneIpInput, setIphoneIpInput] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(IPHONE_IP_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [iphonePortInput, setIphonePortInput] = useState<string>('21412');
+  const [iphoneConnecting, setIphoneConnecting] = useState<boolean>(false);
   const [activeExpressionId, setActiveExpressionId] = useState<string>('default');
   const [activeVowelId, setActiveVowelId] = useState<VowelPreset['id'] | null>('REST');
   const [renderOptions, setRenderOptions] = useState<RenderOptions>(() => ({
     showMeshWireframe: false,
     showPivots: false,
     showBounds: false,
-    backgroundStyle: 'studio',
-    zoom: getIsMobileViewport() ? 1.18 : 0.88,
-    panX: 0,
-    panY: getIsMobileViewport() ? -0.02 : -0.06,
+    backgroundStyle: initialQueryRef.current.obsMode
+      ? 'transparent'
+      : initialQueryRef.current.backgroundStyle ?? 'studio',
+    zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? 1.18 : 0.88),
+    panX: initialQueryRef.current.panX ?? 0,
+    panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? -0.02 : -0.06),
   }));
 
-  const [physicsConfig, setPhysicsConfig] = useState<PhysicsConfig>({
-    enabled: true,
-    hairStiffness: 1.0,
-    hairDamping: 0.72,
-    eyeJellyIntensity: 1.15,
-    clothIntensity: 1.15,
-    earBounce: 1.1,
-    breathEnabled: true,
-    breathSpeed: 1.0,
-    breathAmp: 1.0,
-    autoBlink: true,
-    blinkInterval: 3.4,
-    ledPulse: true,
-  });
+  const [physicsConfig, setPhysicsConfig] = useState<PhysicsConfig>(() => ({
+    ...DEFAULT_PHYSICS_CONFIG,
+  }));
 
   const [trackingConfig, setTrackingConfig] = useState<FaceTrackingConfig>({
     mode: 'cursor',
@@ -139,11 +340,10 @@ export function App() {
 
   const [partStates, setPartStates] = useState<Record<string, { visible: boolean; opacity: number }>>({});
   const [uiParams, setUiParams] = useState<ParamValues>(() => createDefaultParams());
-  const [renderFps, setRenderFps] = useState(60);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [audioActive, setAudioActive] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [historyMeta, setHistoryMeta] = useState({ canUndo: false, canRedo: false });
   const [telemetry, setTelemetry] = useState<TrackingTelemetry>(IDLE_TELEMETRY);
   const [petStatus, setPetStatus] = useState<PetRuntimeStatus>(UNAVAILABLE_PET_STATUS);
   const [petBridgeChecked, setPetBridgeChecked] = useState(false);
@@ -166,15 +366,19 @@ export function App() {
   const miniStageCleanupRef = useRef<(() => void) | null>(null);
 
   const rendererRef = useRef<Live2DWebGLRenderer | null>(null);
-  const physicsRef = useRef<Live2DPhysicsEngine>(new Live2DPhysicsEngine());
-  const trackerRef = useRef<WebcamFaceTracker>(new WebcamFaceTracker());
+  const physicsRef = useLazyRef(() => new Live2DPhysicsEngine());
+  const trackerRef = useLazyRef(() => new WebcamFaceTracker());
+  const iphoneTrackerRef = useLazyRef(() => new IPhoneVtsTracker());
+  const syncedControlRef = useRef<SharedStudioControl | null>(null);
+  const lastAppliedCalibrateSeqRef = useRef<number>(0);
   const cameraStartRef = useRef<Promise<void> | null>(null);
-  const audioRef = useRef<AudioLipSyncAnalyzer>(new AudioLipSyncAnalyzer());
+  const audioRef = useLazyRef(() => new AudioLipSyncAnalyzer());
   const petSocketRef = useRef<PetBridgeSocket | null>(null);
 
-  const manualParamsRef = useRef<ParamValues>(createDefaultParams());
+  const manualParamsRef = useLazyRef(createDefaultParams);
+  const workingParamsRef = useLazyRef(createDefaultParams);
   const targetExprRef = useRef<Partial<ParamValues> | null>(null);
-  const liveParamsRef = useRef<ParamValues>(createDefaultParams());
+  const liveParamsRef = useLazyRef(createDefaultParams);
   const cursorTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const cursorSmoothRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const isDraggingRef = useRef(false);
@@ -207,20 +411,29 @@ export function App() {
     landmarks: Array<{ x: number; y: number; z: number }>;
   } | null>(null);
 
+  const undoStackRef = useRef<HistorySnapshot[]>([]);
+  const redoStackRef = useRef<HistorySnapshot[]>([]);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const toastIdRef = useRef(0);
+
   const isMobileRef = useRef(isMobile);
   isMobileRef.current = isMobile;
   const mobileSheetRef = useRef(mobileSheet);
   mobileSheetRef.current = mobileSheet;
   const trackingModeRef = useRef(trackingMode);
   trackingModeRef.current = trackingMode;
+  const targetCharacterIdRef = useRef(targetCharacterId);
+  targetCharacterIdRef.current = targetCharacterId;
+  const trackingSourceRef = useRef(trackingSource);
+  trackingSourceRef.current = trackingSource;
+  const iphoneStatusRef = useRef(iphoneStatus);
+  iphoneStatusRef.current = iphoneStatus;
   const physicsConfigRef = useRef(physicsConfig);
   physicsConfigRef.current = physicsConfig;
   const trackingConfigRef = useRef(trackingConfig);
   trackingConfigRef.current = trackingConfig;
   const renderOptionsRef = useRef(renderOptions);
   renderOptionsRef.current = renderOptions;
-  const activeCharacterIdRef = useRef(activeCharacterId);
-  activeCharacterIdRef.current = activeCharacterId;
   const audioActiveRef = useRef(audioActive);
   audioActiveRef.current = audioActive;
   const petStatusRef = useRef(petStatus);
@@ -229,20 +442,98 @@ export function App() {
   petOpenRef.current = petStatus.open;
   const suppressNextCharSyncRef = useRef(false);
   const prevPetOpenForSyncRef = useRef(false);
+  const partStatesRef = useRef(partStates);
+  partStatesRef.current = partStates;
+  const activeExpressionRef = useRef(activeExpressionId);
+  activeExpressionRef.current = activeExpressionId;
+  const activeVowelRef = useRef(activeVowelId);
+  activeVowelRef.current = activeVowelId;
 
-  const showToast = useCallback((msg: string) => {
-    setToastMsg(msg);
-    window.setTimeout(() => {
-      setToastMsg((cur) => (cur === msg ? null : cur));
-    }, 2400);
+  const activePack = useMemo(() => getCharacterPack(targetCharacterId), [targetCharacterId]);
+  const activeCopy = useMemo(() => resolvePackCopy(activePack, locale), [activePack, locale]);
+  const capabilities = manifest?.capabilities ?? EMPTY_CAPABILITIES;
+  const isInitialLoading = shownCharacterId === null && loadError === null;
+  const isSwitchingCharacter = shownCharacterId !== null && targetCharacterId !== shownCharacterId;
+
+  const showToast = useCallback((message: string, opts?: { canUndo?: boolean }) => {
+    window.clearTimeout(toastTimerRef.current);
+    const id = ++toastIdRef.current;
+    setToast({ id, message, canUndo: opts?.canUndo });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((cur) => (cur?.id === id ? null : cur));
+    }, opts?.canUndo ? 4200 : 2400);
   }, []);
+
+  const syncHistoryMeta = useCallback(() => {
+    setHistoryMeta({
+      canUndo: undoStackRef.current.length > 0,
+      canRedo: redoStackRef.current.length > 0,
+    });
+  }, []);
+
+  const captureHistorySnapshot = useCallback((label: string): HistorySnapshot => {
+    return {
+      label,
+      params: { ...manualParamsRef.current },
+      activeExpressionId: activeExpressionRef.current,
+      activeVowelId: activeVowelRef.current,
+      partStates: clonePartStates(partStatesRef.current),
+      physicsConfig: { ...physicsConfigRef.current },
+    };
+  }, [manualParamsRef]);
+
+  const pushHistory = useCallback(
+    (label: string) => {
+      undoStackRef.current.push(captureHistorySnapshot(label));
+      if (undoStackRef.current.length > MAX_HISTORY) {
+        undoStackRef.current.shift();
+      }
+      redoStackRef.current = [];
+      syncHistoryMeta();
+    },
+    [captureHistorySnapshot, syncHistoryMeta]
+  );
+
+  const applyHistorySnapshot = useCallback((snap: HistorySnapshot) => {
+    targetExprRef.current = null;
+    manualParamsRef.current = { ...snap.params };
+    setUiParams({ ...snap.params });
+    setActiveExpressionId(snap.activeExpressionId);
+    setActiveVowelId(snap.activeVowelId);
+    setPartStates(clonePartStates(snap.partStates));
+    setPhysicsConfig({ ...snap.physicsConfig });
+  }, [manualParamsRef]);
+
+  const handleUndo = useCallback(() => {
+    const prev = undoStackRef.current.pop();
+    if (!prev) {
+      showToast(t.nothingToUndo);
+      return;
+    }
+    redoStackRef.current.push(captureHistorySnapshot(prev.label));
+    applyHistorySnapshot(prev);
+    syncHistoryMeta();
+    showToast(`${t.toastUndone}: ${prev.label}`);
+  }, [applyHistorySnapshot, captureHistorySnapshot, showToast, syncHistoryMeta, t.nothingToUndo, t.toastUndone]);
+
+  const handleRedo = useCallback(() => {
+    const next = redoStackRef.current.pop();
+    if (!next) {
+      showToast(t.nothingToRedo);
+      return;
+    }
+    undoStackRef.current.push(captureHistorySnapshot(next.label));
+    applyHistorySnapshot(next);
+    syncHistoryMeta();
+    showToast(`${t.toastRedone}: ${next.label}`);
+  }, [applyHistorySnapshot, captureHistorySnapshot, showToast, syncHistoryMeta, t.nothingToRedo, t.toastRedone]);
 
   const buildPetSyncState = useCallback(
     (overrides?: Partial<PetSyncState>): PetSyncState => ({
-      characterId: activeCharacterId,
-      characters: STUDIO_CHARACTERS.map((c) => ({
+      characterId: targetCharacterId,
+      characters: CHARACTER_PACKS.map((c) => ({
         id: c.id,
-        name: t.charNames[c.id]?.name ?? c.name,
+        name: resolvePackCopy(c, locale).name,
         rigUrl: c.rigUrl,
       })),
       trackingMode,
@@ -254,28 +545,29 @@ export function App() {
       ...overrides,
     }),
     [
-      activeCharacterId,
       activeExpressionId,
+      locale,
+      manualParamsRef,
       partStates,
       physicsConfig,
-      t.charNames,
+      targetCharacterId,
       trackingConfig,
       trackingMode,
     ]
   );
 
-  // Probe local desktop pet bridge (kept alive across viewport resizes/half-screen snaps; inert on static deploys)
   useEffect(() => {
+    if (isObsMode) return;
     let cancelled = false;
 
     void fetchPetStatus().then((status) => {
       if (cancelled || !status.available) return;
       setPetStatus(status);
       if (status.open) {
-        const matched = STUDIO_CHARACTERS.find((c) => c.id === status.characterId);
-        if (matched && matched.id !== activeCharacterIdRef.current) {
+        const matched = findCharacterPack(status.characterId);
+        if (matched && matched.id !== targetCharacterIdRef.current) {
           suppressNextCharSyncRef.current = true;
-          setActiveCharacterId(matched.id);
+          setTargetCharacterId(matched.id);
         }
         if (status.webcamActive) {
           setTrackingMode('webcam');
@@ -299,10 +591,10 @@ export function App() {
             }
           }
         } else if (msg.type === 'pet:character-changed') {
-          const matched = STUDIO_CHARACTERS.find((c) => c.id === msg.characterId);
-          if (matched && matched.id !== activeCharacterIdRef.current) {
+          const matched = findCharacterPack(msg.characterId);
+          if (matched && matched.id !== targetCharacterIdRef.current) {
             suppressNextCharSyncRef.current = true;
-            setActiveCharacterId(matched.id);
+            setTargetCharacterId(matched.id);
           }
         } else if (msg.type === 'pet:telemetry') {
           if (petOpenRef.current) {
@@ -322,9 +614,8 @@ export function App() {
       petSocketRef.current?.dispose();
       petSocketRef.current = null;
     };
-  }, []);
+  }, [isObsMode]);
 
-  // Push discrete state changes to running desktop pet (skip the initial open edge so boot handoff & running pet aren't clobbered)
   useEffect(() => {
     const wasOpen = prevPetOpenForSyncRef.current;
     prevPetOpenForSyncRef.current = petStatus.open;
@@ -338,17 +629,16 @@ export function App() {
       state: buildPetSyncState(),
     });
   }, [
-    activeCharacterId,
     activeExpressionId,
     buildPetSyncState,
     partStates,
     petStatus.open,
     physicsConfig,
+    targetCharacterId,
     trackingConfig,
     trackingMode,
   ]);
 
-  // Background-safe 30Hz TTS speech mouth sync while desktop pet is running
   useEffect(() => {
     if (!petStatus.open) return;
     let lastTs = performance.now();
@@ -399,14 +689,14 @@ export function App() {
     }
   }, [theme, pipWindow]);
 
-  // Keep browser document.title (and open Mini Stage title/lang) synced with active character & locale
+  // Keep browser document.title (and open Mini Stage title/lang) synced with active character pack & locale
   useEffect(() => {
-    document.title = t.charNames[activeCharacterId].studioTitle;
+    document.title = activeCopy.studioTitle;
     if (pipWindow && !pipWindow.closed) {
-      pipWindow.document.title = `${t.charNames[activeCharacterId].studioTitle} · ${t.miniStageMode}`;
+      pipWindow.document.title = `${activeCopy.studioTitle} · ${t.miniStageMode}`;
       syncMiniStageTheme(pipWindow, theme, document.documentElement.lang);
     }
-  }, [activeCharacterId, pipWindow, t, theme]);
+  }, [activeCopy.studioTitle, pipWindow, t.miniStageMode, theme]);
 
   // Ensure open Mini Stage is cleanly closed if main tab reloads or unmounts
   useEffect(() => {
@@ -420,17 +710,30 @@ export function App() {
     };
   }, []);
 
-  // Initialize persistent WebGL2 renderer once
+  // Pure native Alpha transparent background when opened inside OBS Browser Source (?obs=1)
+  useEffect(() => {
+    if (!isObsMode) return;
+    document.documentElement.style.background = 'transparent';
+    document.body.style.background = 'transparent';
+    const root = document.getElementById('root');
+    if (root) root.style.background = 'transparent';
+  }, [isObsMode]);
+
+  // Initialize persistent WebGL2 renderer once (with context-loss recovery)
   useEffect(() => {
     if (canvasRef.current && !rendererRef.current) {
       try {
-        rendererRef.current = new Live2DWebGLRenderer(canvasRef.current);
+        rendererRef.current = new Live2DWebGLRenderer(canvasRef.current, {
+          onContextRestored: () => {
+            setContextRestoreTick((n) => n + 1);
+          },
+        });
       } catch (err) {
         setLoadError(err instanceof Error ? err.message : String(err));
-        setLoading(false);
       }
     }
     return () => {
+      window.clearTimeout(toastTimerRef.current);
       rendererRef.current?.dispose();
       rendererRef.current = null;
       cameraStartRef.current = null;
@@ -438,40 +741,52 @@ export function App() {
       audioRef.current.stop();
       speechEngine.stop();
     };
-  }, []);
+  }, [audioRef, trackerRef]);
 
   // Load or hot-swap active Live2D character rig
   useEffect(() => {
     let cancelled = false;
-    const activeChar = STUDIO_CHARACTERS.find((c) => c.id === activeCharacterId) ?? STUDIO_CHARACTERS[0];
+    const pack = getCharacterPack(targetCharacterId);
 
     async function loadCharacter() {
-      setLoading(true);
       setLoadError(null);
       try {
-        const res = await fetch(activeChar.rigUrl);
+        const res = await fetch(pack.rigUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data: RigManifest = await res.json();
+        const rawJson: unknown = await res.json();
+        const data = parseRigManifest(rawJson, pack.id);
         if (cancelled) return;
 
-        setManifest(data);
         const initialParts: Record<string, { visible: boolean; opacity: number }> = {};
         for (const p of data.parts) {
           initialParts[p.id] = { visible: p.visible, opacity: p.opacity };
         }
-        setPartStates(initialParts);
-        physicsRef.current.reset();
+        if (isObsMode && syncedControlRef.current?.partVisibility) {
+          for (const [partId, visible] of Object.entries(syncedControlRef.current.partVisibility)) {
+            if (initialParts[partId]) {
+              initialParts[partId] = { ...initialParts[partId], visible };
+            }
+          }
+        }
 
         if (rendererRef.current) {
-          await rendererRef.current.loadRig(data);
+          await rendererRef.current.loadRig(data, pack.render);
+          if (cancelled) return;
+          rendererRef.current.updatePartState(initialParts);
         }
+
         if (!cancelled) {
-          setLoading(false);
+          setManifest(data);
+          setPartStates(initialParts);
+          physicsRef.current.reset();
+          undoStackRef.current = [];
+          redoStackRef.current = [];
+          syncHistoryMeta();
+          setShownCharacterId(pack.id);
         }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : String(err));
-          setLoading(false);
         }
       }
     }
@@ -479,7 +794,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeCharacterId]);
+  }, [contextRestoreTick, isObsMode, physicsRef, syncHistoryMeta, targetCharacterId]);
 
   useEffect(() => {
     rendererRef.current?.updatePartState(partStates);
@@ -618,26 +933,18 @@ export function App() {
     []
   );
 
+  // Main 60-120 FPS animation loop (zero per-frame React FPS state re-renders, zero working-object alloc)
   useEffect(() => {
     const activeWin = pipWindow && !pipWindow.closed ? pipWindow : window;
     let rafId = 0;
     let lastTime = activeWin.performance.now();
     let uiSyncAccum = 0;
     let lastDetectedState = false;
-    let fpsFrames = 0;
-    let fpsTimer = activeWin.performance.now();
 
     const frame = (now: number) => {
       rafId = activeWin.requestAnimationFrame(frame);
       const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
       lastTime = now;
-
-      fpsFrames++;
-      if (now - fpsTimer >= 600) {
-        setRenderFps(Math.round((fpsFrames * 1000) / (now - fpsTimer)));
-        fpsFrames = 0;
-        fpsTimer = now;
-      }
 
       if (targetExprRef.current) {
         const alpha = 1 - Math.exp(-11 * dt);
@@ -658,7 +965,8 @@ export function App() {
       }
 
       const mode = trackingModeRef.current;
-      const working: ParamValues = { ...manualParamsRef.current };
+      const working = workingParamsRef.current;
+      Object.assign(working, manualParamsRef.current);
       let allowAutoBlink = true;
 
       if (mode === 'cursor') {
@@ -679,31 +987,51 @@ export function App() {
         working.ParamArmL = -cx * 0.14 + cy * 0.08;
         working.ParamArmR = cx * 0.14 + cy * 0.08;
       } else if (mode === 'demo') {
-        const t = now / 1000;
-        working.ParamAngleX = Math.sin(t * 0.92) * 16 + Math.sin(t * 0.37) * 4;
-        working.ParamAngleY = Math.sin(t * 1.2) * 8;
-        working.ParamAngleZ = Math.cos(t * 0.78) * 7.5;
-        working.ParamBodyAngleX = Math.sin(t * 0.92 - 0.35) * 7.5;
-        working.ParamBodyAngleY = Math.sin(t * 1.2 - 0.4) * 3.5;
-        working.ParamBodyAngleZ = Math.cos(t * 0.78 - 0.32) * 5.2;
-        working.ParamArmL = Math.sin(t * 1.15) * 0.2;
-        working.ParamArmR = Math.sin(t * 1.15 + 0.6) * 0.2;
-        working.ParamEyeBallX = Math.sin(t * 1.35) * 0.7;
-        working.ParamEyeBallY = Math.sin(t * 0.85) * 0.32;
-        const talkGate = Math.max(0, Math.sin(t * 0.85));
-        const syllable = Math.max(0, Math.sin(t * 5.2) * 0.5 + 0.5) * talkGate;
+        const tSec = now / 1000;
+        working.ParamAngleX = Math.sin(tSec * 0.92) * 16 + Math.sin(tSec * 0.37) * 4;
+        working.ParamAngleY = Math.sin(tSec * 1.2) * 8;
+        working.ParamAngleZ = Math.cos(tSec * 0.78) * 7.5;
+        working.ParamBodyAngleX = Math.sin(tSec * 0.92 - 0.35) * 7.5;
+        working.ParamBodyAngleY = Math.sin(tSec * 1.2 - 0.4) * 3.5;
+        working.ParamBodyAngleZ = Math.cos(tSec * 0.78 - 0.32) * 5.2;
+        working.ParamArmL = Math.sin(tSec * 1.15) * 0.2;
+        working.ParamArmR = Math.sin(tSec * 1.15 + 0.6) * 0.2;
+        working.ParamEyeBallX = Math.sin(tSec * 1.35) * 0.7;
+        working.ParamEyeBallY = Math.sin(tSec * 0.85) * 0.32;
+        const talkGate = Math.max(0, Math.sin(tSec * 0.85));
+        const syllable = Math.max(0, Math.sin(tSec * 5.2) * 0.5 + 0.5) * talkGate;
         working.ParamMouthOpenY = Math.max(working.ParamMouthOpenY, syllable * 0.68);
-        working.ParamMouthFunnel = Math.max(working.ParamMouthFunnel, Math.max(0, Math.cos(t * 2.1)) * 0.4 * talkGate);
-        working.ParamMouthForm = lerp(working.ParamMouthForm, 0.35 + Math.sin(t * 1.7) * 0.5, talkGate * 0.6);
+        working.ParamMouthFunnel = Math.max(working.ParamMouthFunnel, Math.max(0, Math.cos(tSec * 2.1)) * 0.4 * talkGate);
+        working.ParamMouthForm = lerp(working.ParamMouthForm, 0.35 + Math.sin(tSec * 1.7) * 0.5, talkGate * 0.6);
       }
 
       let latestTelemetry: TrackingTelemetry | null = null;
+      const useIphoneNow =
+        iphoneTrackerRef.current.isReceiving() &&
+        (isObsMode || (mode === 'webcam' && trackingSourceRef.current === 'iphone'));
+      const iphoneWaiting =
+        !isObsMode &&
+        mode === 'webcam' &&
+        trackingSourceRef.current === 'iphone' &&
+        iphoneStatusRef.current.connected;
+
       if (mode === 'webcam' && mockTrackingRef.current?.enabled) {
         const mock = mockTrackingRef.current;
         latestTelemetry = mock.telemetry;
         allowAutoBlink = false;
         Object.assign(working, mock.params);
         drawLandmarksOverlay(mock.landmarks, trackingConfigRef.current.privacyMode);
+      } else if (useIphoneNow || iphoneWaiting) {
+        const { params: tracked, telemetry: tel } = iphoneTrackerRef.current.step(
+          trackingConfigRef.current
+        );
+        latestTelemetry = tel;
+        if (tracked && tel.faceDetected) {
+          allowAutoBlink = false;
+          const baseCheek = working.ParamCheek;
+          Object.assign(working, tracked);
+          working.ParamCheek = Math.max(baseCheek, tracked.ParamCheek ?? 0);
+        }
       } else if (mode === 'webcam' && trackerRef.current.isRunning()) {
         const { params: tracked, telemetry: tel } = trackerRef.current.step(
           trackingConfigRef.current,
@@ -729,7 +1057,7 @@ export function App() {
 
       const isPetOpen = petOpenRef.current;
 
-      // 语音朗读时嘴部完全由语音时间轴驱动（优先级高于面捕/音捕/手动）
+      // Speech synthesis viseme override takes priority over face/audio/manual mouth values
       if (!isPetOpen && speechEngine.sampleMouth(speechMouth, dt)) {
         working.ParamMouthOpenY = speechMouth.open;
         working.ParamMouthForm = speechMouth.form;
@@ -754,26 +1082,24 @@ export function App() {
       );
       liveParamsRef.current = finalParams;
 
-      // Smart mobile auto-framing: gently lifts character above open bottom sheet while keeping cat ears clear of top bar
       const sheetOpen = isMobileRef.current && mobileSheetRef.current !== null;
       const targetPanYOffset = sheetOpen
         ? mobileSheetRef.current === 'expr' || mobileSheetRef.current === 'params'
           ? 0.1
           : 0.08
         : 0;
-      const targetZoomAdd = 0;
       const camAlpha = 1 - Math.exp(-9 * dt);
       sheetAutoOffsetRef.current.panY = lerp(sheetAutoOffsetRef.current.panY, targetPanYOffset, camAlpha);
-      sheetAutoOffsetRef.current.zoomAdd = lerp(sheetAutoOffsetRef.current.zoomAdd, targetZoomAdd, camAlpha);
 
       const baseOpts = renderOptionsRef.current;
-      const effectiveOpts: RenderOptions = sheetOpen || Math.abs(sheetAutoOffsetRef.current.panY) > 0.002
-        ? {
-            ...baseOpts,
-            zoom: baseOpts.zoom + sheetAutoOffsetRef.current.zoomAdd,
-            panY: baseOpts.panY + sheetAutoOffsetRef.current.panY,
-          }
-        : baseOpts;
+      const effectiveOpts: RenderOptions =
+        sheetOpen || Math.abs(sheetAutoOffsetRef.current.panY) > 0.002
+          ? {
+              ...baseOpts,
+              zoom: baseOpts.zoom + sheetAutoOffsetRef.current.zoomAdd,
+              panY: baseOpts.panY + sheetAutoOffsetRef.current.panY,
+            }
+          : baseOpts;
 
       if (miniStageOpenRef.current) {
         miniStageRenderRef.current?.(finalParams);
@@ -804,13 +1130,13 @@ export function App() {
         // Ignore if PiP window was already torn down
       }
     };
-  }, [drawLandmarksOverlay, pipWindow]);
+  }, [audioRef, drawLandmarksOverlay, iphoneTrackerRef, isObsMode, liveParamsRef, manualParamsRef, physicsRef, pipWindow, trackerRef, workingParamsRef]);
 
   const clearCamera = useCallback(() => {
     cameraStartRef.current = null;
     trackerRef.current.stop();
     setCameraStarting(false);
-  }, []);
+  }, [trackerRef]);
 
   const showCameraError = useCallback((err: unknown) => {
     const error = err instanceof Error ? err.message : t.toastCameraFailed;
@@ -830,7 +1156,7 @@ export function App() {
       clearCamera();
       showCameraError(err);
     });
-  }, [isMobile, miniStageOpen, clearCamera, showCameraError]);
+  }, [isMobile, miniStageOpen, clearCamera, showCameraError, trackerRef]);
 
   const startWebcam = useCallback(async () => {
     const video = miniStageOpenRef.current
@@ -856,7 +1182,7 @@ export function App() {
         setCameraStarting(false);
       }
     }
-  }, [showCameraError, showToast, t.cameraUnsupported, t.toastTrackingOn]);
+  }, [showCameraError, showToast, t.cameraUnsupported, t.toastTrackingOn, trackerRef]);
 
   const stopWebcam = useCallback((nextMode: TrackingMode = 'cursor') => {
     clearCamera();
@@ -884,7 +1210,160 @@ export function App() {
     } else {
       void startWebcam();
     }
-  }, [startWebcam, stopWebcam]);
+  }, [startWebcam, stopWebcam, trackerRef]);
+
+  const pushSharedControl = useCallback(
+    (patch: Partial<SharedStudioControl>) => {
+      if (isObsMode) return;
+      void iphoneTrackerRef.current.pushControl(patch);
+    },
+    [iphoneTrackerRef, isObsMode]
+  );
+
+  const handleSelectCharacter = useCallback(
+    (id: CharacterId) => {
+      if (id === targetCharacterId) return;
+      setTargetCharacterId(id);
+      pushSharedControl({ characterId: id });
+      const nextCopy = resolvePackCopy(getCharacterPack(id), locale);
+      showToast(`${t.characterSwitched} ${nextCopy.name}`);
+    },
+    [locale, pushSharedControl, showToast, t.characterSwitched, targetCharacterId]
+  );
+
+  const handleChangeRenderOptions = useCallback((patch: Partial<RenderOptions>) => {
+    setRenderOptions((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const handleChangeTrackingConfig = useCallback(
+    (patch: Partial<FaceTrackingConfig>) => {
+      setTrackingConfig((c) => {
+        const next = { ...c, ...patch };
+        pushSharedControl({ trackingConfig: next });
+        return next;
+      });
+    },
+    [pushSharedControl]
+  );
+
+  const handleChangePartState = useCallback(
+    (id: string, patch: { visible?: boolean; opacity?: number }) => {
+      setPartStates((prev) => {
+        const nextPart = { ...(prev[id] ?? { visible: true, opacity: 1 }), ...patch };
+        if (typeof patch.visible === 'boolean') {
+          pushSharedControl({ partVisibility: { [id]: nextPart.visible } });
+        }
+        return { ...prev, [id]: nextPart };
+      });
+    },
+    [pushSharedControl]
+  );
+
+  const handleTogglePartGroup = useCallback(
+    (groupLabel: string, partIds: string[], visible: boolean) => {
+      pushHistory(groupLabel);
+      const visPatch: Record<string, boolean> = {};
+      setPartStates((prev) => {
+        const next = { ...prev };
+        for (const id of partIds) {
+          next[id] = { ...(next[id] ?? { visible: true, opacity: 1 }), visible };
+          visPatch[id] = visible;
+        }
+        return next;
+      });
+      pushSharedControl({ partVisibility: visPatch });
+      showToast(`${visible ? extras.toastGroupShown : extras.toastGroupHidden}: ${groupLabel}`, { canUndo: true });
+    },
+    [extras.toastGroupHidden, extras.toastGroupShown, pushHistory, pushSharedControl, showToast]
+  );
+
+  const handleToggleProp = useCallback(
+    (propId: string) => {
+      const prop = activePack.props.find((p) => p.id === propId);
+      const label = prop ? resolvePropLabel(prop, locale) : propId;
+      const curVisible = !!partStatesRef.current[propId]?.visible;
+      const nextVisible = !curVisible;
+      pushHistory(label);
+      setPartStates((prev) => ({
+        ...prev,
+        [propId]: { ...(prev[propId] ?? { visible: false, opacity: 1 }), visible: nextVisible },
+      }));
+      pushSharedControl({ partVisibility: { [propId]: nextVisible } });
+      showToast(
+        `${nextVisible ? extras.toastPropEnabled : extras.toastPropDisabled}: ${prop ? `${prop.icon} ` : ''}${label}`,
+        { canUndo: true }
+      );
+    },
+    [activePack.props, extras.toastPropDisabled, extras.toastPropEnabled, locale, pushHistory, pushSharedControl, showToast]
+  );
+
+  const handleToggleAllProps = useCallback(
+    (visible: boolean) => {
+      if (activePack.props.length === 0) return;
+      pushHistory(extras.propsTitle);
+      const visPatch: Record<string, boolean> = {};
+      setPartStates((prev) => {
+        const next = { ...prev };
+        for (const prop of activePack.props) {
+          next[prop.id] = { ...(next[prop.id] ?? { visible: false, opacity: 1 }), visible };
+          visPatch[prop.id] = visible;
+        }
+        return next;
+      });
+      pushSharedControl({ partVisibility: visPatch });
+      showToast(visible ? extras.toastPropsAllOn : extras.toastPropsAllOff, { canUndo: true });
+    },
+    [activePack.props, extras.propsTitle, extras.toastPropsAllOff, extras.toastPropsAllOn, pushHistory, pushSharedControl, showToast]
+  );
+
+  const handleResetParts = useCallback(() => {
+    if (!manifest) return;
+    pushHistory(extras.resetLayers);
+    const resetMap: Record<string, { visible: boolean; opacity: number }> = {};
+    const visPatch: Record<string, boolean> = {};
+    for (const p of manifest.parts) {
+      resetMap[p.id] = { visible: p.visible, opacity: p.opacity };
+      visPatch[p.id] = p.visible;
+    }
+    setPartStates(resetMap);
+    pushSharedControl({ partVisibility: visPatch });
+    showToast(extras.toastLayersReset, { canUndo: true });
+  }, [extras.resetLayers, extras.toastLayersReset, manifest, pushHistory, pushSharedControl, showToast]);
+
+  const handleChangePhysics = useCallback((patch: Partial<PhysicsConfig>) => {
+    setPhysicsConfig((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleResetPhysics = useCallback(() => {
+    pushHistory(extras.resetPhysics);
+    setPhysicsConfig({ ...DEFAULT_PHYSICS_CONFIG });
+    physicsRef.current.reset();
+    showToast(extras.toastPhysicsReset, { canUndo: true });
+  }, [extras.resetPhysics, extras.toastPhysicsReset, physicsRef, pushHistory, showToast]);
+
+  const handleChangeTrackingSource = useCallback(
+    (src: TrackingSource) => {
+      setTrackingSource(src);
+      try {
+        window.localStorage.setItem(TRACKING_SOURCE_STORAGE_KEY, src);
+      } catch {
+        // ignore storage errors
+      }
+      if (src === 'iphone') {
+        if (trackerRef.current.isRunning() || cameraStartRef.current) {
+          clearCamera();
+        }
+        if (!iphoneStatusRef.current.connected) {
+          setTelemetry(IDLE_TELEMETRY);
+        }
+      }
+    },
+    [clearCamera, trackerRef]
+  );
 
   const handleChangeMode = useCallback(
     (mode: TrackingMode) => {
@@ -902,36 +1381,40 @@ export function App() {
         return;
       }
       setTrackingMode(mode);
-      if (mode === 'webcam' && !trackerRef.current.isRunning()) {
+      if (mode === 'webcam' && trackingSourceRef.current === 'webcam' && !trackerRef.current.isRunning()) {
         if (isMobileRef.current) {
           setMobileSheet('tracking');
         }
         void startWebcam();
       }
     },
-    [startWebcam, stopWebcam]
+    [startWebcam, stopWebcam, trackerRef]
   );
 
-  const handleSelectExpression = useCallback((id: string) => {
-    setActiveExpressionId(id);
-    setActiveVowelId(null);
-    const preset = EXPRESSION_PRESETS.find((e) => e.id === id);
-    if (preset) {
-      targetExprRef.current = { ...preset.params };
-      if (petOpenRef.current) {
-        for (const [k, v] of Object.entries(preset.params)) {
-          if (typeof v === 'number') manualParamsRef.current[k as ParamId] = v;
+  const handleStartPrivacyTracking = useCallback(() => {
+    setTrackingSource('webcam');
+    setTrackingConfig((c) => ({ ...c, privacyMode: true }));
+    handleChangeMode('webcam');
+  }, [handleChangeMode]);
+
+  const handleSelectExpression = useCallback(
+    (id: string) => {
+      const preset = EXPRESSION_PRESETS.find((e) => e.id === id);
+      pushHistory(t.exprNames[id] ?? preset?.nameZh ?? id);
+      setActiveExpressionId(id);
+      setActiveVowelId(null);
+      if (preset) {
+        targetExprRef.current = { ...preset.params };
+        if (petOpenRef.current) {
+          for (const [k, v] of Object.entries(preset.params)) {
+            if (typeof v === 'number') manualParamsRef.current[k as ParamId] = v;
+          }
         }
-        petSocketRef.current?.send({
-          type: 'state:sync',
-          state: buildPetSyncState({
-            activeExpressionId: id,
-            manualParams: { ...manualParamsRef.current },
-          }),
-        });
       }
-    }
-  }, [buildPetSyncState]);
+      pushSharedControl({ expressionId: id });
+    },
+    [manualParamsRef, pushHistory, pushSharedControl, t.exprNames]
+  );
 
   const handleSelectVowel = useCallback((vowel: VowelPreset) => {
     setActiveVowelId(vowel.id);
@@ -940,14 +1423,8 @@ export function App() {
       for (const [k, v] of Object.entries(vowel.params)) {
         if (typeof v === 'number') manualParamsRef.current[k as ParamId] = v;
       }
-      petSocketRef.current?.send({
-        type: 'state:sync',
-        state: buildPetSyncState({
-          manualParams: { ...manualParamsRef.current },
-        }),
-      });
     }
-  }, [buildPetSyncState]);
+  }, [manualParamsRef]);
 
   const handleChangeParam = useCallback((id: ParamId, value: number) => {
     targetExprRef.current = null;
@@ -973,9 +1450,30 @@ export function App() {
     ) {
       handleChangeMode('manual');
     }
-  }, [handleChangeMode]);
+  }, [handleChangeMode, manualParamsRef]);
+
+  const handleResetParamGroup = useCallback((groupId: ParamGroupId) => {
+    pushHistory(t.reset);
+    const defs = filterParamDefinitionsForCapabilities(groupId, capabilities);
+    for (const def of defs) {
+      manualParamsRef.current[def.id] = def.defaultValue;
+    }
+    if (targetExprRef.current) {
+      const target = { ...targetExprRef.current };
+      for (const def of defs) delete target[def.id];
+      targetExprRef.current = Object.keys(target).length > 0 ? target : null;
+    }
+    if (groupId === 'physics') physicsRef.current.reset();
+    setUiParams((prev) => {
+      const next = { ...prev };
+      for (const def of defs) next[def.id] = def.defaultValue;
+      return next;
+    });
+    showToast(t.toastParamsReset, { canUndo: true });
+  }, [capabilities, manualParamsRef, physicsRef, pushHistory, showToast, t.reset, t.toastParamsReset]);
 
   const handleResetParams = useCallback(() => {
+    pushHistory(t.reset);
     const def = createDefaultParams();
     manualParamsRef.current = def;
     targetExprRef.current = null;
@@ -992,8 +1490,8 @@ export function App() {
         }),
       });
     }
-    showToast(t.toastParamsReset);
-  }, [buildPetSyncState, showToast, t.toastParamsReset]);
+    showToast(t.toastParamsReset, { canUndo: true });
+  }, [buildPetSyncState, manualParamsRef, physicsRef, pushHistory, showToast, t.reset, t.toastParamsReset]);
 
   const handleResetView = useCallback(() => {
     setRenderOptions((p) => ({
@@ -1026,7 +1524,7 @@ export function App() {
         showToast(t.toastMicDenied);
       }
     }
-  }, [audioActive, showToast, t.toastAudioOff, t.toastAudioOn, t.toastMicDenied]);
+  }, [audioActive, audioRef, showToast, t.toastAudioOff, t.toastAudioOn, t.toastMicDenied]);
 
   const handleCalibrate = useCallback(() => {
     if (petOpenRef.current) {
@@ -1035,8 +1533,10 @@ export function App() {
       return;
     }
     trackerRef.current.calibrateNeutral();
+    iphoneTrackerRef.current.calibrateNeutral();
+    pushSharedControl({ calibrateSeq: Date.now() });
     showToast(t.toastCalibrated);
-  }, [showToast, t.toastCalibrated]);
+  }, [iphoneTrackerRef, pushSharedControl, showToast, t.toastCalibrated, trackerRef]);
 
   const handleTogglePet = useCallback(async () => {
     if (petBusy || !petStatusRef.current.available) return;
@@ -1048,7 +1548,6 @@ export function App() {
         setTelemetry(IDLE_TELEMETRY);
         showToast(t.toastPetClosed);
       } else {
-        // Release browser camera & mic BEFORE handing off to Electron pet to prevent Windows capture conflicts
         const hadWebcam = trackerRef.current.isRunning() || Boolean(cameraStartRef.current);
         const hadAudio = audioActiveRef.current;
         if (hadWebcam) {
@@ -1079,6 +1578,7 @@ export function App() {
       setPetBusy(false);
     }
   }, [
+    audioRef,
     buildPetSyncState,
     clearCamera,
     petBusy,
@@ -1087,6 +1587,7 @@ export function App() {
     t.toastPetElectronMissing,
     t.toastPetFailed,
     t.toastPetOpened,
+    trackerRef,
   ]);
 
   const handlePetCommand = useCallback(async (action: PetCommandAction) => {
@@ -1117,7 +1618,7 @@ export function App() {
     setMiniStageBusy(true);
     try {
       const win = await openMiniStageWindow({
-        title: `${t.charNames[activeCharacterIdRef.current].studioTitle} · ${t.miniStageMode}`,
+        title: `${activeCopy.studioTitle} · ${t.miniStageMode}`,
         theme,
         lang: document.documentElement.lang,
       });
@@ -1151,10 +1652,10 @@ export function App() {
       setMiniStageBusy(false);
     }
   }, [
+    activeCopy.studioTitle,
     handleRecallMiniStage,
     miniStageBusy,
     showToast,
-    t.charNames,
     t.miniStageMode,
     t.toastMiniStageClosed,
     t.toastMiniStageFailed,
@@ -1166,15 +1667,277 @@ export function App() {
     cursorTargetRef.current = { x: nx, y: ny };
   }, []);
 
+  const handleToggleIphoneConnect = useCallback(async () => {
+    if (iphoneStatusRef.current.connected) {
+      setIphoneConnecting(true);
+      try {
+        const st = await iphoneTrackerRef.current.disconnectPhone();
+        setIphoneStatus(st);
+        setTelemetry(IDLE_TELEMETRY);
+        showToast(t.toastIphoneDisconnected);
+      } finally {
+        setIphoneConnecting(false);
+      }
+      return;
+    }
+
+    const cleanIp = iphoneIpInput.trim();
+    if (!cleanIp) {
+      showToast(t.toastIphoneNeedIp);
+      return;
+    }
+    try {
+      window.localStorage.setItem(IPHONE_IP_STORAGE_KEY, cleanIp);
+    } catch {
+      // ignore storage errors
+    }
+
+    setIphoneConnecting(true);
+    setTelemetry((prev) => ({ ...prev, error: undefined }));
+    try {
+      clearCamera();
+      const portNum = Number(iphonePortInput.trim()) || 21412;
+      const st = await iphoneTrackerRef.current.connectPhone(cleanIp, portNum);
+      setIphoneBridgeAvailable(true);
+      setIphoneStatus(st);
+      setTrackingSource('iphone');
+      setTrackingMode('webcam');
+      const partVis: Record<string, boolean> = {};
+      for (const [id, ps] of Object.entries(partStatesRef.current)) {
+        partVis[id] = ps.visible;
+      }
+      pushSharedControl({
+        characterId: targetCharacterId,
+        expressionId: activeExpressionRef.current,
+        partVisibility: partVis,
+        trackingConfig: trackingConfigRef.current,
+      });
+      showToast(t.toastIphoneRequested);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      const msg =
+        code === 'INVALID_IPV4'
+          ? t.toastIphoneInvalidIp
+          : code === 'BRIDGE_UNAVAILABLE'
+            ? t.iphoneBridgeLocalOnly
+            : code && code !== 'CONNECT_FAILED'
+              ? code
+              : t.toastIphoneConnectFailed;
+      if (code === 'BRIDGE_UNAVAILABLE') {
+        setIphoneBridgeAvailable(false);
+      }
+      setTelemetry({ ...IDLE_TELEMETRY, error: msg });
+      showToast(msg);
+    } finally {
+      setIphoneConnecting(false);
+    }
+  }, [
+    clearCamera,
+    iphoneIpInput,
+    iphonePortInput,
+    iphoneTrackerRef,
+    pushSharedControl,
+    showToast,
+    t.iphoneBridgeLocalOnly,
+    t.toastIphoneConnectFailed,
+    t.toastIphoneDisconnected,
+    t.toastIphoneInvalidIp,
+    t.toastIphoneNeedIp,
+    t.toastIphoneRequested,
+    targetCharacterId,
+  ]);
+
+  const handleCopyShareUrl = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('char', targetCharacterId);
+    url.searchParams.set('mode', trackingMode);
+    url.searchParams.set('zoom', renderOptions.zoom.toFixed(2));
+    url.searchParams.set('panX', renderOptions.panX.toFixed(2));
+    url.searchParams.set('panY', renderOptions.panY.toFixed(2));
+    if (renderOptions.backgroundStyle !== 'studio' && renderOptions.backgroundStyle !== 'image') {
+      url.searchParams.set('bg', renderOptions.backgroundStyle);
+    }
+    const shareUrl = url.toString();
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      void navigator.clipboard.writeText(shareUrl).then(
+        () => showToast(t.toastShareCopied),
+        () => showToast(shareUrl)
+      );
+    } else {
+      showToast(shareUrl);
+    }
+  }, [
+    renderOptions.backgroundStyle,
+    renderOptions.panX,
+    renderOptions.panY,
+    renderOptions.zoom,
+    showToast,
+    t.toastShareCopied,
+    targetCharacterId,
+    trackingMode,
+  ]);
+
+  const handleCopyObsUrl = useCallback(() => {
+    const basePath = `${window.location.origin}${window.location.pathname}`;
+    const obsUrl = `${basePath}?obs=1&char=${encodeURIComponent(targetCharacterId)}&zoom=1.25&panY=-0.18`;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      void navigator.clipboard.writeText(obsUrl).then(
+        () => showToast(t.toastObsUrlCopied),
+        () => showToast(obsUrl)
+      );
+    } else {
+      showToast(obsUrl);
+    }
+  }, [showToast, t.toastObsUrlCopied, targetCharacterId]);
+
+  // Probe & subscribe to the local Vite iPhone UDP -> SSE bridge (gracefully skipped on static hosts)
+  const shouldProbeBridge = isObsMode || trackingSource === 'iphone' || isLocalBridgeHost();
+  useEffect(() => {
+    if (!shouldProbeBridge) return;
+    let cancelled = false;
+    const tracker = iphoneTrackerRef.current;
+
+    async function initBridge() {
+      const probed = await tracker.probeBridge();
+      if (cancelled) return;
+      if (!probed) {
+        setIphoneBridgeAvailable(false);
+        return;
+      }
+      setIphoneBridgeAvailable(true);
+      setIphoneStatus(probed);
+      if (probed.iphoneIp) {
+        setIphoneIpInput((cur) => cur || probed.iphoneIp);
+      }
+
+      tracker.subscribe({
+        onStatus: (st) => {
+          setIphoneStatus(st);
+          if (st.iphoneIp) {
+            setIphoneIpInput((cur) => cur || st.iphoneIp);
+          }
+          if (
+            !isObsMode &&
+            st.receiving &&
+            trackingSourceRef.current === 'iphone' &&
+            trackingModeRef.current !== 'webcam'
+          ) {
+            setTrackingMode('webcam');
+          }
+          if (
+            !st.connected &&
+            trackingSourceRef.current === 'iphone' &&
+            !trackerRef.current.isRunning()
+          ) {
+            setTelemetry((prev) => (prev.error ? prev : IDLE_TELEMETRY));
+          }
+        },
+        onControl: (ctrl) => {
+          syncedControlRef.current = ctrl;
+          if (!isObsMode) return;
+          const syncedPack = findCharacterPack(ctrl.characterId);
+          if (syncedPack) {
+            setTargetCharacterId(syncedPack.id);
+          }
+          if (ctrl.expressionId) {
+            setActiveExpressionId(ctrl.expressionId);
+            setActiveVowelId(null);
+            const preset = EXPRESSION_PRESETS.find((e) => e.id === ctrl.expressionId);
+            if (preset) {
+              targetExprRef.current = { ...preset.params };
+            }
+          }
+          if (ctrl.partVisibility && typeof ctrl.partVisibility === 'object') {
+            const visPatch = ctrl.partVisibility;
+            setPartStates((prev) => {
+              const next = { ...prev };
+              for (const [partId, visible] of Object.entries(visPatch)) {
+                next[partId] = { ...(next[partId] ?? { visible: true, opacity: 1 }), visible };
+              }
+              return next;
+            });
+          }
+          if (ctrl.trackingConfig) {
+            setTrackingConfig((c) => ({ ...c, ...ctrl.trackingConfig }));
+          }
+          if (ctrl.calibrateSeq && ctrl.calibrateSeq > lastAppliedCalibrateSeqRef.current) {
+            lastAppliedCalibrateSeqRef.current = ctrl.calibrateSeq;
+            tracker.calibrateNeutral();
+          }
+        },
+        onHotkey: (hk) => {
+          if (hk >= 1 && hk <= EXPRESSION_PRESETS.length) {
+            const preset = EXPRESSION_PRESETS[hk - 1];
+            if (preset) {
+              setActiveExpressionId(preset.id);
+              setActiveVowelId(null);
+              targetExprRef.current = { ...preset.params };
+              if (!isObsMode) {
+                pushSharedControl({ expressionId: preset.id });
+              }
+            }
+          }
+        },
+      });
+    }
+
+    void initBridge();
+    return () => {
+      cancelled = true;
+      tracker.unsubscribe();
+    };
+  }, [iphoneTrackerRef, isObsMode, pushSharedControl, shouldProbeBridge, trackerRef]);
+
   const handleSnapshot = useCallback(() => {
     const dataUrl = rendererRef.current?.captureSnapshot();
     if (!dataUrl) return;
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `langcore-live2d-${Date.now()}.png`;
-    a.click();
-    showToast(t.toastSnapshotSaved);
-  }, [showToast, t.toastSnapshotSaved]);
+    const filename = `${activePack.id}-live2d-${Date.now()}.png`;
+    const download = (href: string) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = filename;
+      a.click();
+      showToast(t.toastSnapshotSaved);
+    };
+    const backgroundUrl =
+      renderOptions.backgroundStyle === 'image' ? renderOptions.backgroundImageUrl : null;
+    if (!backgroundUrl) {
+      download(dataUrl);
+      return;
+    }
+    const backdrop = new Image();
+    backdrop.onload = () => {
+      const character = new Image();
+      character.onload = () => {
+        const out = document.createElement('canvas');
+        out.width = character.width;
+        out.height = character.height;
+        const ctx = out.getContext('2d');
+        if (!ctx || backdrop.width === 0 || backdrop.height === 0) {
+          download(dataUrl);
+          return;
+        }
+        const scale = Math.max(out.width / backdrop.width, out.height / backdrop.height);
+        const w = backdrop.width * scale;
+        const h = backdrop.height * scale;
+        ctx.drawImage(backdrop, (out.width - w) / 2, (out.height - h) / 2, w, h);
+        ctx.drawImage(character, 0, 0);
+        download(out.toDataURL('image/png'));
+      };
+      character.onerror = () => download(dataUrl);
+      character.src = dataUrl;
+    };
+    backdrop.onerror = () => download(dataUrl);
+    backdrop.src = backgroundUrl;
+  }, [
+    activePack.id,
+    renderOptions.backgroundImageUrl,
+    renderOptions.backgroundStyle,
+    showToast,
+    t.toastSnapshotSaved,
+  ]);
 
   const handleExportRigJson = useCallback(() => {
     if (!manifest) return;
@@ -1187,11 +1950,106 @@ export function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'langcore-live2d-rig.json';
+    a.download = `${activePack.id}-live2d-rig.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast(t.toastExported);
-  }, [manifest, physicsConfig, showToast, t.toastExported]);
+  }, [activePack.id, liveParamsRef, manifest, physicsConfig, showToast, t.toastExported]);
+
+  const handleToggleInspector = useCallback(() => {
+    setInspectorOpen((v) => !v);
+  }, []);
+
+  const backgroundFileRef = useRef<HTMLInputElement>(null);
+  const backgroundObjectUrlRef = useRef<string | null>(null);
+
+  const handlePickBackground = useCallback(() => {
+    backgroundFileRef.current?.click();
+  }, []);
+
+  const handleBackgroundFile = useCallback((file: File | undefined) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    if (backgroundObjectUrlRef.current) URL.revokeObjectURL(backgroundObjectUrlRef.current);
+    const url = URL.createObjectURL(file);
+    backgroundObjectUrlRef.current = url;
+    setRenderOptions((prev) => ({ ...prev, backgroundStyle: 'image', backgroundImageUrl: url }));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (backgroundObjectUrlRef.current) URL.revokeObjectURL(backgroundObjectUrlRef.current);
+    };
+  }, []);
+
+  const defaultBgm = `${import.meta.env.BASE_URL}bgm/default.m4a`;
+
+  const applyMusic = useCallback((choice: MusicChoice, customUrl = musicObjectUrlRef.current) => {
+    const audio = bgmRef.current;
+    if (!audio || isObsMode) return;
+    if (choice === 'off') {
+      audio.pause();
+      return;
+    }
+    const next = choice === 'custom' && customUrl ? customUrl : defaultBgm;
+    if (audio.getAttribute('data-src') !== next) {
+      audio.setAttribute('data-src', next);
+      audio.src = next;
+      audio.loop = true;
+      audio.volume = 0.5;
+    }
+    void audio.play().catch(() => undefined);
+  }, [defaultBgm, isObsMode]);
+
+  const handleChangeMusic = useCallback((choice: MusicChoice) => {
+    if (choice === 'custom' && !musicObjectUrlRef.current) {
+      musicFileRef.current?.click();
+      return;
+    }
+    writeMusicConsent(choice === 'off' ? 'off' : 'on');
+    setMusicPromptOpen(false);
+    setMusicChoice(choice);
+    applyMusic(choice);
+  }, [applyMusic]);
+
+  const handlePickMusic = useCallback(() => {
+    musicFileRef.current?.click();
+  }, []);
+
+  const handleMusicFile = useCallback((file: File | undefined) => {
+    if (!file) return;
+    const audioFile = file.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|flac|webm)$/i.test(file.name);
+    if (!audioFile) return;
+    if (musicObjectUrlRef.current) URL.revokeObjectURL(musicObjectUrlRef.current);
+    const url = URL.createObjectURL(file);
+    musicObjectUrlRef.current = url;
+    setCustomMusicUrl(url);
+    writeMusicConsent('on');
+    setMusicPromptOpen(false);
+    setMusicChoice('custom');
+    applyMusic('custom', url);
+  }, [applyMusic]);
+
+  useEffect(() => {
+    if (isObsMode) return;
+    applyMusic(musicChoiceRef.current);
+    const onGesture = () => {
+      const audio = bgmRef.current;
+      if (!audio || musicChoiceRef.current === 'off' || !audio.paused) return;
+      applyMusic(musicChoiceRef.current);
+    };
+    window.addEventListener('pointerdown', onGesture);
+    return () => window.removeEventListener('pointerdown', onGesture);
+  }, [applyMusic, isObsMode]);
+
+  useEffect(() => {
+    return () => {
+      if (musicObjectUrlRef.current) URL.revokeObjectURL(musicObjectUrlRef.current);
+    };
+  }, []);
+
+  const handleCloseCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
+  const handleOpenShortcuts = useCallback(() => setShortcutsOpen(true), []);
+  const handleCloseShortcuts = useCallback(() => setShortcutsOpen(false), []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -1209,9 +2067,9 @@ export function App() {
     return () => stage.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Desktop drag pan
+  // Desktop drag pan (guarded strictly to canvas clicks so HUD buttons inside <main> never start drags)
   const handleStageMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || e.target !== canvasRef.current) return;
     isDraggingRef.current = true;
     dragStartRef.current = {
       x: e.clientX,
@@ -1236,11 +2094,17 @@ export function App() {
     isDraggingRef.current = false;
   };
 
+  const handleStageDoubleClick = (e: React.MouseEvent) => {
+    if (e.target !== canvasRef.current) return;
+    handleResetView();
+  };
+
   // Mobile native multi-touch gestures: 1-finger follow/pan, 2-finger pinch-zoom & pan, double-tap reset
   const handleStageTouchStart = (e: React.TouchEvent) => {
+    if (e.target !== canvasRef.current) return;
     const g = touchGestureRef.current;
     if (e.touches.length === 1) {
-      const t = e.touches[0];
+      const touch = e.touches[0];
       const now = Date.now();
       if (now - g.lastTapTime < 280) {
         handleResetView();
@@ -1250,14 +2114,14 @@ export function App() {
       }
       g.lastTapTime = now;
       g.mode = 'single';
-      g.startX = t.clientX;
-      g.startY = t.clientY;
+      g.startX = touch.clientX;
+      g.startY = touch.clientY;
       g.startPanX = renderOptionsRef.current.panX;
       g.startPanY = renderOptionsRef.current.panY;
 
       if (trackingModeRef.current === 'cursor') {
-        const nx = (t.clientX / window.innerWidth) * 2 - 1;
-        const ny = -((t.clientY / window.innerHeight) * 2 - 1);
+        const nx = (touch.clientX / window.innerWidth) * 2 - 1;
+        const ny = -((touch.clientY / window.innerHeight) * 2 - 1);
         cursorTargetRef.current = {
           x: Math.max(-1, Math.min(1, nx)),
           y: Math.max(-1, Math.min(1, ny)),
@@ -1279,17 +2143,17 @@ export function App() {
   const handleStageTouchMove = (e: React.TouchEvent) => {
     const g = touchGestureRef.current;
     if (g.mode === 'single' && e.touches.length === 1) {
-      const t = e.touches[0];
+      const touch = e.touches[0];
       if (trackingModeRef.current === 'cursor') {
-        const nx = (t.clientX / window.innerWidth) * 2 - 1;
-        const ny = -((t.clientY / window.innerHeight) * 2 - 1);
+        const nx = (touch.clientX / window.innerWidth) * 2 - 1;
+        const ny = -((touch.clientY / window.innerHeight) * 2 - 1);
         cursorTargetRef.current = {
           x: Math.max(-1, Math.min(1, nx)),
           y: Math.max(-1, Math.min(1, ny)),
         };
       } else {
-        const dx = ((t.clientX - g.startX) / window.innerWidth) * 2;
-        const dy = -((t.clientY - g.startY) / window.innerHeight) * 2;
+        const dx = ((touch.clientX - g.startX) / window.innerWidth) * 2;
+        const dy = -((touch.clientY - g.startY) / window.innerHeight) * 2;
         setRenderOptions((prev) => ({
           ...prev,
           panX: Math.max(-0.85, Math.min(0.85, g.startPanX + dx)),
@@ -1319,15 +2183,28 @@ export function App() {
     }
   };
 
-  const stageBgClass =
-    renderOptions.backgroundStyle === 'transparent'
+  const customBackgroundUrl =
+    renderOptions.backgroundStyle === 'image' ? renderOptions.backgroundImageUrl : null;
+
+  const stageBgClass = isObsMode
+    ? ''
+    : renderOptions.backgroundStyle === 'transparent'
       ? 'checker-backdrop'
       : renderOptions.backgroundStyle === 'studio'
         ? 'studio-stage-grid'
         : '';
 
-  const stageBgStyle: React.CSSProperties =
-    renderOptions.backgroundStyle === 'dark'
+  const stageBgStyle: React.CSSProperties = isObsMode
+    ? { background: 'transparent' }
+    : customBackgroundUrl
+      ? {
+          backgroundColor: '#10141c',
+          backgroundImage: `url("${customBackgroundUrl}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }
+    : renderOptions.backgroundStyle === 'dark'
       ? { background: 'radial-gradient(circle at 50% 40%, #17223a 0%, #090d16 100%)' }
       : renderOptions.backgroundStyle === 'chroma'
         ? { background: '#00b140' }
@@ -1340,22 +2217,138 @@ export function App() {
     pipSupported,
   });
 
+  // Auto-start webcam face tracking in OBS mode only when explicitly requested via ?obs=1&mode=webcam&source=webcam
+  useEffect(() => {
+    if (
+      isObsMode &&
+      initialQueryRef.current.mode === 'webcam' &&
+      initialQueryRef.current.source === 'webcam'
+    ) {
+      void startWebcam();
+    }
+  }, [initialQueryRef, isObsMode, startWebcam]);
+
+  // Global keyboard-first studio shortcuts
+  useEffect(() => {
+    if (isObsMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShortcutsOpen(false);
+        setCommandPaletteOpen((v) => !v);
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'z') {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (commandPaletteOpen) {
+          setCommandPaletteOpen(false);
+          return;
+        }
+        if (shortcutsOpen) {
+          setShortcutsOpen(false);
+          return;
+        }
+        return;
+      }
+      if (commandPaletteOpen || shortcutsOpen) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+      if (mod || e.altKey) return;
+
+      const lower = e.key.toLowerCase();
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen(true);
+      } else if (lower === 'm' && CHARACTER_PACKS.length > 1) {
+        e.preventDefault();
+        handleSelectCharacter(getNextCharacterId(targetCharacterId));
+      } else if (lower === 'w') {
+        e.preventDefault();
+        setRenderOptions((p) => ({ ...p, showMeshWireframe: !p.showMeshWireframe }));
+      } else if (lower === 'd') {
+        e.preventDefault();
+        handleToggleTheme();
+      } else if (lower === 'i') {
+        e.preventDefault();
+        handleToggleInspector();
+      } else if (e.key === '0') {
+        e.preventDefault();
+        handleResetView();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        handleChangeMode(trackingModeRef.current === 'demo' ? 'cursor' : 'demo');
+      } else {
+        const idx = parseInt(e.key, 10);
+        if (idx >= 1 && idx <= EXPRESSION_PRESETS.length) {
+          handleSelectExpression(EXPRESSION_PRESETS[idx - 1].id);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [
+    commandPaletteOpen,
+    handleChangeMode,
+    handleRedo,
+    handleResetView,
+    handleSelectCharacter,
+    handleSelectExpression,
+    handleToggleInspector,
+    handleToggleTheme,
+    handleUndo,
+    isObsMode,
+    shortcutsOpen,
+    targetCharacterId,
+  ]);
+
   return (
     <div className="relative w-screen h-[100dvh] overflow-hidden select-none">
+      {/* Hidden video element for headless OBS webcam mode */}
+      {isObsMode && (
+        <video
+          ref={videoRef}
+          playsInline
+          autoPlay
+          muted
+          className="fixed w-px h-px opacity-0 pointer-events-none"
+        />
+      )}
+
       {/* Desktop Chrome (>= 1024px) */}
-      {!isMobile && (
+      {!isObsMode && !isMobile && (
         <>
           <TopToolbar
-            activeCharacterId={activeCharacterId}
-            onSelectCharacter={setActiveCharacterId}
-            trackingMode={trackingMode}
-            onChangeMode={handleChangeMode}
-            renderOptions={renderOptions}
-            onChangeRenderOptions={(patch) => setRenderOptions((p) => ({ ...p, ...patch }))}
+            activeCharacterId={targetCharacterId}
+            onSelectCharacter={handleSelectCharacter}
+            characterLoading={isSwitchingCharacter}
+            showMeshWireframe={renderOptions.showMeshWireframe}
+            backgroundStyle={renderOptions.backgroundStyle}
+            hasCustomBackground={Boolean(renderOptions.backgroundImageUrl)}
+            onUploadBackground={handlePickBackground}
+            onChangeRenderOptions={handleChangeRenderOptions}
+            musicChoice={musicChoice}
+            hasCustomMusic={Boolean(customMusicUrl)}
+            onChangeMusic={handleChangeMusic}
+            onUploadMusic={handlePickMusic}
             theme={theme}
-            onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            onToggleTheme={handleToggleTheme}
             onSnapshot={handleSnapshot}
-            faceDetected={telemetry.faceDetected}
+            onCopyShareUrl={handleCopyShareUrl}
             petBridgeAvailable={petStatus.available}
             petOpen={petStatus.open}
             petBusy={petBusy}
@@ -1371,8 +2364,12 @@ export function App() {
             onSelectExpression={handleSelectExpression}
             activeVowelId={activeVowelId}
             onSelectVowel={handleSelectVowel}
+            characterProps={activePack.props}
+            partStates={partStates}
+            onToggleProp={handleToggleProp}
+            onToggleAllProps={handleToggleAllProps}
             trackingConfig={trackingConfig}
-            onChangeTrackingConfig={(patch) => setTrackingConfig((c) => ({ ...c, ...patch }))}
+            onChangeTrackingConfig={handleChangeTrackingConfig}
             telemetry={telemetry}
             cameraStarting={cameraStarting}
             onToggleCamera={handleToggleCamera}
@@ -1381,49 +2378,74 @@ export function App() {
             audioActive={petStatus.open ? petStatus.audioActive : audioActive}
             videoRef={videoRef}
             overlayCanvasRef={overlayCanvasRef}
+            trackingSource={trackingSource}
+            onChangeTrackingSource={handleChangeTrackingSource}
+            iphoneBridgeAvailable={iphoneBridgeAvailable}
+            iphoneStatus={iphoneStatus}
+            iphoneIpInput={iphoneIpInput}
+            onChangeIphoneIpInput={setIphoneIpInput}
+            iphonePortInput={iphonePortInput}
+            onChangeIphonePortInput={setIphonePortInput}
+            iphoneConnecting={iphoneConnecting}
+            onToggleIphoneConnect={() => void handleToggleIphoneConnect()}
+            onCopyObsUrl={handleCopyObsUrl}
           />
 
           <InspectorPanel
+            open={inspectorOpen}
+            onToggleOpen={handleToggleInspector}
+            tab={inspectorTab}
+            onChangeTab={setInspectorTab}
+            capabilities={capabilities}
             params={uiParams}
             onChangeParam={handleChangeParam}
-            onResetParams={handleResetParams}
+            onResetParamGroup={handleResetParamGroup}
             manifest={manifest}
             partStates={partStates}
-            onChangePartState={(id, patch) =>
-              setPartStates((prev) => ({
-                ...prev,
-                [id]: { ...(prev[id] ?? { visible: true, opacity: 1 }), ...patch },
-              }))
-            }
+            onChangePartState={handleChangePartState}
+            onTogglePartGroup={handleTogglePartGroup}
+            onResetParts={handleResetParts}
             physicsConfig={physicsConfig}
-            onChangePhysics={(patch) => setPhysicsConfig((p) => ({ ...p, ...patch }))}
+            onChangePhysics={handleChangePhysics}
+            onResetPhysics={handleResetPhysics}
             onExportRigJson={handleExportRigJson}
           />
         </>
       )}
 
       {/* Mobile & Compact Tablet Chrome (< 1024px) */}
-      {isMobile && (
+      {!isObsMode && isMobile && (
         <MobileStudioChrome
-          activeCharacterId={activeCharacterId}
-          onSelectCharacter={setActiveCharacterId}
+          activeCharacterId={targetCharacterId}
+          onSelectCharacter={handleSelectCharacter}
+          characterLoading={isSwitchingCharacter}
+          capabilities={capabilities}
+          characterProps={activePack.props}
+          onToggleProp={handleToggleProp}
+          onToggleAllProps={handleToggleAllProps}
           activeSheet={mobileSheet}
           onChangeSheet={setMobileSheet}
           trackingMode={trackingMode}
           onChangeMode={handleChangeMode}
           renderOptions={renderOptions}
-          onChangeRenderOptions={(patch) => setRenderOptions((p) => ({ ...p, ...patch }))}
+          onUploadBackground={handlePickBackground}
+          onChangeRenderOptions={handleChangeRenderOptions}
+          musicChoice={musicChoice}
+          hasCustomMusic={Boolean(customMusicUrl)}
+          onChangeMusic={handleChangeMusic}
+          onUploadMusic={handlePickMusic}
           onResetView={handleResetView}
           theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          onToggleTheme={handleToggleTheme}
           onSnapshot={handleSnapshot}
-          renderFps={renderFps}
+          onCopyShareUrl={handleCopyShareUrl}
+          onlineLabel={onlineLabel}
           activeExpressionId={activeExpressionId}
           onSelectExpression={handleSelectExpression}
           activeVowelId={activeVowelId}
           onSelectVowel={handleSelectVowel}
           trackingConfig={trackingConfig}
-          onChangeTrackingConfig={(patch) => setTrackingConfig((c) => ({ ...c, ...patch }))}
+          onChangeTrackingConfig={handleChangeTrackingConfig}
           telemetry={telemetry}
           cameraStarting={cameraStarting}
           onToggleCamera={handleToggleCamera}
@@ -1437,14 +2459,9 @@ export function App() {
           onResetParams={handleResetParams}
           manifest={manifest}
           partStates={partStates}
-          onChangePartState={(id, patch) =>
-            setPartStates((prev) => ({
-              ...prev,
-              [id]: { ...(prev[id] ?? { visible: true, opacity: 1 }), ...patch },
-            }))
-          }
+          onChangePartState={handleChangePartState}
           physicsConfig={physicsConfig}
-          onChangePhysics={(patch) => setPhysicsConfig((p) => ({ ...p, ...patch }))}
+          onChangePhysics={handleChangePhysics}
           onExportRigJson={handleExportRigJson}
         />
       )}
@@ -1458,7 +2475,7 @@ export function App() {
         onMouseMove={handleStageMouseMove}
         onMouseUp={handleStageMouseUp}
         onMouseLeave={handleStageMouseUp}
-        onDoubleClick={handleResetView}
+        onDoubleClick={handleStageDoubleClick}
         onTouchStart={handleStageTouchStart}
         onTouchMove={handleStageTouchMove}
         onTouchEnd={handleStageTouchEnd}
@@ -1466,12 +2483,16 @@ export function App() {
       >
         <canvas
           ref={canvasRef}
-          className={`w-full h-full block relative z-10 transition-opacity duration-200 ${
-            petStatus.open || miniStageOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          className={`w-full h-full block relative z-10 stage-canvas-transition ${
+            petStatus.open || miniStageOpen ? 'opacity-0 pointer-events-none' : ''
           }`}
+          style={{
+            opacity: petStatus.open || miniStageOpen ? 0 : isSwitchingCharacter ? 0.65 : 1,
+            transform: isSwitchingCharacter ? 'scale(0.985)' : 'scale(1)',
+          }}
         />
 
-        {!petStatus.open && miniStageOpen && (
+        {!petStatus.open && !isObsMode && miniStageOpen && (
           <div
             onMouseDown={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
@@ -1513,7 +2534,7 @@ export function App() {
                   color: 'var(--md-sys-color-on-secondary-container)',
                 }}
               >
-                {t.charNames[activeCharacterId]?.name ?? activeCharacterId}
+                {activeCopy.name}
               </span>
               {trackingMode === 'webcam' && telemetry.active && (
                 <span
@@ -1544,7 +2565,7 @@ export function App() {
           </div>
         )}
 
-        {petStatus.open && (
+        {petStatus.open && !isObsMode && (
           <div
             onMouseDown={(e) => e.stopPropagation()}
             className="absolute z-20 w-[360px] max-w-[90vw] rounded-[24px] hig-material-elevated p-6 flex flex-col items-center text-center gap-4"
@@ -1576,7 +2597,7 @@ export function App() {
                   color: 'var(--md-sys-color-on-secondary-container)',
                 }}
               >
-                {t.charNames[activeCharacterId]?.name ?? activeCharacterId}
+                {activeCopy.name}
               </span>
               {petStatus.webcamActive && (
                 <span
@@ -1684,8 +2705,8 @@ export function App() {
           </div>
         )}
 
-        {loading && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">
+        {isInitialLoading && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 pointer-events-none">
             <div className="w-10 h-10 rounded-full border-[3px] border-[var(--md-sys-color-primary)] border-t-transparent animate-spin" />
             <p className="text-[13px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
               {t.loadingModel}
@@ -1705,9 +2726,41 @@ export function App() {
           </div>
         )}
 
+        {!isObsMode && !isMobile && <WorkshopShelf placement="desktop" />}
+
         {/* Desktop Floating Bottom Stage HUD Pill */}
-        {!isMobile && (
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 h-10 px-2 rounded-full hig-material flex items-center gap-1">
+        {!isObsMode && !isMobile && (
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <DesktopModeCapsule
+            trackingMode={trackingMode}
+            onChangeMode={handleChangeMode}
+            faceDetected={telemetry.faceDetected}
+          />
+          <div className="h-10 px-2 rounded-full hig-material flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleUndo}
+              disabled={!historyMeta.canUndo}
+              className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-default hover:bg-black/5 dark:hover:bg-white/10"
+              title={`${t.undo} (⌘Z)`}
+              aria-label={t.undo}
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRedo}
+              disabled={!historyMeta.canRedo}
+              className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-default hover:bg-black/5 dark:hover:bg-white/10"
+              title={`${t.redo} (⌘⇧Z)`}
+              aria-label={t.redo}
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
+
             <button
               type="button"
               onClick={() =>
@@ -1734,30 +2787,172 @@ export function App() {
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
 
-            <div className="w-px h-4 mx-1" style={{ background: 'var(--hig-separator)' }} />
+            <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
 
             <button
               type="button"
               onClick={handleResetView}
               className="md3-interactive px-2 h-7 rounded-full text-[11px] font-medium flex items-center gap-1 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
-              title={t.recenter}
+              title={`${t.recenter} (0)`}
             >
               <Maximize2 className="w-3 h-3" />
               <span>{t.recenter}</span>
             </button>
 
-            <div className="w-px h-4 mx-1" style={{ background: 'var(--hig-separator)' }} />
-
-            <div className="flex items-center gap-1.5 px-2 text-[11px] font-mono-num text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="w-2 h-2 rounded-full" style={{ background: '#49C936' }} />
-              <span>{renderFps} FPS</span>
-            </div>
+            {onlineLabel && (
+              <>
+                <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
+                <div className="flex items-center gap-1.5 px-2 text-[11px] font-mono-num text-[var(--md-sys-color-on-surface-variant)]">
+                  <span className="w-2 h-2 rounded-full" style={{ background: '#49C936' }} />
+                  <span>{onlineLabel}</span>
+                </div>
+              </>
+            )}
+          </div>
           </div>
         )}
       </main>
 
-      {/* Adaptive Toast Notification (Top on mobile so never blocked by sheets, bottom on desktop) */}
-      {toastMsg && (
+      <input
+        ref={backgroundFileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          handleBackgroundFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      {!isObsMode && (
+        <>
+          <audio ref={bgmRef} preload="auto" loop />
+          <input
+            ref={musicFileRef}
+            type="file"
+            accept="audio/*"
+            className="hidden"
+            onChange={(e) => {
+              handleMusicFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </>
+      )}
+
+      {/* Command Palette (⌘K / Ctrl+K) */}
+      {!isObsMode && (
+        <CommandPalette
+          open={commandPaletteOpen}
+          onClose={handleCloseCommandPalette}
+          activeCharacterId={targetCharacterId}
+          onSelectCharacter={handleSelectCharacter}
+          activeExpressionId={activeExpressionId}
+          onSelectExpression={handleSelectExpression}
+          characterProps={activePack.props}
+          partStates={partStates}
+          onToggleProp={handleToggleProp}
+          onToggleAllProps={handleToggleAllProps}
+          trackingMode={trackingMode}
+          onChangeMode={handleChangeMode}
+          onStartPrivacyTracking={handleStartPrivacyTracking}
+          onToggleAudioLipSync={() => void handleToggleAudioLipSync()}
+          audioActive={petStatus.open ? petStatus.audioActive : audioActive}
+          showMeshWireframe={renderOptions.showMeshWireframe}
+          backgroundStyle={renderOptions.backgroundStyle}
+          onChangeRenderOptions={handleChangeRenderOptions}
+          onUploadBackground={handlePickBackground}
+          musicChoice={musicChoice}
+          hasCustomMusic={Boolean(customMusicUrl)}
+          onChangeMusic={handleChangeMusic}
+          onUploadMusic={handlePickMusic}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onSnapshot={handleSnapshot}
+          onResetParams={handleResetParams}
+          onResetView={handleResetView}
+          onResetParts={handleResetParts}
+          onResetPhysics={handleResetPhysics}
+          onToggleInspector={handleToggleInspector}
+          inspectorOpen={inspectorOpen}
+          onExportRigJson={handleExportRigJson}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          canUndo={historyMeta.canUndo}
+          canRedo={historyMeta.canRedo}
+          onOpenShortcuts={handleOpenShortcuts}
+        />
+      )}
+
+      {/* Keyboard Shortcuts Reference Modal (?) */}
+      {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
+
+      {musicPromptOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="music-prompt-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgba(10, 15, 28, 0.44)', backdropFilter: 'blur(6px)' }}
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return;
+            writeMusicConsent('off');
+            setMusicPromptOpen(false);
+            setMusicChoice('off');
+            applyMusic('off');
+          }}
+        >
+          <div className="w-full max-w-[360px] rounded-[22px] hig-material-elevated p-4 flex flex-col gap-3 palette-enter">
+            <div className="flex items-start gap-2.5">
+              <Music2 className="w-4 h-4 mt-0.5 shrink-0 text-[var(--md-sys-color-primary)]" />
+              <div className="min-w-0">
+                <h2 id="music-prompt-title" className="text-[14px] font-semibold leading-tight">
+                  {t.musicPromptTitle}
+                </h2>
+                <p className="mt-1 text-[12px] leading-snug text-[var(--md-sys-color-on-surface-variant)]">
+                  {t.musicPromptBody}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  writeMusicConsent('off');
+                  setMusicPromptOpen(false);
+                  setMusicChoice('off');
+                  applyMusic('off');
+                }}
+                className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-high)',
+                  color: 'var(--md-sys-color-on-surface)',
+                }}
+              >
+                {t.musicPromptOff}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  writeMusicConsent('on');
+                  setMusicPromptOpen(false);
+                  setMusicChoice('default');
+                  applyMusic('default');
+                }}
+                className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                }}
+              >
+                {t.musicPromptOn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Adaptive Toast Notification with optional Undo button */}
+      {toast && (
         <div
           className="fixed left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full hig-material-elevated flex items-center gap-2 text-[12px] font-medium whitespace-nowrap"
           style={{
@@ -1768,7 +2963,20 @@ export function App() {
           }}
         >
           <Sparkles className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
-          <span>{toastMsg}</span>
+          <span>{toast.message}</span>
+          {toast.canUndo && (
+            <button
+              type="button"
+              onClick={handleUndo}
+              className="md3-interactive ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer"
+              style={{
+                background: 'var(--md-sys-color-primary-container)',
+                color: 'var(--md-sys-color-on-primary-container)',
+              }}
+            >
+              {t.undo}
+            </button>
+          )}
         </div>
       )}
       {/* Document Picture-in-Picture Mini Stage Portal */}
@@ -1778,6 +2986,7 @@ export function App() {
           <MiniStagePipView
             pipWindow={pipWindow}
             manifest={manifest}
+            renderConfig={activePack.render}
             partStates={partStates}
             showMeshWireframe={renderOptions.showMeshWireframe}
             webcamActive={trackingMode === 'webcam' && (telemetry.active || cameraStarting)}

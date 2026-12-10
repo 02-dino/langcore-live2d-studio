@@ -4,7 +4,8 @@
 Before splitting any layer, generate or lock a single canonical **front neutral master image** (`864×1152` / `3:4` aspect ratio):
 - Symmetrical front-facing A-pose or relaxed standing pose (arms slightly away from torso so sleeves never fuse into the jacket/skirt).
 - Neutral calm expression: wide open eyes looking straight ahead, gentle closed smile, even flat-lit anime cel shading with clean dark-indigo/charcoal lineart.
-- Solid, high-contrast flat background (pure white `#FFFFFF` or chroma key `#00FF00` depending on character palette — avoid white background if character wears white outerwear; use neutral light grey or chroma green with edge de-fringing).
+- **Background: native transparent RGBA PNG** (see §3.1). Do not ask for a solid `#FFFFFF` or `#00FF00` background first: with Nano Banana 3 (`image-generator` / `generate_image`), a solid background prompt makes the tool save a lossy `.jpg` with no alpha, and JPEG 4:2:0 chroma subsampling smears dark lineart into dark-olive edge pixels that no chroma key fully removes.
+- Use `#00FF00` chroma green only as the fallback (§3.2), for backends that return opaque RGB images. Avoid white backgrounds entirely: they cannot be keyed off white clothing or skin highlights.
 
 ## 2. Commercial 47-Part Hierarchy (`zIndex 0..46`)
 
@@ -48,9 +49,52 @@ Use this exact layering hierarchy when rigging an anime character (adapt charact
    - `back_hair` must fill behind the neck and shoulders continuously.
 3. **Quota Fallback**: Prefer built-in `image-generator` subagent first. If quota-limited and the user provides a temporary Google AI Studio key, call `gemini-3-pro-image-preview` via a scratch script outside the repo, verify outputs, never commit the key, and remind the user to revoke it once finished.
 
+### 3.1 Primary: native transparent RGBA PNG + full-canvas coordinate lock
+`generate_image` has no `transparent_background` or `format` parameter, but the prompt decides the output: asking for **true alpha transparency** makes Nano Banana 3 save a lossless 8-bit RGBA `.png` (exterior `alpha = 0`, natively anti-aliased lineart, nothing to key). Isolated cutouts also tend to get auto-centered and rescaled, so every layer prompt must lock the canvas to the master sheet.
+
+Append both blocks, word for word, to every layer prompt (master sheet included):
+
+```text
+Output: a PNG with a completely transparent background and a true alpha channel.
+Everything outside the requested part must be fully transparent (alpha 0).
+No checkerboard grid pattern, no solid white, black, grey or green background,
+no drop shadow, no ground shadow, no frame or border.
+
+Canvas lock: preserve 100% of the exact full-canvas 3:4 framing of the reference image
+(864x1152), with the same pixel coordinates, scale and empty margins.
+Do not crop, zoom, resize, rotate or recenter the part; it must sit exactly where it sits
+in the reference so it can be stacked back onto the master sheet without moving.
+```
+
+Example layer prompt (front bangs):
+
+```text
+Using the attached front master sheet as the exact reference, draw ONLY the front bangs and
+crown hair of this character, in the same anime cel shading and dark lineart.
+Remove the face, eyes, ears, side locks, back hair and body completely.
+<transparent block>
+<canvas lock block>
+```
+
+Verify every returned file before rigging (stop and regenerate on any failure):
+1. **It is really a PNG with alpha.** The saved file ends in `.png`, starts with the PNG signature (not `FF D8 FF`, which is JPEG under any name), and `hasNativeAlpha(png)` from `scripts/rigkit/index.mjs` is `true` (exterior pixels have `alpha == 0`). `loadRequiredPng` throws on JPEG data.
+2. **No painted checkerboard.** A grey/white grid on an opaque image means the model drew the editor background instead of transparency; `detectFakeCheckerboard(png)` catches it and `extractLayerAlpha` refuses it.
+3. **Still on the master canvas.** Same aspect ratio as the master. Nano Banana 3 may return a larger size at the same ratio (a 512² reference came back at 1024²); if so, downscale it to exactly `864×1152` first. Then `alphaBounds(png)` matches the same part in the master sheet within 1–2px (for example the bottom edge of the sleeves and the top edge of the bangs). If the part was recentered or rescaled, regenerate with the canvas lock moved to the start of the prompt rather than realigning by hand.
+
+### 3.2 Fallback: `#00FF00` chroma green
+Use this only when the backend returns opaque RGB images even with the §3.1 prompt. Replace the transparent block with:
+
+```text
+Background: one flat, perfectly uniform pure chroma green #00FF00 filling the whole canvas.
+No gradient, no shadow, no green reflected onto the character, and no green anywhere on the character.
+Output as a lossless PNG.
+```
+
+Keep the canvas lock block. If the tool still saves a `.jpg`, convert it to PNG first (`loadRequiredPng` rejects JPEG data so this cannot happen by accident); `chromaKeyGreen` unmixes the JPEG fringe (dark olive next to black lineart, dark teal next to blue lineart), but edges stay softer than a native RGBA sheet. Never use the green key on characters with green hair or clothing: pick another chroma color or go back to §3.1.
+
 ## 4. Automated Rig Extraction (`scripts/process_rig.mjs`)
 Write a deterministic Node + `pngjs` pipeline that:
-1. Removes background matte via border flood-fill + chroma-spill suppression (protecting white clothing and skin highlights).
+1. Loads each sheet with `loadRequiredPng` and runs `extractLayerAlpha(png, { label })` from `scripts/rigkit/index.mjs`: native RGBA sheets pass through untouched (no lossy re-keying); opaque `#00FF00` sheets fall back to `chromaKeyGreen` (soft alpha, despill, and unmixing of dark-olive / dark-teal JPEG fringes); painted checkerboards are rejected. Pass `mode: 'native'` once a whole pack is RGBA to fail fast on any sheet that slipped back to an opaque background.
 2. Aligns generated sub-sheets onto the canonical `864×1152` coordinate space using landmark/centroid alignment against the master image.
 3. Extracts facial micro-layers cleanly (separating sclera, iris, dual highlights, upper/lower lashes, crease, closed lids, mouth cavity/teeth/tongue/lips).
 4. Crops every part to its tight alpha bounding box with `pad = 8px` (prevents WebGL linear sampling edge bleed).
