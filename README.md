@@ -149,7 +149,7 @@ Production deploys also run from GitHub Actions on a published **Release** (work
 
 ## Contributing
 
-**Issue first, then PR.** CI rejects pull requests that do not say `Fixes #N` (or `Closes` / `Resolves`) pointing at an Issue in this repo. See [CONTRIBUTING.md](./CONTRIBUTING.md). Watch the repo if you want release pings.
+**Issue first, then PR.** CI rejects pull requests that do not say `Fixes #N` (or `Closes` / `Resolves`) pointing at an Issue in this repo. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ---
 

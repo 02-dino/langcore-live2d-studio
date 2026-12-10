@@ -129,7 +129,7 @@ npx wrangler deploy
 
 ## 如何贡献
 
-**先 Issue，后 PR。** 没有 `Fixes #编号` 的 Pull Request 会被 CI 拒绝。详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。需要发版通知请 Watch，不必只为撑数字点 Star。
+**先 Issue，后 PR。** 没有 `Fixes #编号` 的 Pull Request 会被 CI 拒绝。详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 ---
 

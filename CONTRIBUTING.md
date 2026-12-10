@@ -50,8 +50,6 @@ Do not commit webcam recordings of other people. Character art you add must matc
 
 Filter issues by [`good first issue`](https://github.com/Misakago/langcore-live2d-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/Misakago/langcore-live2d-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 
-Watch the repo (Releases) if you want update noise without starring.
-
 ## 行为守则
 
 See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md). Security reports: [SECURITY.md](./SECURITY.md).
