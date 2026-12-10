@@ -82,14 +82,9 @@
 
 21 秒（1080×1440、効果音、中国語ナレーション、口パク同期）。知覚マップ、レイヤー分解、描画順、髪の物理は、このリポジトリの実ピクセルとエンジンから計算されています。
 
-<table>
-  <tr>
-    <td width="38%" align="center">
-      <a href="./walkthrough/myzwilpan.mp4"><img src="./walkthrough/myzwilpan.jpg" alt="zwil Pan による技術解説" width="100%" /></a><br/>
-      <sub><a href="./walkthrough/myzwilpan.mp4">21 秒の動画</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">X の原文</a></sub>
-    </td>
-  </tr>
-</table>
+https://github.com/user-attachments/assets/b52fdd87-d044-4dc9-a3d8-21dd8c1dcb71
+
+[X の原文](https://x.com/myzwilpan/status/2130981360412291566)
 
 ---
 

@@ -95,14 +95,9 @@ The post walks through seven steps:
 6. Capture and visual QA pitfalls
 7. How to reproduce it, and the license
 
-<table>
-  <tr>
-    <td width="38%" align="center">
-      <a href="./docs/walkthrough/myzwilpan.mp4"><img src="./docs/walkthrough/myzwilpan.jpg" alt="Walkthrough still by zwil Pan: perception maps and part segmentation" width="100%" /></a><br/>
-      <sub><a href="./docs/walkthrough/myzwilpan.mp4">Play the 21s video</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">Source on X</a></sub>
-    </td>
-  </tr>
-</table>
+https://github.com/user-attachments/assets/b52fdd87-d044-4dc9-a3d8-21dd8c1dcb71
+
+[Source on X](https://x.com/myzwilpan/status/2130981360412291566)
 
 ---
 

@@ -95,14 +95,9 @@
 6. 录屏和视觉检查里踩到的坑
 7. 本地复现命令和开源协议
 
-<table>
-  <tr>
-    <td width="38%" align="center">
-      <a href="./walkthrough/myzwilpan.mp4"><img src="./walkthrough/myzwilpan.jpg" alt="zwil Pan 技术解读静帧：感知图与部件分割" width="100%" /></a><br/>
-      <sub><a href="./walkthrough/myzwilpan.mp4">播放 21 秒视频</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">X 原文</a></sub>
-    </td>
-  </tr>
-</table>
+https://github.com/user-attachments/assets/b52fdd87-d044-4dc9-a3d8-21dd8c1dcb71
+
+[X 原文](https://x.com/myzwilpan/status/2130981360412291566)
 
 ---
 

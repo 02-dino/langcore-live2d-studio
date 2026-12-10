@@ -82,14 +82,9 @@
 
 21초(1080×1440, 효과음, 중국어 내레이션, 립싱크). 인식 맵, 레이어 분해, 그리기 순서, 머리카락 물리는 이 저장소의 실제 픽셀과 엔진으로 계산되었습니다.
 
-<table>
-  <tr>
-    <td width="38%" align="center">
-      <a href="./walkthrough/myzwilpan.mp4"><img src="./walkthrough/myzwilpan.jpg" alt="zwil Pan 기술 해설" width="100%" /></a><br/>
-      <sub><a href="./walkthrough/myzwilpan.mp4">21초 영상</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">X 원문</a></sub>
-    </td>
-  </tr>
-</table>
+https://github.com/user-attachments/assets/b52fdd87-d044-4dc9-a3d8-21dd8c1dcb71
+
+[X 원문](https://x.com/myzwilpan/status/2130981360412291566)
 
 ---
 
