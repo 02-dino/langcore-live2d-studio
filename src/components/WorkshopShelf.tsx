@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Copy, X } from 'lucide-react';
 import yoloester114 from '../../docs/workshop/yoloester114.jpg';
 import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
 import bei351009016 from '../../docs/workshop/bei351009016.jpg';
@@ -18,6 +18,9 @@ type Copy = {
   xComment: string;
   all: string;
   close: string;
+  copyPrompt: string;
+  copied: string;
+  prompt: string;
 };
 
 const COPY: Record<Locale, Copy> = {
@@ -29,6 +32,10 @@ const COPY: Record<Locale, Copy> = {
     xComment: 'X 评论区',
     all: '讨论帖里的全部作品',
     close: '收起',
+    copyPrompt: '复制 Prompt 到 Antigravity',
+    copied: '已复制',
+    prompt:
+      '克隆 https://github.com/Misakago/langcore-live2d-studio ，并调用仓库里的 nb3-live2d-studio skill（.agents/skills/nb3-live2d-studio/SKILL.md）。开始之前先向我索要角色设定图。',
   },
   'zh-TW': {
     title: '創意工坊',
@@ -38,6 +45,10 @@ const COPY: Record<Locale, Copy> = {
     xComment: 'X 留言區',
     all: '討論串裡的全部作品',
     close: '收起',
+    copyPrompt: '複製 Prompt 到 Antigravity',
+    copied: '已複製',
+    prompt:
+      '克隆 https://github.com/Misakago/langcore-live2d-studio ，並呼叫倉庫裡的 nb3-live2d-studio skill（.agents/skills/nb3-live2d-studio/SKILL.md）。開始之前先向我索取角色設定圖。',
   },
   en: {
     title: 'Workshop',
@@ -47,6 +58,10 @@ const COPY: Record<Locale, Copy> = {
     xComment: 'X comments',
     all: 'Every work in the thread',
     close: 'Close',
+    copyPrompt: 'Copy prompt for Antigravity',
+    copied: 'Copied',
+    prompt:
+      'Clone https://github.com/Misakago/langcore-live2d-studio and follow the nb3-live2d-studio skill at .agents/skills/nb3-live2d-studio/SKILL.md. Before you start, ask me for a character design sheet.',
   },
   ja: {
     title: '工房',
@@ -56,6 +71,10 @@ const COPY: Record<Locale, Copy> = {
     xComment: 'X のコメント',
     all: 'スレッドの全作品',
     close: '閉じる',
+    copyPrompt: 'Antigravity 用プロンプトをコピー',
+    copied: 'コピーしました',
+    prompt:
+      'https://github.com/Misakago/langcore-live2d-studio をクローンし、.agents/skills/nb3-live2d-studio/SKILL.md の nb3-live2d-studio skill に従ってください。始める前に、キャラクター設定画を私に求めてください。',
   },
   ko: {
     title: '공방',
@@ -65,6 +84,10 @@ const COPY: Record<Locale, Copy> = {
     xComment: 'X 댓글',
     all: '스레드의 전체 작품',
     close: '닫기',
+    copyPrompt: 'Antigravity용 프롬프트 복사',
+    copied: '복사됨',
+    prompt:
+      'https://github.com/Misakago/langcore-live2d-studio 를 클론하고 .agents/skills/nb3-live2d-studio/SKILL.md 의 nb3-live2d-studio skill을 따르세요. 시작하기 전에 캐릭터 설정 그림을 요청하세요.',
   },
 };
 
@@ -147,11 +170,42 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   const { locale } = useI18n();
   const copy = COPY[locale];
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
+  const copiedTimer = useRef<number | null>(null);
 
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
+    };
+  }, []);
+
+  const copyPrompt = async (): Promise<void> => {
+    const text = copy.prompt;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      ok = document.execCommand('copy');
+      area.remove();
+    }
+    if (!ok) return;
+    setCopied(true);
+    if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
+  };
 
   useLayoutEffect(() => {
     if (placement !== 'desktop' || open) return;
@@ -266,6 +320,18 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
               {copy.xComment}
             </a>
           </span>
+          <button
+            type="button"
+            onClick={() => void copyPrompt()}
+            className="md3-interactive mt-2 h-8 px-3 rounded-full text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-primary)',
+              color: 'var(--md-sys-color-on-primary)',
+            }}
+          >
+            <Copy className="w-3.5 h-3.5" />
+            {copied ? copy.copied : copy.copyPrompt}
+          </button>
         </div>
         <button
           type="button"
