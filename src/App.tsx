@@ -307,6 +307,7 @@ export function App() {
   const safariBleed = useSafariBleed(isMobile && !isObsMode);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetId>(null);
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
+  const [chromeHidden, setChromeHidden] = useState(false);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('params');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
@@ -1993,6 +1994,9 @@ export function App() {
   const handleToggleInspector = useCallback(() => {
     setInspectorOpen((v) => !v);
   }, []);
+  const handleToggleChrome = useCallback(() => {
+    setChromeHidden((v) => !v);
+  }, []);
 
   const backgroundFileRef = useRef<HTMLInputElement>(null);
   const backgroundObjectUrlRef = useRef<string | null>(null);
@@ -2354,6 +2358,9 @@ export function App() {
       } else if (lower === 'i') {
         e.preventDefault();
         handleToggleInspector();
+      } else if (lower === 'h') {
+        e.preventDefault();
+        handleToggleChrome();
       } else if (e.key === '0') {
         e.preventDefault();
         handleResetView();
@@ -2376,6 +2383,7 @@ export function App() {
     handleResetView,
     handleSelectCharacter,
     handleSelectExpression,
+    handleToggleChrome,
     handleToggleInspector,
     handleToggleTheme,
     handleUndo,
@@ -2406,6 +2414,7 @@ export function App() {
 
       {/* Desktop Chrome (>= 1024px) */}
       {!isObsMode && !isMobile && (
+        <div className={chromeHidden ? 'chrome-off' : 'contents'}>
         <>
           <TopToolbar
             activeCharacterId={targetCharacterId}
@@ -2433,6 +2442,7 @@ export function App() {
             miniStageBusy={miniStageBusy}
             onToggleMiniStage={() => void handleToggleMiniStage()}
             onReplayTour={handleReplayTour}
+            onToggleChrome={handleToggleChrome}
           />
 
           <TrackingDock
@@ -2489,14 +2499,21 @@ export function App() {
 
           <WorkshopShelf placement="desktop" />
         </>
+        </div>
       )}
 
       {/* Mobile & Compact Tablet Chrome (< 1024px) */}
       {!isObsMode && isMobile && (
         <div
-          className={safariBleed.active ? 'absolute left-0 right-0 z-20 pointer-events-none' : 'contents'}
+          className={
+            chromeHidden
+              ? 'chrome-off'
+              : safariBleed.active
+                ? 'absolute left-0 right-0 z-20 pointer-events-none'
+                : 'contents'
+          }
           style={
-            safariBleed.active
+            !chromeHidden && safariBleed.active
               ? {
                   top: safariBleed.padTop,
                   height: safariBleed.visualH,
@@ -2553,6 +2570,7 @@ export function App() {
           physicsConfig={physicsConfig}
           onChangePhysics={handleChangePhysics}
           onExportRigJson={handleExportRigJson}
+          onToggleChrome={handleToggleChrome}
         />
         </div>
       )}
@@ -2561,7 +2579,7 @@ export function App() {
       <main
         data-tour="stage"
         ref={stageRef}
-        className={`${safariBleed.active ? 'absolute inset-0' : 'fixed inset-0'} flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
+        className={`${safariBleed.active ? 'absolute inset-0' : 'fixed inset-0'} z-0 flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
         style={stageBgStyle}
         onMouseDown={handleStageMouseDown}
         onMouseMove={handleStageMouseMove}
@@ -2820,7 +2838,10 @@ export function App() {
 
         {/* Desktop Floating Bottom Stage HUD Pill */}
         {!isObsMode && !isMobile && (
-          <div data-tour="hud" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <div
+            data-tour="hud"
+            className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 ${chromeHidden ? 'chrome-off' : ''}`}
+          >
           <DesktopModeCapsule
             trackingMode={trackingMode}
             onChangeMode={handleChangeMode}
@@ -2971,7 +2992,30 @@ export function App() {
           canRedo={historyMeta.canRedo}
           onOpenShortcuts={handleOpenShortcuts}
           onReplayTour={handleReplayTour}
+          onToggleChrome={handleToggleChrome}
         />
+      )}
+
+      {!isObsMode && chromeHidden && (
+        <button
+          type="button"
+          onClick={handleToggleChrome}
+          aria-label={t.showChrome}
+          title={`${t.showChrome} (H)`}
+          className="md3-interactive pointer-events-auto z-[80] w-11 h-11 rounded-full flex items-center justify-center cursor-pointer"
+          style={{
+            position: safariBleed.active ? 'absolute' : 'fixed',
+            right: 12,
+            bottom: safariBleed.active
+              ? safariBleed.padBottom + 16
+              : 'max(12px, env(safe-area-inset-bottom, 0px))',
+            background: 'var(--md-sys-color-primary)',
+            color: 'var(--md-sys-color-on-primary)',
+            boxShadow: 'var(--hig-shadow-md)',
+          }}
+        >
+          <Eye className="w-4 h-4" />
+        </button>
       )}
 
       {/* Keyboard Shortcuts Reference Modal (?) */}

@@ -208,7 +208,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
       <div
         ref={pillRef}
         data-tour="workshop"
-        className={placement === 'desktop' ? 'fixed bottom-4 left-3 z-40' : 'fixed left-2.5 z-40'}
+        className={placement === 'desktop' ? 'pointer-events-auto fixed bottom-4 left-3 z-40' : 'pointer-events-auto fixed left-2.5 z-40'}
         style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
       >
         <button
@@ -256,7 +256,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
     <section
       data-tour="workshop"
       aria-label={copy.title}
-      className={`fixed z-40 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
+      className={`pointer-events-auto fixed z-40 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
         placement === 'desktop'
           ? 'bottom-4 left-[288px] w-[min(640px,calc(100vw-620px))]'
           : 'left-2.5 right-2.5'

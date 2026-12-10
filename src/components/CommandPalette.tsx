@@ -4,6 +4,7 @@ import {
   CornerDownLeft,
   Download,
   Grid3X3,
+  EyeOff,
   HelpCircle,
   ImagePlus,
   Music2,
@@ -91,6 +92,7 @@ interface CommandPaletteProps {
   canRedo: boolean;
   onOpenShortcuts: () => void;
   onReplayTour?: () => void;
+  onToggleChrome?: () => void;
 }
 
 const EXPR_INTENT_KEYWORDS: Record<string, string> = {
@@ -171,6 +173,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
     canRedo,
     onOpenShortcuts,
     onReplayTour,
+    onToggleChrome,
   }) => {
     const { locale, t, getBgLabel, getModeLabel } = useI18n();
     const extras = useStudioExtras(locale);
@@ -490,6 +493,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
               run: onReplayTour,
             }]
           : []),
+        ...(onToggleChrome
+          ? [{
+              id: 'action-chrome',
+              group: 'actions' as const,
+              title: t.hideChrome,
+              keywords: 'hide chrome ui controls 隐藏 控件 关闭界面 全屏',
+              shortcut: 'H',
+              icon: <EyeOff className="w-4 h-4" />,
+              run: onToggleChrome,
+            }]
+          : []),
       );
 
       return items;
@@ -515,6 +529,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
       onExportRigJson,
       onOpenShortcuts,
       onReplayTour,
+      onToggleChrome,
       onRedo,
       onResetParams,
       onResetParts,

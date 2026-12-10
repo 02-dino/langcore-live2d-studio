@@ -136,6 +136,7 @@ interface MobileStudioChromeProps {
   physicsConfig: PhysicsConfig;
   onChangePhysics: (patch: Partial<PhysicsConfig>) => void;
   onExportRigJson: () => void;
+  onToggleChrome?: () => void;
 }
 
 const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode }> = [
@@ -221,6 +222,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   physicsConfig,
   onChangePhysics,
   onExportRigJson,
+  onToggleChrome,
 }) => {
   const { locale, t, getBgLabel, getModeLabel, getPartLabel } = useI18n();
   const speechDict = useSpeechDict();
@@ -330,7 +332,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       {/* 1. Compact Apple HIG Mobile Top Bar */}
       <header
         data-tour="header"
-        className="fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5 overflow-visible"
+        className="pointer-events-auto fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5 overflow-visible"
         style={{ top: 'max(8px, env(safe-area-inset-top))' }}
       >
         <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -343,6 +345,22 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
           />
         </div>
 
+        <div className="flex items-center gap-1 shrink-0">
+        {onToggleChrome && (
+          <button
+            type="button"
+            onClick={onToggleChrome}
+            aria-label={t.hideChrome}
+            title={t.hideChrome}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+            }}
+          >
+            <EyeOff className="w-4 h-4" />
+          </button>
+        )}
         <div ref={moreRef} className="relative shrink-0">
           <button
             type="button"
@@ -526,6 +544,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             </div>
           )}
         </div>
+        </div>
       </header>
 
       {/* 2. Persistent Webcam / Privacy Landmarks Floating PiP (NEVER unmounts <video>!) */}
@@ -533,7 +552,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
         onClick={() => {
           if (activeSheet !== 'tracking') onChangeSheet('tracking');
         }}
-        className="fixed right-2.5 z-25 rounded-[14px] overflow-hidden transition-all duration-200"
+        className="pointer-events-auto fixed right-2.5 z-25 rounded-[14px] overflow-hidden transition-all duration-200"
         style={{
           top: 'calc(max(8px, env(safe-area-inset-top)) + 56px)',
           width: showPiP ? (pipExpanded ? '116px' : '96px') : '1px',
@@ -605,7 +624,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       {!activeSheet && (
         <div
           data-tour="hud"
-          className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
+          className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
           style={{ bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)' }}
         >
           <div
@@ -651,7 +670,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       {activeSheet && (
         <section
           aria-label={t.controlPanel}
-          className="fixed left-2.5 right-2.5 z-25 rounded-[22px] hig-material-elevated mobile-sheet-enter flex flex-col overflow-hidden"
+          className="pointer-events-auto fixed left-2.5 right-2.5 z-25 rounded-[22px] hig-material-elevated mobile-sheet-enter flex flex-col overflow-hidden"
           style={{
             bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 66px)',
             maxHeight: '42dvh',
@@ -1341,7 +1360,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       <nav
         data-tour="tabs"
         aria-label={t.mobileToolbar}
-        className="fixed left-2.5 right-2.5 z-30 h-[56px] px-1.5 rounded-[20px] hig-material grid grid-cols-6 items-center"
+        className="pointer-events-auto fixed left-2.5 right-2.5 z-30 h-[56px] px-1.5 rounded-[20px] hig-material grid grid-cols-6 items-center"
         style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }}
       >
         {DOCK_TABS.map((tabItem) => {

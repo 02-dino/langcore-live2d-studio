@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Camera,
   CircleHelp,
+  EyeOff,
   Grid3X3,
   Link2,
   Layers,
@@ -59,6 +60,7 @@ interface TopToolbarProps {
   miniStageBusy?: boolean;
   onToggleMiniStage?: () => void;
   onReplayTour?: () => void;
+  onToggleChrome?: () => void;
 }
 
 const MODE_ITEMS: Array<{ id: TrackingMode; icon: React.ReactNode }> = [
@@ -145,6 +147,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     miniStageBusy = false,
     onToggleMiniStage,
     onReplayTour,
+    onToggleChrome,
   }) => {
     const { t, getBgLabel } = useI18n();
     const backgroundItems = [
@@ -411,6 +414,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
           </a>
 
           <LanguageSwitcher />
+
+          {onToggleChrome && (
+            <button
+              type="button"
+              onClick={onToggleChrome}
+              aria-label={t.hideChrome}
+              title={`${t.hideChrome} (H)`}
+              className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+              style={{
+                background: 'var(--md-sys-color-surface-container)',
+                color: 'var(--md-sys-color-on-surface)',
+                border: '1px solid var(--md-sys-color-outline-variant)',
+              }}
+            >
+              <EyeOff className="w-4 h-4" />
+            </button>
+          )}
 
           {onReplayTour && (
             <button

@@ -80,6 +80,8 @@ export interface TranslationDict {
   zoomOut: string;
   mobileToolbar: string;
   moreTools: string;
+  hideChrome: string;
+  showChrome: string;
   // Expressions & vowels
   expressions: string;
   expressionsTitle: string;
@@ -320,6 +322,8 @@ const ZH_CN: TranslationDict = {
   zoomOut: '缩小画布',
   mobileToolbar: '移动端工具栏',
   moreTools: '更多',
+  hideChrome: '关闭全部控件',
+  showChrome: '打开全部控件',
   expressions: '表情',
   expressionsTitle: '表情与口型',
   vowels: '口型',
@@ -606,6 +610,8 @@ const ZH_TW: TranslationDict = {
   zoomOut: '縮小畫布',
   mobileToolbar: '行動版工具列',
   moreTools: '更多',
+  hideChrome: '關閉全部控件',
+  showChrome: '打開全部控件',
   expressions: '表情',
   expressionsTitle: '表情與口型',
   vowels: '口型',
@@ -892,6 +898,8 @@ const EN: TranslationDict = {
   zoomOut: 'Zoom out',
   mobileToolbar: 'Mobile toolbar',
   moreTools: 'More',
+  hideChrome: 'Hide all controls',
+  showChrome: 'Show all controls',
   expressions: 'Expressions',
   expressionsTitle: 'Expressions & Lips',
   vowels: 'Vowels',
@@ -1178,6 +1186,8 @@ const JA: TranslationDict = {
   zoomOut: '縮小',
   mobileToolbar: 'モバイルツールバー',
   moreTools: 'その他',
+  hideChrome: 'コントロールを隠す',
+  showChrome: 'コントロールを表示',
   expressions: '表情',
   expressionsTitle: '表情・口形',
   vowels: '口形',
@@ -1464,6 +1474,8 @@ const KO: TranslationDict = {
   zoomOut: '축소',
   mobileToolbar: '모바일 도구 모음',
   moreTools: '더보기',
+  hideChrome: '컨트롤 모두 숨기기',
+  showChrome: '컨트롤 모두 표시',
   expressions: '표정',
   expressionsTitle: '표정 및 입모양',
   vowels: '입모양',
