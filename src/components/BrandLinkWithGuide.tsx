@@ -94,7 +94,7 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
         <div
           role="dialog"
           aria-label={t.guideTitle}
-          className="absolute left-0 top-full mt-3 z-50 w-[292px] p-3 rounded-[16px]"
+          className="absolute left-0 top-full mt-3 z-50 w-[320px] p-3 rounded-[16px]"
           style={{
             background: 'var(--md-sys-color-surface-container-lowest)',
             boxShadow: 'var(--hig-shadow-lg)',
@@ -111,23 +111,39 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
             }}
           />
 
-          <div className="relative flex items-start justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
               <Sparkles
                 className="w-3.5 h-3.5 shrink-0"
                 style={{ color: 'var(--md-sys-color-primary)' }}
               />
-              <span className="text-[12.5px] font-semibold leading-tight">{t.guideTitle}</span>
+              <span className="text-[12.5px] font-semibold leading-tight truncate">{t.guideTitle}</span>
             </div>
-            <button
-              type="button"
-              onClick={dismiss}
-              aria-label={t.guideDismiss}
-              className="w-5 h-5 rounded-full flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 shrink-0"
-              style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <a
+                href={targetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={dismiss}
+                className="md3-interactive inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold"
+                style={{
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                }}
+              >
+                <span>{t.guideCta}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={dismiss}
+                aria-label={t.guideDismiss}
+                className="w-5 h-5 rounded-full flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 shrink-0"
+                style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           <p
@@ -137,8 +153,7 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
             {t.guideDesc}
           </p>
 
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 min-w-0">
+          <div className="mt-2.5 flex flex-wrap items-center gap-1">
               <a
                 href={BILIBILI_URL}
                 target="_blank"
@@ -198,22 +213,6 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
                 <DiscordLogoIcon className="w-3.5 h-3.5" />
                 <span>{t.discordLabel}</span>
               </a>
-            </div>
-
-            <a
-              href={targetUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={dismiss}
-              className="md3-interactive inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold"
-              style={{
-                background: 'var(--md-sys-color-primary)',
-                color: 'var(--md-sys-color-on-primary)',
-              }}
-            >
-              <span>{t.guideCta}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
           </div>
         </div>
       )}
