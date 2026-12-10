@@ -8,7 +8,7 @@ This repository uses a **Dual-Scope Licensing Model** that separates **Source Co
 
 ## 1. Source Code (`LICENSE`)
 
-All source code, WebGL2 rendering engine, physics simulation, face-tracking integration, build scripts, and Agent Skills (including but not limited to `src/`, `scripts/`, `.agents/`, `index.html`, and configuration files) are licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [`./LICENSE`](./LICENSE) for the full text.
+All source code, WebGL2 rendering engine, physics simulation, face-tracking integration, build scripts, and Agent Skills (including but not limited to `src/`, `scripts/`, `.agents/`, `index.html`, and configuration files) are licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [`../LICENSE`](../LICENSE) for the full text.
 
 - If you run a modified version of this software as a **network service / hosted SaaS** (commercial or non-commercial), AGPL-3.0 requires you to make the complete corresponding source code of your modified version available to users.
 - **Commercial Dual License**: If you wish to embed this software into a closed-source commercial product or operate a proprietary SaaS without open-sourcing your modifications under AGPL-3.0, please contact the maintainers to obtain a commercial license.

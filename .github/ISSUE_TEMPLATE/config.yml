@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: 📘 Contributing / 贡献指南
-    url: https://github.com/Misakago/langcore-live2d-studio/blob/main/CONTRIBUTING.md
+    url: https://github.com/Misakago/langcore-live2d-studio/blob/main/.github/CONTRIBUTING.md
     about: Issue first, then PR with Fixes #N. 必须先开 Issue，PR 用 Fixes #编号 关联。
   - name: 💬 Q&A / 使用提问
     url: https://github.com/Misakago/langcore-live2d-studio/discussions/categories/q-a

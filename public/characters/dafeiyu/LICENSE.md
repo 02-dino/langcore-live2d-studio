@@ -1,6 +1,6 @@
 # Dafeiyu Character Pack Assets License / 大肥鱼角色包美术资产协议
 
-In accordance with the repository's [Dual-Scope Licensing Model](../../../ASSETS_LICENSE.md), all visual artwork, layered PNG parts, portraits, interactive prop graphics, and character-specific rig data under `public/characters/dafeiyu/**` (`rig.json`, `avatar.png`, `parts/**`) are **excluded from GNU AGPL-3.0** and are licensed under:
+In accordance with the repository's [Dual-Scope Licensing Model](../../../docs/ASSETS_LICENSE.md), all visual artwork, layered PNG parts, portraits, interactive prop graphics, and character-specific rig data under `public/characters/dafeiyu/**` (`rig.json`, `avatar.png`, `parts/**`) are **excluded from GNU AGPL-3.0** and are licensed under:
 
 **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)**  
 <https://creativecommons.org/licenses/by-nc-nd/4.0/>

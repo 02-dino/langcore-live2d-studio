@@ -38,7 +38,7 @@ npm run dev
 npm run check:packs
 ```
 
-Do not commit webcam recordings of other people. Character art you add must match [ASSETS_LICENSE.md](./ASSETS_LICENSE.md) (CC BY-NC-ND 4.0) or live outside `public/model/`.
+Do not commit webcam recordings of other people. Character art you add must match [ASSETS_LICENSE.md](../docs/ASSETS_LICENSE.md) (CC BY-NC-ND 4.0) or live outside `public/model/`.
 
 ## 4. Review bar
 
