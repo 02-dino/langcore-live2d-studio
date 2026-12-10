@@ -239,7 +239,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
 
   return (
     <>
-    <section>
+    <section
       aria-label={copy.title}
       className={`fixed z-30 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
         placement === 'desktop'
