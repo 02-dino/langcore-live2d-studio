@@ -46,6 +46,9 @@ for (const id of packDirs) {
     continue;
   }
   const pack = JSON.parse(fs.readFileSync(packJsonPath, 'utf-8'));
+  if (typeof pack.license !== 'string' || pack.license.trim().length === 0) {
+    violations.push(`${path.relative(REPO_ROOT, packJsonPath)} must declare a non-empty license field`);
+  }
   const assetBaseRel = String(pack.assetBase || `./characters/${id}`).replace(/^\.\//, '').replace(/\/+$/, '');
   const rigFile = typeof pack.rig === 'string' && pack.rig.length > 0 ? pack.rig : 'rig.json';
   const rigPath = path.join(REPO_ROOT, 'public', assetBaseRel, rigFile);
