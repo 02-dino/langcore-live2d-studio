@@ -62,6 +62,7 @@ export function isBustTorsoPartId(id: string): boolean {
  * Without one, the region is estimated from the face landmarks (one "eye-to-neck" unit below
  * the neck, slightly wider than the eyes) at a conservative amount, so community rigs still
  * work. Rigs without any torso layer get null and the feature stays off.
+ * `"bust": false` or `null` turns it off explicitly; any other non-object value throws.
  */
 export function resolveRigBust(
   raw: unknown,
@@ -73,8 +74,12 @@ export function resolveRigBust(
   eyeRCenter: readonly [number, number],
   parts: readonly Live2DPartMeta[]
 ): RigBustConfig | null {
+  // Explicit opt-out; anything else that isn't an object is an authoring error, not "estimate".
+  if (raw === false || raw === null) return null;
+  if (raw !== undefined && !isRecord(raw)) {
+    throw new Error('Invalid "bust" in rig.json: expected an object, false, or null');
+  }
   if (!parts.some((p) => isBustTorsoPartId(p.id))) return null;
-  if (raw === false) return null;
 
   if (isRecord(raw)) {
     const left = asPair(raw.left, 'bust.left');

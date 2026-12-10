@@ -314,6 +314,8 @@ export class Live2DPhysicsEngine {
 
       this.stepBust(dt, out, config, vx, vy, vbx, vbz);
     } else {
+      // Drop the spring state too, so re-enabling starts from rest instead of a frozen jolt.
+      this.bustX = this.bustVX = this.bustY = this.bustVY = 0;
       out.ParamBustX = 0;
       out.ParamBustY = 0;
     }
