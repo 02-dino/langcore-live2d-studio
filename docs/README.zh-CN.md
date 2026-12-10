@@ -108,7 +108,7 @@ npm run build
 一键部署至 Cloudflare Workers Static Assets：
 
 ```bash
-npx wrangler deploy
+npm run deploy
 ```
 
 正式发版会走 GitHub Actions：发布 **Release** 即自动部署（`.github/workflows/deploy.yml`）。仓库 Secrets 需配置 `CLOUDFLARE_API_TOKEN`（Workers Scripts Edit）和 `CLOUDFLARE_ACCOUNT_ID`，然后 `gh release create`。也可在 **Actions → Deploy Cloudflare Workers → Run workflow** 手动跑。

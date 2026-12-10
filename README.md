@@ -108,7 +108,7 @@ npm run build
 Deploy directly to Cloudflare Workers Static Assets:
 
 ```bash
-npx wrangler deploy
+npm run deploy
 ```
 
 Production deploys also run from GitHub Actions on a published **Release** (workflow: `.github/workflows/deploy.yml`). Set repository secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit) and `CLOUDFLARE_ACCOUNT_ID`, then `gh release create`. Manual runs: **Actions → Deploy Cloudflare Workers → Run workflow**.
@@ -120,17 +120,10 @@ Production deploys also run from GitHub Actions on a published **Release** (work
 ```text
 .
 ├── .agents/skills/nb3-live2d-studio/  # Reusable end-to-end Agent Skill & references
-├── public/
-│   ├── model/                         # 47-part LangCore RGBA textures & rig.json
-│   └── mediapipe/                     # Local MediaPipe Vision WASM & face_landmarker.task
-├── scripts/
-│   └── process_rig.mjs                # Automated pixel-aligned RGBA extraction pipeline
-├── src/
-│   ├── engine/                        # WebGL2 renderer, Bézier FFD, Physics3, face tracker
-│   ├── components/                    # Desktop & Mobile MD3 + Apple HIG Studio UI
-│   ├── i18n/                          # 5-language translations (zh-CN/zh-TW/en/ja/ko)
-│   └── types/                         # Rig manifest, parameter & expression definitions
-└── wrangler.jsonc                     # Cloudflare Workers Static Assets config
+├── config/                            # Vite, Wrangler, env example
+├── public/model/                      # 47-part LangCore RGBA textures & rig.json
+├── scripts/process_rig.mjs            # Pixel-aligned RGBA extraction
+└── src/engine/                        # WebGL2, Bézier FFD, Physics3, face tracker
 ```
 
 ---

@@ -56,8 +56,8 @@ Follow these 6 phases in order. Read the linked reference file before executing 
 
 ### Phase 6: Self-Contained Packaging & Cloudflare Deployment
 1. Delete `.DS_Store` inside `dist/`, refresh static handoff archive (`zip -qr`), and verify zero external CDN/font URLs.
-2. Deploy via Cloudflare Workers Static Assets (`wrangler.jsonc` with `assets.directory: "./dist"`, `not_found_handling: "single-page-application"`, current `compatibility_date`, `observability.enabled: true`, `observability.traces.enabled: true`).
-3. Run `npx -y wrangler deploy --dry-run` → `npx -y wrangler deploy`, then smoke-test the live URL (`/` + `model/rig.json` + a part PNG + `mediapipe/face_landmarker.task`) for `HTTP 200`.
+2. Deploy via Cloudflare Workers Static Assets (`config/wrangler.jsonc` with `assets.directory` pointing at `dist/`, `not_found_handling: "single-page-application"`, current `compatibility_date`, `observability.enabled: true`, `observability.traces.enabled: true`).
+3. Run `npm run deploy` (or `npx wrangler deploy --config config/wrangler.jsonc`), then smoke-test the live URL (`/` + `model/rig.json` + a part PNG + `mediapipe/face_landmarker.task`) for `HTTP 200`.
 - Packaging, QA scripts, demo recording & Cloudflare deploy commands: [references/packaging-qa-cloudflare.md](./references/packaging-qa-cloudflare.md)
 
 ## Non-Negotiable Quality Gates

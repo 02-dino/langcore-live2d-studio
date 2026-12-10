@@ -5,10 +5,11 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vite --config config/vite.config.ts",
+    "build": "tsc --noEmit && vite build --config config/vite.config.ts",
     "check:packs": "node scripts/check-character-decoupling.mjs",
-    "preview": "vite preview",
+    "preview": "vite preview --config config/vite.config.ts",
+    "deploy": "wrangler deploy --config config/wrangler.jsonc",
     "test:pet": "node --test tests/*.test.mjs"
   },
   "dependencies": {

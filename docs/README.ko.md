@@ -82,7 +82,7 @@ npm run build
 Cloudflare Workers Static Assets 배포:
 
 ```bash
-npx wrangler deploy
+npm run deploy
 ```
 
 GitHub **Release** 게시 시 `.github/workflows/deploy.yml`이 자동 배포한다. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
