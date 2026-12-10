@@ -23,8 +23,9 @@ Follow these 6 phases in order. Read the linked reference file before executing 
 
 ### Phase 1: Master Front Sheet & 47-Part Nano Banana 3 Decomposition
 1. Establish a canonical symmetrical front A-pose / T-pose master image (`3:4` canvas, e.g. `864×1152`) from the user's character sheet.
-2. Generate clean isolated layers with Nano Banana 3 (`image-generator` subagent, or Google AI Studio `gemini-3-pro-image-preview` if quota-limited — never commit user API keys).
-3. Run an automated pixel-aligned extraction script (`pngjs`) to remove mattes, de-fringe alpha edges, split facial micro-parts (7-layer jelly eyes, 5-layer AIUEO/VBridger mouth, earless face + independent ears + nose, layered hair & cloth), crop with padding, and emit `public/model/rig.json` with normalized `[0..1]` pivots and `zIndex` ordering (`0..46`).
+2. Generate clean isolated layers with Nano Banana 3 (`image-generator` subagent, or Google AI Studio `gemini-3-pro-image-preview` if quota-limited — never commit user API keys). Ask for **native transparent RGBA PNGs with the full-canvas coordinate lock** (exact prompt blocks in the reference). Don't ask for a solid white or `#00FF00` background: that makes the tool save lossy `.jpg` files whose lineart edges pick up green fringes. Keep `#00FF00` only as the fallback for backends that return opaque RGB.
+3. Check every sheet before rigging: real alpha (`hasNativeAlpha`), no painted checkerboard (`detectFakeCheckerboard`), exact `864×1152` size, and `alphaBounds` within 1–2px of the master sheet.
+4. Run an automated pixel-aligned extraction script (`pngjs`, layers through `extractLayerAlpha` from `scripts/rigkit/index.mjs`) to pass native alpha through or key green fallbacks, split facial micro-parts (7-layer jelly eyes, 5-layer AIUEO/VBridger mouth, earless face + independent ears + nose, layered hair & cloth), crop with padding, and emit `public/model/rig.json` with normalized `[0..1]` pivots and `zIndex` ordering (`0..46`).
 - Detailed 47-part spec, prompt rules & extraction pipeline: [references/nb3-part-decomposition.md](./references/nb3-part-decomposition.md)
 
 ### Phase 2: Zero-SDK WebGL2 Rig, Physics3 & Anime Rendering

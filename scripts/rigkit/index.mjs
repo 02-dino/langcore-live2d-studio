@@ -28,12 +28,26 @@ export function createEmpty(w, h) {
   return p;
 }
 
+const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
+
+/** True when the buffer is JPEG data, whatever its file extension says. */
+export function isJpegBuffer(buf) {
+  return buf.length >= 3 && JPEG_SIGNATURE.every((b, i) => buf[i] === b);
+}
+
 export function loadRequiredPng(dir, filename, expectedW, expectedH) {
   const full = path.join(dir, filename);
   if (!fs.existsSync(full)) {
     throw new Error(`Missing required source sheet: ${full}`);
   }
-  const png = PNG.sync.read(fs.readFileSync(full));
+  const buf = fs.readFileSync(full);
+  if (isJpegBuffer(buf)) {
+    throw new Error(
+      `${filename} is JPEG data (no alpha channel, 4:2:0 chroma smear). Regenerate it with the Nano Banana 3 ` +
+        'transparent-PNG prompt (see nb3-part-decomposition.md), or convert a #00FF00 sheet to PNG before keying.'
+    );
+  }
+  const png = PNG.sync.read(buf);
   if (expectedW && expectedH && (png.width !== expectedW || png.height !== expectedH)) {
     throw new Error(`Expected ${expectedW}x${expectedH} for ${filename}, got ${png.width}x${png.height}`);
   }
@@ -54,7 +68,88 @@ export function assertSourcesExist(srcDir, requiredFiles) {
 }
 
 /**
- * Pure Chroma-Green Key (#00FF00) with smooth anti-aliased alpha & 2-pass green despill.
+ * Tight bounding box of pixels whose alpha is above `threshold`, or null when the sheet is empty.
+ * Use it to compare a layer sheet against the master sheet before rigging.
+ */
+export function alphaBounds(png, threshold = 6) {
+  const { width: W, height: H, data } = png;
+  let minX = W, minY = H, maxX = -1, maxY = -1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (data[(y * W + x) * 4 + 3] > threshold) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  return maxX < minX ? null : { minX, minY, maxX, maxY };
+}
+
+/**
+ * True when the sheet carries real transparency: at least `minTransparentRatio` of its pixels
+ * have alpha 0. pngjs decodes RGB PNGs with alpha 255 everywhere, so those return false.
+ */
+export function hasNativeAlpha(src, { minTransparentRatio = 0.01 } = {}) {
+  const NPX = src.width * src.height;
+  if (!NPX) return false;
+  let transparent = 0;
+  for (let i = 3; i < src.data.length; i += 4) {
+    if (src.data[i] === 0) transparent++;
+  }
+  return transparent / NPX >= minTransparentRatio;
+}
+
+/**
+ * True when an opaque sheet has a painted grey/white checkerboard instead of real alpha,
+ * the usual failure when a prompt says "transparent" and the model draws the editor grid.
+ * Looks at the outer border: it must be almost all light neutral pixels in two distinct tones.
+ */
+export function detectFakeCheckerboard(src) {
+  const { width: W, height: H, data } = src;
+  if (W < 8 || H < 8) return false;
+  let total = 0, neutral = 0, light = 0, mid = 0, transitions = 0;
+  let prevTone = -1;
+  const visit = (x, y) => {
+    const i = (y * W + x) * 4;
+    if (data[i + 3] < 250) return;
+    total++;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+    if (hi - lo > 12 || lo < 150) { prevTone = -1; return; }
+    neutral++;
+    const tone = lo >= 244 ? 1 : 0;
+    if (tone) light++; else mid++;
+    if (prevTone !== -1 && tone !== prevTone) transitions++;
+    prevTone = tone;
+  };
+  for (let x = 0; x < W; x++) visit(x, 0);
+  prevTone = -1;
+  for (let x = 0; x < W; x++) visit(x, H - 1);
+  prevTone = -1;
+  for (let y = 0; y < H; y++) visit(0, y);
+  prevTone = -1;
+  for (let y = 0; y < H; y++) visit(W - 1, y);
+  if (total === 0) return false;
+  return (
+    neutral / total >= 0.9 &&
+    light / total >= 0.2 &&
+    mid / total >= 0.2 &&
+    transitions >= 8
+  );
+}
+
+/**
+ * Pure Chroma-Green Key (#00FF00) with smooth anti-aliased alpha, green despill, and
+ * edge decontamination for JPEG 4:2:0 sheets.
+ *
+ * Pass 1 keys clear background and gives anti-aliased pixels a soft alpha.
+ * Pass 2 measures the distance (up to 3px) from the keyed background, so it also reaches
+ * the pixels that JPEG 4:2:0 chroma subsampling smears into lineart (dark olive, dark teal).
+ * Pass 3 estimates the local foreground color from pixels further inside, unmixes each edge
+ * pixel against it and the measured key color (green share becomes transparency, green removed),
+ * then despills whatever green tint is left, strongest next to the background.
  */
 export function chromaKeyGreen(src) {
   const W = src.width;
@@ -62,6 +157,7 @@ export function chromaKeyGreen(src) {
   const NPX = W * H;
   const out = createEmpty(W, H);
   const keyMask = new Uint8Array(NPX);
+  let keyR = 0, keyG = 0, keyB = 0, keyN = 0;
 
   for (let p = 0; p < NPX; p++) {
     const i = p * 4;
@@ -72,6 +168,7 @@ export function chromaKeyGreen(src) {
     const greenness = g - maxRB;
     if (greenness >= 58 && g >= 135) {
       keyMask[p] = 1;
+      keyR += r; keyG += g; keyB += b; keyN++;
       continue;
     }
     let a = 255;
@@ -95,32 +192,140 @@ export function chromaKeyGreen(src) {
     out.data[i + 3] = a;
   }
 
-  for (let y = 1; y < H - 1; y++) {
-    for (let x = 1; x < W - 1; x++) {
-      const p = y * W + x;
-      const i = p * 4;
-      if (out.data[i + 3] === 0) continue;
-      let touchesBg = false;
-      for (let dy = -1; dy <= 1 && !touchesBg; dy++) {
+  // Chebyshev distance from keyed background, capped at EDGE_RING (0 = background, 255 = far).
+  const EDGE_RING = 3;
+  const dist = new Uint8Array(NPX).fill(255);
+  let frontier = [];
+  for (let p = 0; p < NPX; p++) {
+    if (keyMask[p]) {
+      dist[p] = 0;
+      frontier.push(p);
+    }
+  }
+  for (let d = 1; d <= EDGE_RING && frontier.length; d++) {
+    const next = [];
+    for (const p of frontier) {
+      const x = p % W;
+      const y = (p - x) / W;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= H) continue;
         for (let dx = -1; dx <= 1; dx++) {
-          if (keyMask[(y + dy) * W + (x + dx)]) {
-            touchesBg = true;
-            break;
+          const xx = x + dx;
+          if (xx < 0 || xx >= W) continue;
+          const q = yy * W + xx;
+          if (dist[q] === 255) {
+            dist[q] = d;
+            next.push(q);
           }
         }
       }
-      if (touchesBg) {
-        const r = out.data[i];
-        const g = out.data[i + 1];
-        const b = out.data[i + 2];
-        const maxRB = r > b ? r : b;
-        if (g > maxRB + 4) {
-          out.data[i + 1] = Math.round(maxRB + (g - maxRB) * 0.25);
+    }
+    frontier = next;
+  }
+
+  const kR = keyN ? keyR / keyN : 0;
+  const kG = keyN ? keyG / keyN : 255;
+  const kB = keyN ? keyB / keyN : 0;
+  const DESPILL_KEEP = [0, 0.25, 0.5, 0.75];
+  const FG_RADIUS = EDGE_RING + 2;
+
+  for (let p = 0; p < NPX; p++) {
+    const d = dist[p];
+    if (d === 0 || d > EDGE_RING) continue;
+    const i = p * 4;
+    let a = out.data[i + 3];
+    if (a === 0) continue;
+    let r = out.data[i];
+    let g = out.data[i + 1];
+    let b = out.data[i + 2];
+
+    // JPEG fringe: the edge pixel is a mix of the local foreground F and the key K.
+    // Estimate F from untouched pixels further inside, project C onto the K→F line to get
+    // the green share, and turn that share into transparency. This catches mixes the
+    // greenness test misses, such as blue lineart + green = dark teal (g < b).
+    if (d <= 2) {
+      const x = p % W;
+      const y = (p - x) / W;
+      let fr = 0, fg = 0, fb = 0, fn = 0;
+      for (let dy = -FG_RADIUS; dy <= FG_RADIUS; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= H) continue;
+        for (let dx = -FG_RADIUS; dx <= FG_RADIUS; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= W) continue;
+          const q = yy * W + xx;
+          if (dist[q] !== 255 || out.data[q * 4 + 3] !== 255) continue;
+          fr += out.data[q * 4];
+          fg += out.data[q * 4 + 1];
+          fb += out.data[q * 4 + 2];
+          fn++;
+        }
+      }
+      if (fn) {
+        fr /= fn; fg /= fn; fb /= fn;
+        const vr = fr - kR, vg = fg - kG, vb = fb - kB;
+        const len2 = vr * vr + vg * vg + vb * vb;
+        if (len2 > 60 * 60) {
+          const cr = r - kR, cg = g - kG, cb = b - kB;
+          const t = (cr * vr + cg * vg + cb * vb) / len2;
+          const er = cr - t * vr, eg = cg - t * vg, eb = cb - t * vb;
+          const residual = Math.sqrt(er * er + eg * eg + eb * eb);
+          // Only trust the projection when C really lies near the K→F line.
+          if (t < 0.97 && residual < 0.35 * Math.sqrt(len2) + 12) {
+            const af = clamp(t, 0, 1);
+            const na = Math.round(255 * af);
+            if (na < a) {
+              a = na;
+              if (af > 0.02) {
+                r = clamp(Math.round((r - (1 - af) * kR) / af), 0, 255);
+                g = clamp(Math.round((g - (1 - af) * kG) / af), 0, 255);
+                b = clamp(Math.round((b - (1 - af) * kB) / af), 0, 255);
+              }
+            }
+          }
         }
       }
     }
+
+    const maxRB = r > b ? r : b;
+    if (g > maxRB + 4) {
+      g = Math.round(maxRB + (g - maxRB) * DESPILL_KEEP[d]);
+    }
+    out.data[i] = r;
+    out.data[i + 1] = g;
+    out.data[i + 2] = b;
+    out.data[i + 3] = a;
   }
   return out;
+}
+
+/**
+ * Turn one Nano Banana 3 layer sheet into an RGBA layer.
+ *
+ * mode 'auto' (default): sheets with real alpha pass through untouched (a copy, never re-keyed);
+ *   opaque sheets go through chromaKeyGreen. A painted checkerboard throws, because keying it
+ *   would bake the grid into the part.
+ * mode 'native': require real alpha, throw otherwise.
+ * mode 'chroma': always chroma-key (the previous behaviour).
+ */
+export function extractLayerAlpha(src, { mode = 'auto', minTransparentRatio = 0.01, label = 'sheet' } = {}) {
+  if (mode === 'chroma') return chromaKeyGreen(src);
+  if (hasNativeAlpha(src, { minTransparentRatio })) {
+    const out = new PNG({ width: src.width, height: src.height });
+    src.data.copy(out.data);
+    return out;
+  }
+  if (detectFakeCheckerboard(src)) {
+    throw new Error(
+      `${label} has a painted checkerboard instead of real transparency. Regenerate it with the ` +
+        '"true alpha channel, no checkerboard grid" prompt, or fall back to a #00FF00 sheet.'
+    );
+  }
+  if (mode === 'native') {
+    throw new Error(`${label} has no native alpha (fewer than ${minTransparentRatio * 100}% transparent pixels).`);
+  }
+  return chromaKeyGreen(src);
 }
 
 /**
@@ -139,17 +344,7 @@ export function createAtomicPackWriter(targetDir, packId, width, height) {
   let nextZ = 0;
 
   function cropAndSave(png, id, pad = 2) {
-    let minX = width, minY = height, maxX = -1, maxY = -1;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        if (png.data[(y * width + x) * 4 + 3] > 6) {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
+    let { minX, minY, maxX, maxY } = alphaBounds(png, 6) ?? { minX: 0, minY: 0, maxX: -1, maxY: -1 };
     if (maxX < minX || maxY < minY) {
       minX = Math.floor(width / 2) - 1;
       minY = Math.floor(height / 4) - 1;
