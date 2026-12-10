@@ -566,6 +566,8 @@ const manifest = {
   eyeLCenter: eyeL.center,
   eyeRCenter: eyeR.center,
   mouthCenter,
+  // Chest anchors for the local bust mesh-deform field (normalized like the pivots above).
+  bust: { left: [478 / W, 517 / H], right: [386 / W, 517 / H], radius: [46 / W, 46 / H], amount: 0.45 },
   parts,
 };
 

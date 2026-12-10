@@ -150,6 +150,8 @@ export interface TranslationDict {
   eyeJelly: string;
   clothIntensity: string;
   earBounce: string;
+  bustIntensity: string;
+  bustSoftness: string;
   breathSpeed: string;
   blinkInterval: string;
   maskBadge: string;
@@ -379,6 +381,8 @@ const ZH_CN: TranslationDict = {
   eyeJelly: '果冻眼',
   clothIntensity: '布料裙摆',
   earBounce: '头饰弹性',
+  bustIntensity: '乳摇强度',
+  bustSoftness: '乳摇柔软度',
   breathSpeed: '呼吸速率',
   blinkInterval: '眨眼间隔',
   maskBadge: '蒙版',
@@ -553,6 +557,8 @@ const ZH_CN: TranslationDict = {
     ParamSkirtSway: '裙摆物理',
     ParamRibbonSway: '飘带物理',
     ParamTailSway: '鲸鱼尾摆',
+    ParamBustX: '胸部左右摇',
+    ParamBustY: '胸部上下摇',
   },
 };
 
@@ -657,6 +663,8 @@ const ZH_TW: TranslationDict = {
   eyeJelly: '果凍眼',
   clothIntensity: '布料裙襬',
   earBounce: '頭飾彈性',
+  bustIntensity: '乳搖強度',
+  bustSoftness: '乳搖柔軟度',
   breathSpeed: '呼吸速率',
   blinkInterval: '眨眼間隔',
   maskBadge: '遮罩',
@@ -831,6 +839,8 @@ const ZH_TW: TranslationDict = {
     ParamSkirtSway: '裙襬物理',
     ParamRibbonSway: '飄帶物理',
     ParamTailSway: '鯨魚尾擺',
+    ParamBustX: '胸部左右搖',
+    ParamBustY: '胸部上下搖',
   },
 };
 
@@ -935,6 +945,8 @@ const EN: TranslationDict = {
   eyeJelly: 'Eye Jelly',
   clothIntensity: 'Cloth Sway',
   earBounce: 'Acc Bounce',
+  bustIntensity: 'Bust Physics',
+  bustSoftness: 'Bust Softness',
   breathSpeed: 'Breath Rate',
   blinkInterval: 'Blink Interval',
   maskBadge: 'Mask',
@@ -1109,6 +1121,8 @@ const EN: TranslationDict = {
     ParamSkirtSway: 'Skirt Sway',
     ParamRibbonSway: 'Ribbon Sway',
     ParamTailSway: 'Whale Tail',
+    ParamBustX: 'Bust Sway',
+    ParamBustY: 'Bust Bounce',
   },
 };
 
@@ -1213,6 +1227,8 @@ const JA: TranslationDict = {
   eyeJelly: '瞳ぷるぷる',
   clothIntensity: '衣装の揺れ',
   earBounce: '装飾の弾み',
+  bustIntensity: '胸揺れの強さ',
+  bustSoftness: '胸揺れの柔らかさ',
   breathSpeed: '呼吸速度',
   blinkInterval: 'まばたき間隔',
   maskBadge: 'マスク',
@@ -1387,6 +1403,8 @@ const JA: TranslationDict = {
     ParamSkirtSway: 'スカート揺れ',
     ParamRibbonSway: 'リボン揺れ',
     ParamTailSway: 'クジラ尻尾',
+    ParamBustX: '胸の横揺れ',
+    ParamBustY: '胸の縦揺れ',
   },
 };
 
@@ -1491,6 +1509,8 @@ const KO: TranslationDict = {
   eyeJelly: '눈동자 젤리',
   clothIntensity: '의상 흔들림',
   earBounce: '장식 탄성',
+  bustIntensity: '가슴 흔들림 강도',
+  bustSoftness: '가슴 흔들림 부드러움',
   breathSpeed: '호흡 속도',
   blinkInterval: '깜박임 간격',
   maskBadge: '마스크',
@@ -1665,6 +1685,8 @@ const KO: TranslationDict = {
     ParamSkirtSway: '치마 흔들림',
     ParamRibbonSway: '리본 흔들림',
     ParamTailSway: '고래 꼬리',
+    ParamBustX: '가슴 좌우 흔들림',
+    ParamBustY: '가슴 상하 흔들림',
   },
 };
 

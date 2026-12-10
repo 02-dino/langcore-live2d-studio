@@ -64,6 +64,23 @@ export interface RigCapabilities {
   readonly headFins: boolean;
   readonly catEars: boolean;
   readonly starryEyes: boolean;
+  /** Torso layers carry a chest region that the local bust mesh-deform field can drive. */
+  readonly bust: boolean;
+}
+
+/**
+ * Resolved bust (chest) region in canvas pixels for the local mesh-deformation field.
+ * `left` / `right` follow the character's own sides (same convention as eyeLCenter / eyeRCenter).
+ */
+export interface RigBustConfig {
+  readonly left: readonly [number, number];
+  readonly right: readonly [number, number];
+  /** Elliptical influence radius [rx, ry] in pixels; the field falls to exactly zero at the rim. */
+  readonly radius: readonly [number, number];
+  /** Per-rig motion multiplier (flat chest ≈ 0.4, full ≈ 1.0). */
+  readonly amount: number;
+  /** True when the rig author placed the anchors; false when estimated from face landmarks. */
+  readonly explicit: boolean;
 }
 
 /** Normalized schema-2 RigManifest with guaranteed pixel-space anchors and part pivots. */
@@ -81,5 +98,6 @@ export interface ParsedRigManifest {
   readonly eyeRCenter: readonly [number, number];
   readonly mouthCenter: readonly [number, number];
   readonly parts: Live2DPartMeta[];
+  readonly bust: RigBustConfig | null;
   readonly capabilities: RigCapabilities;
 }

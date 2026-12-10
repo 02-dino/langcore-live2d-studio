@@ -44,7 +44,9 @@ export type ParamId =
   | 'ParamLashWiggle'
   | 'ParamSkirtSway'
   | 'ParamRibbonSway'
-  | 'ParamTailSway';
+  | 'ParamTailSway'
+  | 'ParamBustX'
+  | 'ParamBustY';
 
 export type ParamGroupId = 'head' | 'eyes' | 'brows' | 'mouth' | 'body' | 'physics';
 
@@ -117,6 +119,10 @@ export interface PhysicsConfig {
   eyeJellyIntensity: number;
   clothIntensity: number;
   earBounce: number;
+  /** Bust local mesh-deform physics strength (0 = off). */
+  bustIntensity: number;
+  /** Bust softness: higher = lower spring rate and less damping (longer, looser jiggle). */
+  bustSoftness: number;
   breathEnabled: boolean;
   breathSpeed: number;
   breathAmp: number;
@@ -239,6 +245,8 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamSkirtSway', label: 'Skirt', labelZh: '裙摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamRibbonSway', label: 'Ribbon', labelZh: '飘带与腰包', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamTailSway', label: 'Whale Tail', labelZh: '鲸鱼尾摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamBustX', label: 'Bust Sway', labelZh: '胸部左右摇', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamBustY', label: 'Bust Bounce', labelZh: '胸部上下摇', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
 ];
 
 export function createDefaultParams(): ParamValues {
