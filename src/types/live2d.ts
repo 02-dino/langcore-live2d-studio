@@ -177,7 +177,8 @@ export interface RenderOptions {
   showMeshWireframe: boolean;
   showPivots: boolean;
   showBounds: boolean;
-  backgroundStyle: 'studio' | 'transparent' | 'dark' | 'chroma';
+  backgroundStyle: 'studio' | 'transparent' | 'dark' | 'chroma' | 'image';
+  backgroundImageUrl?: string | null;
   zoom: number;
   panX: number;
   panY: number;

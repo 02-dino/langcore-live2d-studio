@@ -5,6 +5,7 @@ import {
   Download,
   Grid3X3,
   HelpCircle,
+  ImagePlus,
   Layers,
   Maximize2,
   Mic,
@@ -67,6 +68,7 @@ interface CommandPaletteProps {
   showMeshWireframe: boolean;
   backgroundStyle: RenderOptions['backgroundStyle'];
   onChangeRenderOptions: (patch: Partial<RenderOptions>) => void;
+  onUploadBackground: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onSnapshot: () => void;
@@ -141,6 +143,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
     showMeshWireframe,
     backgroundStyle,
     onChangeRenderOptions,
+    onUploadBackground,
     theme,
     onToggleTheme,
     onSnapshot,
@@ -339,6 +342,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
           run: () => onChangeRenderOptions({ backgroundStyle: 'chroma' }),
         },
         {
+          id: 'action-bg-upload',
+          group: 'actions',
+          title: t.uploadBg,
+          keywords: 'upload custom background image 上传 背景 图片 自定义 photo',
+          active: backgroundStyle === 'image',
+          icon: <ImagePlus className="w-4 h-4" />,
+          run: onUploadBackground,
+        },
+        {
           id: 'action-reset-params',
           group: 'actions',
           title: `${t.reset} (${t.tabParams})`,
@@ -436,6 +448,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
       locale,
       onChangeMode,
       onChangeRenderOptions,
+      onUploadBackground,
       onExportRigJson,
       onOpenShortcuts,
       onRedo,

@@ -2,13 +2,12 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  ChevronUp,
   Download,
   Eye,
   EyeOff,
   Info,
   Layers,
-  PanelRightClose,
-  PanelRightOpen,
   RotateCcw,
   Search,
   Sliders,
@@ -272,46 +271,52 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
       [capabilities, t.autoBlink, t.autoBreath, t.ledGlow, t.physicsEngine]
     );
 
-    return (
-      <>
-        {/* Collapsed Floating Pill Trigger */}
-        {!open && (
+    const inspectorTabs = useMemo(
+      () =>
+        [
+          { id: 'params' as const, label: t.tabParams, icon: <Sliders className="w-3 h-3" /> },
+          { id: 'parts' as const, label: t.tabParts, icon: <Layers className="w-3 h-3" /> },
+          { id: 'physics' as const, label: t.tabPhysics, icon: <Wind className="w-3 h-3" /> },
+          { id: 'speech' as const, label: speechDict.tab, icon: <Volume2 className="w-3 h-3" /> },
+        ],
+      [speechDict.tab, t.tabParams, t.tabParts, t.tabPhysics]
+    );
+    const activeTab = inspectorTabs.find((item) => item.id === tab) ?? inspectorTabs[0];
+
+    if (!open) {
+      return (
+        <aside className="fixed top-[76px] right-3 z-20 w-[312px] max-w-[calc(100vw-1.5rem)] rounded-[16px] hig-material overflow-hidden">
           <button
             type="button"
             onClick={onToggleOpen}
             title={extras.expandInspector}
             aria-label={extras.expandInspector}
-            className="fixed top-[76px] right-3 z-20 h-9.5 px-3 rounded-full hig-material md3-interactive flex items-center gap-2 cursor-pointer"
+            className="w-full h-11 px-3 flex items-center gap-2 cursor-pointer text-left"
             style={{ color: 'var(--md-sys-color-on-surface)' }}
           >
-            <PanelRightOpen className="w-4 h-4 text-[var(--md-sys-color-primary)]" />
-            <span className="text-[12px] font-semibold">{extras.inspectorTitle}</span>
-            <kbd className="studio-kbd">I</kbd>
+            <span className="shrink-0 text-[var(--md-sys-color-primary)]">{activeTab.icon}</span>
+            <span className="text-[12px] font-semibold shrink-0">{extras.inspectorTitle}</span>
+            <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+              {activeTab.label}
+            </span>
+            <span className="ml-auto flex items-center gap-1.5 shrink-0">
+              <kbd className="studio-kbd">I</kbd>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </span>
           </button>
-        )}
+        </aside>
+      );
+    }
 
-        <aside
-          aria-hidden={!open}
-          className="fixed top-[76px] bottom-3 right-3 z-20 w-[312px] rounded-[20px] hig-material flex flex-col overflow-hidden transition-all duration-250 ease-out"
-          style={{
-            transform: open ? 'translateX(0)' : 'translateX(calc(100% + 20px))',
-            opacity: open ? 1 : 0,
-            pointerEvents: open ? 'auto' : 'none',
-          }}
-        >
+    return (
+      <>
+        <aside className="fixed top-[76px] bottom-3 right-3 z-20 w-[312px] max-w-[calc(100vw-1.5rem)] rounded-[20px] hig-material flex flex-col overflow-hidden">
           {/* Segmented Inspector Tabs + Collapse Button */}
           <div
             className="p-2 border-b flex items-center gap-1"
             style={{ borderColor: 'var(--hig-separator)' }}
           >
-            {(
-              [
-                { id: 'params', label: t.tabParams, icon: <Sliders className="w-3 h-3" /> },
-                { id: 'parts', label: t.tabParts, icon: <Layers className="w-3 h-3" /> },
-                { id: 'physics', label: t.tabPhysics, icon: <Wind className="w-3 h-3" /> },
-                { id: 'speech', label: speechDict.tab, icon: <Volume2 className="w-3 h-3" /> },
-              ] as const
-            ).map((tItem) => {
+            {inspectorTabs.map((tItem) => {
               const active = tab === tItem.id;
               return (
                 <button
@@ -343,7 +348,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
                 color: 'var(--md-sys-color-on-surface-variant)',
               }}
             >
-              <PanelRightClose className="w-3.5 h-3.5" />
+              <ChevronUp className="w-3.5 h-3.5" />
             </button>
           </div>
 

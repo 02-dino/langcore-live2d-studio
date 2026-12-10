@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Camera,
   Grid3X3,
+  ImagePlus,
   Layers,
   MousePointer2,
   Moon,
@@ -37,6 +38,8 @@ interface TopToolbarProps {
   onChangeMode: (mode: TrackingMode) => void;
   showMeshWireframe: boolean;
   backgroundStyle: RenderOptions['backgroundStyle'];
+  hasCustomBackground?: boolean;
+  onUploadBackground: () => void;
   onChangeRenderOptions: (patch: Partial<RenderOptions>) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
@@ -66,6 +69,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     onChangeMode,
     showMeshWireframe,
     backgroundStyle,
+    hasCustomBackground = false,
+    onUploadBackground,
     onChangeRenderOptions,
     theme,
     onToggleTheme,
@@ -77,8 +82,11 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     onTogglePet,
   }) => {
     const { locale, t, getBgLabel, getModeLabel } = useI18n();
-    const currentBgIdx = BG_CYCLE.indexOf(backgroundStyle);
-    const nextBg = BG_CYCLE[(currentBgIdx + 1) % BG_CYCLE.length];
+    const bgCycle: Array<RenderOptions['backgroundStyle']> = hasCustomBackground
+      ? [...BG_CYCLE, 'image']
+      : BG_CYCLE;
+    const currentBgIdx = Math.max(0, bgCycle.indexOf(backgroundStyle));
+    const nextBg = bgCycle[(currentBgIdx + 1) % bgCycle.length];
     const activePack = getCharacterPack(activeCharacterId);
     const activeCopy = resolvePackCopy(activePack, locale);
 
@@ -167,6 +175,28 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
           >
             <Layers className="w-3.5 h-3.5" />
             <span className="hidden xl:inline">{getBgLabel(backgroundStyle)}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onUploadBackground}
+            className="md3-interactive flex items-center gap-1.5 h-8.5 px-2.5 rounded-full text-[12px] font-medium cursor-pointer"
+            style={{
+              background:
+                backgroundStyle === 'image'
+                  ? 'var(--md-sys-color-primary-container)'
+                  : 'var(--md-sys-color-surface-container)',
+              color:
+                backgroundStyle === 'image'
+                  ? 'var(--md-sys-color-on-primary-container)'
+                  : 'var(--md-sys-color-on-surface-variant)',
+              border: '1px solid var(--md-sys-color-outline-variant)',
+            }}
+            title={t.uploadBg}
+            aria-label={t.uploadBg}
+          >
+            <ImagePlus className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">{t.uploadBg}</span>
           </button>
 
           <button

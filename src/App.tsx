@@ -1677,12 +1677,51 @@ export function App() {
   const handleSnapshot = useCallback(() => {
     const dataUrl = rendererRef.current?.captureSnapshot();
     if (!dataUrl) return;
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `${activePack.id}-live2d-${Date.now()}.png`;
-    a.click();
-    showToast(t.toastSnapshotSaved);
-  }, [activePack.id, showToast, t.toastSnapshotSaved]);
+    const filename = `${activePack.id}-live2d-${Date.now()}.png`;
+    const download = (href: string) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = filename;
+      a.click();
+      showToast(t.toastSnapshotSaved);
+    };
+    const backgroundUrl =
+      renderOptions.backgroundStyle === 'image' ? renderOptions.backgroundImageUrl : null;
+    if (!backgroundUrl) {
+      download(dataUrl);
+      return;
+    }
+    const backdrop = new Image();
+    backdrop.onload = () => {
+      const character = new Image();
+      character.onload = () => {
+        const out = document.createElement('canvas');
+        out.width = character.width;
+        out.height = character.height;
+        const ctx = out.getContext('2d');
+        if (!ctx || backdrop.width === 0 || backdrop.height === 0) {
+          download(dataUrl);
+          return;
+        }
+        const scale = Math.max(out.width / backdrop.width, out.height / backdrop.height);
+        const w = backdrop.width * scale;
+        const h = backdrop.height * scale;
+        ctx.drawImage(backdrop, (out.width - w) / 2, (out.height - h) / 2, w, h);
+        ctx.drawImage(character, 0, 0);
+        download(out.toDataURL('image/png'));
+      };
+      character.onerror = () => download(dataUrl);
+      character.src = dataUrl;
+    };
+    backdrop.onerror = () => download(dataUrl);
+    backdrop.src = backgroundUrl;
+  }, [
+    activePack.id,
+    renderOptions.backgroundImageUrl,
+    renderOptions.backgroundStyle,
+    showToast,
+    t.toastSnapshotSaved,
+  ]);
 
   const handleExportRigJson = useCallback(() => {
     if (!manifest) return;
@@ -1703,6 +1742,27 @@ export function App() {
 
   const handleToggleInspector = useCallback(() => {
     setInspectorOpen((v) => !v);
+  }, []);
+
+  const backgroundFileRef = useRef<HTMLInputElement>(null);
+  const backgroundObjectUrlRef = useRef<string | null>(null);
+
+  const handlePickBackground = useCallback(() => {
+    backgroundFileRef.current?.click();
+  }, []);
+
+  const handleBackgroundFile = useCallback((file: File | undefined) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    if (backgroundObjectUrlRef.current) URL.revokeObjectURL(backgroundObjectUrlRef.current);
+    const url = URL.createObjectURL(file);
+    backgroundObjectUrlRef.current = url;
+    setRenderOptions((prev) => ({ ...prev, backgroundStyle: 'image', backgroundImageUrl: url }));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (backgroundObjectUrlRef.current) URL.revokeObjectURL(backgroundObjectUrlRef.current);
+    };
   }, []);
 
   const handleCloseCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
@@ -1841,6 +1901,9 @@ export function App() {
     }
   };
 
+  const customBackgroundUrl =
+    renderOptions.backgroundStyle === 'image' ? renderOptions.backgroundImageUrl : null;
+
   const stageBgClass = isObsMode
     ? ''
     : renderOptions.backgroundStyle === 'transparent'
@@ -1851,6 +1914,14 @@ export function App() {
 
   const stageBgStyle: React.CSSProperties = isObsMode
     ? { background: 'transparent' }
+    : customBackgroundUrl
+      ? {
+          backgroundColor: '#10141c',
+          backgroundImage: `url("${customBackgroundUrl}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }
     : renderOptions.backgroundStyle === 'dark'
       ? { background: 'radial-gradient(circle at 50% 40%, #17223a 0%, #090d16 100%)' }
       : renderOptions.backgroundStyle === 'chroma'
@@ -1923,6 +1994,9 @@ export function App() {
       } else if (lower === 'd') {
         e.preventDefault();
         handleToggleTheme();
+      } else if (lower === 'i') {
+        e.preventDefault();
+        handleToggleInspector();
       } else if (e.key === '0') {
         e.preventDefault();
         handleResetView();
@@ -1945,6 +2019,7 @@ export function App() {
     handleResetView,
     handleSelectCharacter,
     handleSelectExpression,
+    handleToggleInspector,
     handleToggleTheme,
     handleUndo,
     isObsMode,
@@ -1976,6 +2051,8 @@ export function App() {
             onChangeMode={handleChangeMode}
             showMeshWireframe={renderOptions.showMeshWireframe}
             backgroundStyle={renderOptions.backgroundStyle}
+            hasCustomBackground={Boolean(renderOptions.backgroundImageUrl)}
+            onUploadBackground={handlePickBackground}
             onChangeRenderOptions={handleChangeRenderOptions}
             theme={theme}
             onToggleTheme={handleToggleTheme}
@@ -2056,6 +2133,7 @@ export function App() {
           trackingMode={trackingMode}
           onChangeMode={handleChangeMode}
           renderOptions={renderOptions}
+          onUploadBackground={handlePickBackground}
           onChangeRenderOptions={handleChangeRenderOptions}
           onResetView={handleResetView}
           theme={theme}
@@ -2354,6 +2432,17 @@ export function App() {
         )}
       </main>
 
+      <input
+        ref={backgroundFileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          handleBackgroundFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+
       {/* Command Palette (⌘K / Ctrl+K) */}
       {!isObsMode && (
         <CommandPalette
@@ -2375,6 +2464,7 @@ export function App() {
           showMeshWireframe={renderOptions.showMeshWireframe}
           backgroundStyle={renderOptions.backgroundStyle}
           onChangeRenderOptions={handleChangeRenderOptions}
+          onUploadBackground={handlePickBackground}
           theme={theme}
           onToggleTheme={handleToggleTheme}
           onSnapshot={handleSnapshot}

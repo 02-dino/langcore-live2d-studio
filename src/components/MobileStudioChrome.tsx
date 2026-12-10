@@ -8,6 +8,7 @@ import {
   FlipHorizontal2,
   Grid3X3,
   Hand,
+  ImagePlus,
   Layers,
   Maximize2,
   Mic,
@@ -93,6 +94,7 @@ interface MobileStudioChromeProps {
   trackingMode: TrackingMode;
   onChangeMode: (mode: TrackingMode) => void;
   renderOptions: RenderOptions;
+  onUploadBackground: () => void;
   onChangeRenderOptions: (patch: Partial<RenderOptions>) => void;
   onResetView: () => void;
   theme: 'light' | 'dark';
@@ -134,12 +136,7 @@ const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode
   { id: 'manual', label: '手动', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
 ];
 
-const BG_CYCLE: Array<{ id: RenderOptions['backgroundStyle']; label: string }> = [
-  { id: 'studio', label: '网格' },
-  { id: 'dark', label: '暗夜' },
-  { id: 'transparent', label: '透明' },
-  { id: 'chroma', label: '绿幕' },
-];
+const BG_CYCLE: Array<RenderOptions['backgroundStyle']> = ['studio', 'dark', 'transparent', 'chroma'];
 
 const PARAM_GROUPS: Array<{ id: ParamGroupId; title: string }> = [
   { id: 'head', title: '头部' },
@@ -180,6 +177,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   trackingMode,
   onChangeMode,
   renderOptions,
+  onUploadBackground,
   onChangeRenderOptions,
   onResetView,
   theme,
@@ -223,8 +221,11 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
     if (activeSheet) setWorkshopOpen(false);
   }, [activeSheet]);
 
-  const currentBgIdx = BG_CYCLE.findIndex((b) => b.id === renderOptions.backgroundStyle);
-  const nextBg = BG_CYCLE[(currentBgIdx + 1) % BG_CYCLE.length];
+  const bgCycle: Array<RenderOptions['backgroundStyle']> = renderOptions.backgroundImageUrl
+    ? [...BG_CYCLE, 'image']
+    : BG_CYCLE;
+  const currentBgIdx = Math.max(0, bgCycle.indexOf(renderOptions.backgroundStyle));
+  const nextBg = bgCycle[(currentBgIdx + 1) % bgCycle.length];
 
   const sortedParts: Live2DPartMeta[] = manifest
     ? [...manifest.parts]
@@ -303,7 +304,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
 
           <button
             type="button"
-            onClick={() => onChangeRenderOptions({ backgroundStyle: nextBg.id })}
+            onClick={() => onChangeRenderOptions({ backgroundStyle: nextBg })}
             aria-label={t.switchBg}
             className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
             style={{
@@ -312,6 +313,26 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             }}
           >
             <Layers className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onUploadBackground}
+            aria-label={t.uploadBg}
+            title={t.uploadBg}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background:
+                renderOptions.backgroundStyle === 'image'
+                  ? 'var(--md-sys-color-primary-container)'
+                  : 'var(--md-sys-color-surface-container)',
+              color:
+                renderOptions.backgroundStyle === 'image'
+                  ? 'var(--md-sys-color-on-primary-container)'
+                  : 'var(--md-sys-color-on-surface-variant)',
+            }}
+          >
+            <ImagePlus className="w-4 h-4" />
           </button>
 
           <button

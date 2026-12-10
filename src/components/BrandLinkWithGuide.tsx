@@ -10,6 +10,59 @@ export const QQ_GROUP_URL = 'https://qm.qq.com/q/y1q9qcWsQa';
 export const DISCORD_URL = 'https://discord.gg/8xuhXXWG8';
 export const GITHUB_REPO_URL = 'https://github.com/Misakago/langcore-live2d-studio';
 
+const GUIDE_DISMISSED_KEY = 'live2d-studio-brand-guide-dismissed';
+const PRESENCE_ID_KEY = 'live2d-studio-presence-id';
+
+function readGuideDismissed(): boolean {
+  try {
+    return window.localStorage.getItem(GUIDE_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function useOnlineCount(): number | null {
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let id = '';
+    try {
+      id = window.sessionStorage.getItem(PRESENCE_ID_KEY) ?? '';
+      if (!/^[a-zA-Z0-9-]{8,64}$/.test(id)) {
+        id = crypto.randomUUID();
+        window.sessionStorage.setItem(PRESENCE_ID_KEY, id);
+      }
+    } catch {
+      id = crypto.randomUUID();
+    }
+
+    let cancelled = false;
+    const beat = async () => {
+      try {
+        const res = await fetch('/api/presence', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { count?: unknown };
+        if (!cancelled && typeof data.count === 'number') setCount(data.count);
+      } catch {
+        // Leave the badge hidden when presence is unreachable.
+      }
+    };
+
+    void beat();
+    const timer = window.setInterval(() => void beat(), 20_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  return count;
+}
+
 export const XLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -47,11 +100,15 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
   const { locale, t } = useI18n();
   const [showGuide, setShowGuide] = useState(false);
   const guideTimerRef = useRef<number | undefined>(undefined);
+  const onlineCount = useOnlineCount();
+  const onlineLabel =
+    onlineCount == null ? null : t.onlineCount.replace('{n}', String(onlineCount));
 
   const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
   const targetUrl = isChinese ? LANGCORE_CN_URL : NOUMI_GLOBAL_URL;
 
   useEffect(() => {
+    if (readGuideDismissed()) return;
     const timer = window.setTimeout(() => {
       guideTimerRef.current = undefined;
       setShowGuide(true);
@@ -63,6 +120,15 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
   const dismiss = () => {
     window.clearTimeout(guideTimerRef.current);
     setShowGuide(false);
+  };
+
+  const dontShowAgain = () => {
+    try {
+      window.localStorage.setItem(GUIDE_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore private-mode storage failures and still close this visit.
+    }
+    dismiss();
   };
 
   return (
@@ -88,6 +154,20 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
 
       {suffix && (
         <h1 className="text-[14px] font-semibold tracking-[-0.015em] truncate">{suffix}</h1>
+      )}
+
+      {onlineLabel && (
+        <span
+          className="inline-flex items-center gap-1 h-5 px-1.5 rounded-full text-[10px] font-semibold shrink-0"
+          style={{
+            background: 'var(--md-sys-color-surface-container)',
+            color: 'var(--md-sys-color-on-surface-variant)',
+          }}
+          title={onlineLabel}
+        >
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
+          <span>{compact ? onlineCount : onlineLabel}</span>
+        </span>
       )}
 
       {showGuide && (
@@ -152,6 +232,11 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
           >
             {t.guideDesc}
           </p>
+          {onlineLabel && (
+            <p className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--md-sys-color-primary)' }}>
+              {onlineLabel}
+            </p>
+          )}
 
           <div className="mt-2.5 flex flex-wrap items-center gap-1">
               <a
@@ -214,6 +299,14 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
                 <span>{t.discordLabel}</span>
               </a>
           </div>
+          <button
+            type="button"
+            onClick={dontShowAgain}
+            className="mt-2 text-[11px] font-medium underline underline-offset-2 cursor-pointer opacity-70 hover:opacity-100"
+            style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+          >
+            {t.guideDontShow}
+          </button>
         </div>
       )}
     </div>

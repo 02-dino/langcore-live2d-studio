@@ -59,7 +59,9 @@ export interface TranslationDict {
   bgDark: string;
   bgTransparent: string;
   bgChroma: string;
+  bgImage: string;
   switchBg: string;
+  uploadBg: string;
   recenter: string;
   zoomIn: string;
   zoomOut: string;
@@ -159,6 +161,8 @@ export interface TranslationDict {
   guideDesc: string;
   guideCta: string;
   guideDismiss: string;
+  guideDontShow: string;
+  onlineCount: string;
   xPostLabel: string;
   xPostTooltip: string;
   biliLabel: string;
@@ -244,6 +248,8 @@ const ZH_CN: TranslationDict = {
   bgDark: '暗夜',
   bgTransparent: '透明',
   bgChroma: '绿幕',
+  bgImage: '图片',
+  uploadBg: '上传背景',
   switchBg: '切换背景',
   recenter: '居中',
   zoomIn: '放大画布',
@@ -337,6 +343,8 @@ const ZH_CN: TranslationDict = {
   guideDesc: '了解语核酱背后的 AI 生态与产品',
   guideCta: '去看看',
   guideDismiss: '关闭引导',
+  guideDontShow: '下次不再弹出',
+  onlineCount: '{n} 人在线',
   xPostLabel: '推文',
   xPostTooltip: '前往 X (Twitter) 查看讨论',
   biliLabel: 'B站',
@@ -474,6 +482,8 @@ const ZH_TW: TranslationDict = {
   bgDark: '暗夜',
   bgTransparent: '透明',
   bgChroma: '綠幕',
+  bgImage: '圖片',
+  uploadBg: '上傳背景',
   switchBg: '切換背景',
   recenter: '置中',
   zoomIn: '放大畫布',
@@ -567,6 +577,8 @@ const ZH_TW: TranslationDict = {
   guideDesc: '了解語核醬背後的 AI 生態與產品',
   guideCta: '去看看',
   guideDismiss: '關閉引導',
+  guideDontShow: '下次不再彈出',
+  onlineCount: '{n} 人在線',
   xPostLabel: '貼文',
   xPostTooltip: '前往 X (Twitter) 查看討論',
   biliLabel: 'B站',
@@ -704,6 +716,8 @@ const EN: TranslationDict = {
   bgDark: 'Dark',
   bgTransparent: 'Alpha',
   bgChroma: 'Green',
+  bgImage: 'Image',
+  uploadBg: 'Upload background',
   switchBg: 'Background',
   recenter: 'Reset',
   zoomIn: 'Zoom in',
@@ -797,6 +811,8 @@ const EN: TranslationDict = {
   guideDesc: 'Explore the AI ecosystem behind her',
   guideCta: 'Visit',
   guideDismiss: 'Dismiss',
+  guideDontShow: "Don't show again",
+  onlineCount: '{n} online',
   xPostLabel: 'X Post',
   xPostTooltip: 'View post on X (Twitter)',
   biliLabel: 'Bili',
@@ -934,6 +950,8 @@ const JA: TranslationDict = {
   bgDark: 'ダーク',
   bgTransparent: '透過',
   bgChroma: 'クロマ',
+  bgImage: '画像',
+  uploadBg: '背景をアップロード',
   switchBg: '背景切替',
   recenter: '中央',
   zoomIn: '拡大',
@@ -1027,6 +1045,8 @@ const JA: TranslationDict = {
   guideDesc: '語核ちゃんの AI エコシステムを見る',
   guideCta: '公式サイトへ',
   guideDismiss: '閉じる',
+  guideDontShow: '次回から表示しない',
+  onlineCount: '{n} 人オンライン',
   xPostLabel: 'X 投稿',
   xPostTooltip: 'X (Twitter) で投稿を見る',
   biliLabel: 'Bili',
@@ -1164,6 +1184,8 @@ const KO: TranslationDict = {
   bgDark: '다크',
   bgTransparent: '투명',
   bgChroma: '크로마',
+  bgImage: '이미지',
+  uploadBg: '배경 업로드',
   switchBg: '배경 전환',
   recenter: '중앙',
   zoomIn: '확대',
@@ -1257,6 +1279,8 @@ const KO: TranslationDict = {
   guideDesc: '랑코어 AI 생태계와 제품을 만나보세요',
   guideCta: '방문하기',
   guideDismiss: '닫기',
+  guideDontShow: '다시 표시하지 않기',
+  onlineCount: '{n}명 접속 중',
   xPostLabel: 'X 게시물',
   xPostTooltip: 'X (Twitter) 게시물 보기',
   biliLabel: 'Bili',
@@ -1427,6 +1451,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (bg === 'studio') return t.bgStudio;
         if (bg === 'dark') return t.bgDark;
         if (bg === 'transparent') return t.bgTransparent;
+        if (bg === 'image') return t.bgImage;
         return t.bgChroma;
       },
       getModeLabel: (mode, compact = false) => {
