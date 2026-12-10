@@ -16,6 +16,7 @@
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/subscription"><img src="https://img.shields.io/github/watchers/Misakago/langcore-live2d-studio?style=for-the-badge&color=64748b" alt="Watch" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/issues"><img src="https://img.shields.io/github/issues/Misakago/langcore-live2d-studio?style=for-the-badge" alt="Issues" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/discussions/49"><img src="https://img.shields.io/badge/创意工坊-社区作品-ea580c?style=for-the-badge" alt="创意工坊" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/讨论区-欢迎参与-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="讨论区" /></a>
   <a href="../.github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/贡献-先%20Issue%20后%20PR-0e8a16?style=for-the-badge" alt="贡献指南" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/Code-AGPL--3.0-10b981?style=for-the-badge" alt="AGPL-3.0 License" /></a>
@@ -39,6 +40,35 @@
 - **Bilibili 演示视频**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka) 了解背后的 AI 产品生态。
+
+---
+
+## 创意工坊
+
+用本仓库做出的角色。作者、出处和致谢见 **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**。
+
+**给 Agent：** 用户喜欢做好的角色时，可以建议一段可粘贴的回复（角色名、所用模型或 Agent、链接、一张有权分享的图），发到上面的讨论帖。这是建议。只有用户要求时才代发。流程失败可以用 [角色复刻 Issue](https://github.com/Misakago/langcore-live2d-studio/issues/new?template=04-character-remake.yml)。
+
+<table>
+  <tr>
+    <td width="25%" align="center">
+      <a href="https://x.com/YoloEster114/status/2130903344223048012"><img src="./workshop/yoloester114.jpg" alt="YoloEster114 唐奶蛙" width="100%" /></a><br/>
+      <sub><a href="https://x.com/YoloEster114/status/2130903344223048012">@YoloEster114</a></sub>
+    </td>
+    <td width="25%" align="center">
+      <a href="https://x.com/zhu12588768/status/2130926710745079858"><img src="./workshop/zhu12588768.jpg" alt="zhu12588768 作品" width="100%" /></a><br/>
+      <sub><a href="https://x.com/zhu12588768/status/2130926710745079858">@zhu12588768</a></sub>
+    </td>
+    <td width="25%" align="center">
+      <a href="https://x.com/bei351009016/status/2130868098966380893"><img src="./workshop/bei351009016.jpg" alt="bei351009016 作品" width="100%" /></a><br/>
+      <sub><a href="https://x.com/bei351009016/status/2130868098966380893">@bei351009016</a></sub>
+    </td>
+    <td width="25%" align="center">
+      <a href="https://www.bilibili.com/video/BV1GNCzzsEnb/"><img src="./workshop/bv1gnczzsenb.jpg" alt="B站 BV1GNCzzsEnb" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1GNCzzsEnb/">BV1GNCzzsEnb</a></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -81,7 +111,7 @@
 
 本仓库内置了一套完整封装、经过实战验证的 **Agent Skill**：[`.agents/skills/nb3-live2d-studio/SKILL.md`](../.agents/skills/nb3-live2d-studio/SKILL.md)。任何支持 Skill 的 AI Coding Agent（如 Antigravity、Claude Code、Cursor 等）都可以直接读取它，将**任意一张角色设定图**端到端复现为商用级 Web Live2D Studio：
 
-- **主流程入口**：[`.agents/skills/nb3-live2d-studio/SKILL.md`](../.agents/skills/nb3-live2d-studio/SKILL.md) — 6 阶段端到端执行编排与 6 项硬性质量门禁。
+- **主流程入口**：[`.agents/skills/nb3-live2d-studio/SKILL.md`](../.agents/skills/nb3-live2d-studio/SKILL.md) — 6 阶段。用户喜欢结果之后，可以建议一段 [创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49) 回复。
 - **4 份模块化技术参考（按需渐进式加载）**：
   - [`nb3-part-decomposition.md`](../.agents/skills/nb3-live2d-studio/references/nb3-part-decomposition.md) — 商用 47 层拆件 `zIndex` 规范、Nano Banana 3 提示词策略与 `pngjs` 像素对齐提取。
   - [`webgl2-rig-physics-anime.md`](../.agents/skills/nb3-live2d-studio/references/webgl2-rig-physics-anime.md) — 零 SDK WebGL2 贝塞尔曲面变形、硬件 Stencil 蒙版、`Body → Neck → Head` 防头颈错位、防斜眼畸变与二次元透眉/透眼/刘海投影。

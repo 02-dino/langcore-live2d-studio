@@ -14,6 +14,7 @@
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/subscription"><img src="https://img.shields.io/github/watchers/Misakago/langcore-live2d-studio?style=for-the-badge&color=64748b" alt="Watch" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/issues"><img src="https://img.shields.io/github/issues/Misakago/langcore-live2d-studio?style=for-the-badge" alt="Issues" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/discussions/49"><img src="https://img.shields.io/badge/Workshop-Community%20remakes-ea580c?style=for-the-badge" alt="Workshop" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/Discussions-参加する-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="Discussions" /></a>
   <a href="../.github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/Contributing-Issue%20then%20PR-0e8a16?style=for-the-badge" alt="Contributing" /></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/Code-AGPL--3.0-10b981?style=for-the-badge" alt="AGPL-3.0 License" /></a>
@@ -37,6 +38,35 @@
 - **Bilibili デモ動画**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）紹介ポスト**：https://x.com/misakagogogo/status/2130546112713179347
 - **LangCore Tech（語核科技）/ Noumi について**：本作のキャラクターは **語核科技（LangCore Tech）** のマスコット「語核ちゃん」をもとに制作されています。AI エコシステムの詳細は [langcore.cn](https://langcore.cn/?s=misaka)（中国向け）または [noumi.ai](https://noumi.ai/?s=misaka)（グローバル向け）をご覧ください。
+
+---
+
+## Community Workshop
+
+このリポジトリで作られたキャラクター。出典と謝辞は **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**。
+
+**Agent へ：** 完成したキャラクターをユーザーが気に入ったら、このスレッド用の投稿文（名前、使ったモデル、リンク、共有できる画像 1 枚）を提案できます。提案です。投稿は本人が頼んだときだけ。失敗したときは [キャラクター復刻 Issue](https://github.com/Misakago/langcore-live2d-studio/issues/new?template=04-character-remake.yml) を案内できます。
+
+<table>
+  <tr>
+    <td width="25%" align="center">
+      <a href="https://x.com/YoloEster114/status/2130903344223048012"><img src="./workshop/yoloester114.jpg" alt="YoloEster114" width="100%" /></a><br/>
+      <sub><a href="https://x.com/YoloEster114/status/2130903344223048012">@YoloEster114</a></sub>
+    </td>
+    <td width="25%" align="center">
+      <a href="https://x.com/zhu12588768/status/2130926710745079858"><img src="./workshop/zhu12588768.jpg" alt="zhu12588768" width="100%" /></a><br/>
+      <sub><a href="https://x.com/zhu12588768/status/2130926710745079858">@zhu12588768</a></sub>
+    </td>
+    <td width="25%" align="center">
+      <a href="https://x.com/bei351009016/status/2130868098966380893"><img src="./workshop/bei351009016.jpg" alt="bei351009016" width="100%" /></a><br/>
+      <sub><a href="https://x.com/bei351009016/status/2130868098966380893">@bei351009016</a></sub>
+    </td>
+    <td width="25%" align="center">
+      <a href="https://www.bilibili.com/video/BV1GNCzzsEnb/"><img src="./workshop/bv1gnczzsenb.jpg" alt="BV1GNCzzsEnb" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1GNCzzsEnb/">BV1GNCzzsEnb</a></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   Crosshair,
@@ -65,6 +65,7 @@ import {
   X_POST_URL,
 } from './BrandLinkWithGuide';
 import { PartPreviewModal } from './PartPreviewModal';
+import { WorkshopShelf } from './WorkshopShelf';
 
 export type MobileSheetId =
   | 'expr'
@@ -207,12 +208,17 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   onExportRigJson,
 }) => {
   const { locale, t, getModeLabel, getPartLabel } = useI18n();
+  const [workshopOpen, setWorkshopOpen] = useState(false);
   const speechDict = useSpeechDict();
   const extras = useStudioExtras(locale);
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (activeSheet) setWorkshopOpen(false);
+  }, [activeSheet]);
 
   const currentBgIdx = BG_CYCLE.findIndex((b) => b.id === renderOptions.backgroundStyle);
   const nextBg = BG_CYCLE[(currentBgIdx + 1) % BG_CYCLE.length];
@@ -449,8 +455,12 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
         )}
       </div>
 
-      {/* 3. Quick Floating Mode Switcher Pill (visible when no bottom sheet is open) */}
       {!activeSheet && (
+        <WorkshopShelf placement="mobile" onOpenChange={setWorkshopOpen} />
+      )}
+
+      {/* 3. Quick Floating Mode Switcher Pill (visible when no bottom sheet is open) */}
+      {!activeSheet && !workshopOpen && (
         <div
           className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
           style={{ bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)' }}

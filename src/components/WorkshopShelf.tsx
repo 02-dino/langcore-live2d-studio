@@ -1,0 +1,216 @@
+import React, { useEffect, useState } from 'react';
+import { Images, X } from 'lucide-react';
+import yoloester114 from '../../docs/workshop/yoloester114.jpg';
+import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
+import bei351009016 from '../../docs/workshop/bei351009016.jpg';
+import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
+import { useI18n, type Locale } from '../i18n/translations';
+
+const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
+
+type Copy = {
+  title: string;
+  hint: string;
+  all: string;
+  close: string;
+};
+
+const COPY: Record<Locale, Copy> = {
+  'zh-CN': {
+    title: '创意工坊',
+    hint: '用这个仓库做出的角色',
+    all: '讨论帖里的全部作品',
+    close: '收起',
+  },
+  'zh-TW': {
+    title: '創意工坊',
+    hint: '用這個倉庫做出的角色',
+    all: '討論串裡的全部作品',
+    close: '收起',
+  },
+  en: {
+    title: 'Workshop',
+    hint: 'Characters made with this repo',
+    all: 'Every work in the thread',
+    close: 'Close',
+  },
+  ja: {
+    title: '工房',
+    hint: 'このリポジトリで作られたキャラクター',
+    all: 'スレッドの全作品',
+    close: '閉じる',
+  },
+  ko: {
+    title: '공방',
+    hint: '이 저장소로 만든 캐릭터',
+    all: '스레드의 전체 작품',
+    close: '닫기',
+  },
+};
+
+type Piece = {
+  src: string;
+  href: string;
+  author: string;
+  title: Record<Locale, string>;
+};
+
+const PIECES: Piece[] = [
+  {
+    src: yoloester114,
+    href: 'https://x.com/YoloEster114/status/2130903344223048012',
+    author: '@YoloEster114',
+    title: {
+      'zh-CN': '唐奶蛙',
+      'zh-TW': '唐奶蛙',
+      en: 'Tang Naiwa',
+      ja: '唐奶蛙',
+      ko: '탕나이와',
+    },
+  },
+  {
+    src: zhu12588768,
+    href: 'https://x.com/zhu12588768/status/2130926710745079858',
+    author: '@zhu12588768',
+    title: {
+      'zh-CN': '一张设定图',
+      'zh-TW': '一張設定圖',
+      en: 'One-sheet rig',
+      ja: '一枚絵リグ',
+      ko: '한 장 리그',
+    },
+  },
+  {
+    src: bei351009016,
+    href: 'https://x.com/bei351009016/status/2130868098966380893',
+    author: '@bei351009016',
+    title: {
+      'zh-CN': '本地 Qwen',
+      'zh-TW': '本地 Qwen',
+      en: 'Local Qwen',
+      ja: 'ローカル Qwen',
+      ko: '로컬 Qwen',
+    },
+  },
+  {
+    src: bv1gnczzsenb,
+    href: 'https://www.bilibili.com/video/BV1GNCzzsEnb/',
+    author: 'BV1GNCzzsEnb',
+    title: {
+      'zh-CN': '制作过程',
+      'zh-TW': '製作過程',
+      en: 'Walkthrough',
+      ja: '制作過程',
+      ko: '제작 과정',
+    },
+  },
+];
+
+interface WorkshopShelfProps {
+  placement: 'desktop' | 'mobile';
+  onOpenChange?: (open: boolean) => void;
+}
+
+export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenChange }) => {
+  const { locale } = useI18n();
+  const copy = COPY[locale];
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
+
+  const position =
+    placement === 'desktop'
+      ? 'fixed bottom-4 left-[292px] z-20'
+      : 'fixed left-2.5 right-2.5 z-20';
+  const mobileBottom = open
+    ? 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)'
+    : 'calc(max(10px, env(safe-area-inset-bottom)) + 120px)';
+
+  if (!open) {
+    return (
+      <div className={position} style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          aria-label={copy.title}
+          className="md3-interactive h-10 px-3 rounded-full hig-material flex items-center gap-1.5 cursor-pointer text-[12.5px] font-semibold"
+          style={{ color: 'var(--md-sys-color-on-surface)' }}
+        >
+          <Images className="w-3.5 h-3.5" style={{ color: 'var(--md-sys-color-primary)' }} />
+          {copy.title}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <section
+      aria-label={copy.title}
+      className={`${position} hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
+        placement === 'desktop' ? 'w-[min(520px,calc(100vw-640px))]' : ''
+      }`}
+      style={placement === 'mobile' ? { bottom: mobileBottom, maxHeight: '38dvh' } : undefined}
+    >
+      <div className="flex items-start justify-between gap-2 shrink-0">
+        <div className="min-w-0">
+          <h2 className="text-[13px] font-semibold leading-tight" style={{ color: 'var(--md-sys-color-on-surface)' }}>
+            {copy.title}
+          </h2>
+          <p className="text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            {copy.hint}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label={copy.close}
+          className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shrink-0 hover:bg-black/5 dark:hover:bg-white/10"
+          style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      <div className={`grid gap-2 overflow-y-auto min-h-0 ${placement === 'desktop' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+        {PIECES.map((piece) => (
+          <a
+            key={piece.href}
+            href={piece.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="md3-interactive group min-w-0 rounded-[12px] overflow-hidden"
+            style={{ background: 'var(--md-sys-color-surface-container)' }}
+          >
+            <img
+              src={piece.src}
+              alt={piece.title[locale]}
+              className="w-full aspect-[4/3] object-cover"
+              draggable={false}
+            />
+            <span className="block px-1.5 py-1 min-w-0">
+              <span className="block text-[11px] font-medium truncate" style={{ color: 'var(--md-sys-color-on-surface)' }}>
+                {piece.title[locale]}
+              </span>
+              <span className="block text-[10px] truncate" style={{ color: 'var(--md-sys-color-primary)' }}>
+                {piece.author}
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <a
+        href={WORKSHOP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="shrink-0 text-[11.5px] font-medium underline-offset-2 hover:underline"
+        style={{ color: 'var(--md-sys-color-primary)' }}
+      >
+        {copy.all}
+      </a>
+    </section>
+  );
+};

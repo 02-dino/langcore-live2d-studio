@@ -50,6 +50,7 @@ import { TopToolbar } from './components/TopToolbar';
 import { TrackingDock } from './components/TrackingDock';
 import { InspectorPanel, type InspectorTab } from './components/InspectorPanel';
 import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudioChrome';
+import { WorkshopShelf } from './components/WorkshopShelf';
 import { CommandPalette } from './components/CommandPalette';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
 import { useStudioExtras } from './components/studioI18nExtras';
@@ -2276,6 +2277,8 @@ export function App() {
             {t.loadFailed}: {loadError}
           </div>
         )}
+
+        {!isObsMode && !isMobile && <WorkshopShelf placement="desktop" />}
 
         {/* Desktop Floating Bottom Stage HUD Pill */}
         {!isObsMode && !isMobile && (
