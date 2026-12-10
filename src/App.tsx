@@ -18,6 +18,7 @@ import {
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
+import { getSpeechEngine, type MouthShape } from './engine/speech';
 import { TopToolbar } from './components/TopToolbar';
 import { TrackingDock } from './components/TrackingDock';
 import { InspectorPanel } from './components/InspectorPanel';
@@ -36,6 +37,9 @@ const IDLE_TELEMETRY: TrackingTelemetry = {
   eyeBlinkL: 0,
   eyeBlinkR: 0,
 };
+
+const speechEngine = getSpeechEngine();
+const speechMouth: MouthShape = { open: 0, form: 0.25, funnel: 0, pucker: 0 };
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -209,6 +213,7 @@ export function App() {
       cameraStartRef.current = null;
       trackerRef.current.stop();
       audioRef.current.stop();
+      speechEngine.stop();
     };
   }, []);
 
@@ -500,6 +505,14 @@ export function App() {
         if (lip > 0.03) {
           working.ParamMouthOpenY = Math.max(working.ParamMouthOpenY, lip);
         }
+      }
+
+      // 语音朗读时嘴部完全由语音时间轴驱动（优先级高于面捕/音捕/手动）
+      if (speechEngine.sampleMouth(speechMouth, dt)) {
+        working.ParamMouthOpenY = speechMouth.open;
+        working.ParamMouthForm = speechMouth.form;
+        working.ParamMouthFunnel = speechMouth.funnel;
+        working.ParamMouthPucker = speechMouth.pucker;
       }
 
       const finalParams = physicsRef.current.update(
