@@ -103,7 +103,6 @@ interface MobileStudioChromeProps {
   onToggleTheme: () => void;
   onSnapshot: () => void;
   onCopyShareUrl: () => void;
-  fpsSpanRef: React.RefObject<HTMLSpanElement | null>;
   onlineLabel: string | null;
   // Expressions & vowels
   activeExpressionId: string;
@@ -188,7 +187,6 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   onToggleTheme,
   onSnapshot,
   onCopyShareUrl,
-  fpsSpanRef,
   onlineLabel,
   activeExpressionId,
   onSelectExpression,
@@ -271,17 +269,18 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             compact
             loading={characterLoading}
           />
-          <span
-            className="flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 shrink-0"
-            style={{
-              background: 'var(--md-sys-color-surface-container-high)',
-              color: 'var(--md-sys-color-on-surface-variant)',
-            }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
-            <span ref={fpsSpanRef}>60</span>
-            {onlineLabel && <span>{onlineLabel}</span>}
-          </span>
+          {onlineLabel && (
+            <span
+              className="flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 shrink-0"
+              style={{
+                background: 'var(--md-sys-color-surface-container-high)',
+                color: 'var(--md-sys-color-on-surface-variant)',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
+              <span>{onlineLabel}</span>
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-0.5 shrink-0">

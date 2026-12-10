@@ -307,8 +307,6 @@ export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const desktopFpsSpanRef = useRef<HTMLSpanElement | null>(null);
-  const mobileFpsSpanRef = useRef<HTMLSpanElement | null>(null);
 
   const rendererRef = useRef<Live2DWebGLRenderer | null>(null);
   const physicsRef = useLazyRef(() => new Live2DPhysicsEngine());
@@ -861,22 +859,11 @@ export function App() {
     let lastTime = performance.now();
     let uiSyncAccum = 0;
     let lastDetectedState = false;
-    let fpsFrames = 0;
-    let fpsTimer = performance.now();
 
     const frame = (now: number) => {
       rafId = requestAnimationFrame(frame);
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-
-      fpsFrames++;
-      if (now - fpsTimer >= 600) {
-        const fpsVal = String(Math.round((fpsFrames * 1000) / (now - fpsTimer)));
-        if (desktopFpsSpanRef.current) desktopFpsSpanRef.current.textContent = fpsVal;
-        if (mobileFpsSpanRef.current) mobileFpsSpanRef.current.textContent = fpsVal;
-        fpsFrames = 0;
-        fpsTimer = now;
-      }
 
       if (targetExprRef.current) {
         const alpha = 1 - Math.exp(-11 * dt);
@@ -2183,7 +2170,6 @@ export function App() {
           onToggleTheme={handleToggleTheme}
           onSnapshot={handleSnapshot}
           onCopyShareUrl={handleCopyShareUrl}
-          fpsSpanRef={mobileFpsSpanRef}
           onlineLabel={onlineLabel}
           activeExpressionId={activeExpressionId}
           onSelectExpression={handleSelectExpression}
@@ -2465,20 +2451,15 @@ export function App() {
               <span>{t.recenter}</span>
             </button>
 
-            <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
-
-            <div className="flex items-center gap-1.5 px-2 text-[11px] font-mono-num text-[var(--md-sys-color-on-surface-variant)]">
-              <span className="w-2 h-2 rounded-full" style={{ background: '#49C936' }} />
-              <span>
-                <span ref={desktopFpsSpanRef}>60</span> FPS
-              </span>
-              {onlineLabel && (
-                <>
-                  <span style={{ opacity: 0.4 }}>·</span>
+            {onlineLabel && (
+              <>
+                <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
+                <div className="flex items-center gap-1.5 px-2 text-[11px] font-mono-num text-[var(--md-sys-color-on-surface-variant)]">
+                  <span className="w-2 h-2 rounded-full" style={{ background: '#49C936' }} />
                   <span>{onlineLabel}</span>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </div>
         )}
       </main>
