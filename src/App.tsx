@@ -171,6 +171,9 @@ function getIsMobileViewport(): boolean {
   return window.innerWidth < 1024;
 }
 
+const DESKTOP_STAGE = { zoom: 0.88, panY: -0.06 };
+const MOBILE_STAGE = { zoom: 1.68, panY: 0.07 };
+
 function isLocalBridgeHost(): boolean {
   if (typeof window === 'undefined') return false;
   const host = window.location.hostname;
@@ -310,9 +313,9 @@ export function App() {
     backgroundStyle: initialQueryRef.current.obsMode
       ? 'transparent'
       : initialQueryRef.current.backgroundStyle ?? 'studio',
-    zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? 1.18 : 0.88),
+    zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? MOBILE_STAGE.zoom : DESKTOP_STAGE.zoom),
     panX: initialQueryRef.current.panX ?? 0,
-    panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? -0.02 : -0.06),
+    panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY),
   }));
 
   const [physicsConfig, setPhysicsConfig] = useState<PhysicsConfig>(() => ({
@@ -650,9 +653,9 @@ export function App() {
       setIsMobile(e.matches);
       setRenderOptions((p) => ({
         ...p,
-        zoom: e.matches ? 1.18 : 0.88,
+        zoom: e.matches ? MOBILE_STAGE.zoom : DESKTOP_STAGE.zoom,
         panX: 0,
-        panY: e.matches ? -0.02 : -0.06,
+        panY: e.matches ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY,
       }));
     };
     mq.addEventListener('change', onChange);
@@ -1437,9 +1440,9 @@ export function App() {
   const handleResetView = useCallback(() => {
     setRenderOptions((p) => ({
       ...p,
-      zoom: isMobileRef.current ? 1.18 : 0.88,
+      zoom: isMobileRef.current ? MOBILE_STAGE.zoom : DESKTOP_STAGE.zoom,
       panX: 0,
-      panY: isMobileRef.current ? -0.02 : -0.06,
+      panY: isMobileRef.current ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY,
     }));
   }, []);
 
@@ -1933,7 +1936,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (isObsMode || musicPromptOpen) return;
+    if (isObsMode || isMobile || musicPromptOpen) return;
     try {
       if (window.localStorage.getItem(TOUR_DONE_KEY) === '1') return;
     } catch {
@@ -1941,7 +1944,7 @@ export function App() {
     }
     const id = window.setTimeout(() => setTourOpen(true), 500);
     return () => window.clearTimeout(id);
-  }, [isObsMode, musicPromptOpen]);
+  }, [isObsMode, isMobile, musicPromptOpen]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -2345,7 +2348,6 @@ export function App() {
           physicsConfig={physicsConfig}
           onChangePhysics={handleChangePhysics}
           onExportRigJson={handleExportRigJson}
-          onReplayTour={handleReplayTour}
         />
       )}
 
@@ -2697,8 +2699,8 @@ export function App() {
 
       {/* Keyboard Shortcuts Reference Modal (?) */}
       {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
-      {!isObsMode && (
-        <StudioTour open={tourOpen} isMobile={isMobile} onClose={handleCloseTour} />
+      {!isObsMode && !isMobile && (
+        <StudioTour open={tourOpen} isMobile={false} onClose={handleCloseTour} />
       )}
 
       {musicPromptOpen && (

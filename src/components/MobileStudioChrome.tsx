@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
-  CircleHelp,
   Crosshair,
   Download,
+  Ellipsis,
   Eye,
   EyeOff,
   FlipHorizontal2,
@@ -136,7 +136,6 @@ interface MobileStudioChromeProps {
   physicsConfig: PhysicsConfig;
   onChangePhysics: (patch: Partial<PhysicsConfig>) => void;
   onExportRigJson: () => void;
-  onReplayTour?: () => void;
 }
 
 const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode }> = [
@@ -222,7 +221,6 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   physicsConfig,
   onChangePhysics,
   onExportRigJson,
-  onReplayTour,
 }) => {
   const { locale, t, getBgLabel, getModeLabel, getPartLabel } = useI18n();
   const speechDict = useSpeechDict();
@@ -230,7 +228,25 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   const backgroundItems = [
     ...BG_CYCLE.map((id) => ({
@@ -314,10 +330,10 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       {/* 1. Compact Apple HIG Mobile Top Bar */}
       <header
         data-tour="header"
-        className="fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5"
+        className="fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5 overflow-visible"
         style={{ top: 'max(8px, env(safe-area-inset-top))' }}
       >
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <BrandLinkWithGuide compact />
           <CharacterSwitcher
             activeCharacterId={activeCharacterId}
@@ -325,188 +341,190 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             compact
             loading={characterLoading}
           />
-          {onlineLabel && (
-            <span
-              className="flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 shrink-0"
-              style={{
-                background: 'var(--md-sys-color-surface-container-high)',
-                color: 'var(--md-sys-color-on-surface-variant)',
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
-              <span>{onlineLabel}</span>
-            </span>
-          )}
         </div>
 
-        <div className="flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={moreRef} className="relative shrink-0">
           <button
             type="button"
-            onClick={() =>
-              onChangeRenderOptions({ showMeshWireframe: !renderOptions.showMeshWireframe })
-            }
-            aria-label={t.wireframe}
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-label={t.moreTools}
+            aria-expanded={moreOpen}
+            aria-haspopup="menu"
+            title={t.moreTools}
             className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
             style={{
-              background: renderOptions.showMeshWireframe
-                ? 'var(--md-sys-color-secondary-container)'
+              background: moreOpen
+                ? 'var(--md-sys-color-primary-container)'
                 : 'var(--md-sys-color-surface-container)',
-              color: renderOptions.showMeshWireframe
-                ? 'var(--md-sys-color-on-secondary-container)'
-                : 'var(--md-sys-color-on-surface-variant)',
+              color: moreOpen
+                ? 'var(--md-sys-color-on-primary-container)'
+                : 'var(--md-sys-color-on-surface)',
             }}
           >
-            <Grid3X3 className="w-4 h-4" />
+            <Ellipsis className="w-4 h-4" />
           </button>
-
-          <OptionMenu
-            compact
-            ariaLabel={t.switchBg}
-            icon={<Layers className="w-4 h-4" />}
-            highlighted={renderOptions.backgroundStyle === 'image'}
-            items={backgroundItems}
-          />
-
-          <OptionMenu
-            compact
-            ariaLabel={t.music}
-            icon={<Music2 className="w-4 h-4" />}
-            highlighted={musicChoice !== 'off'}
-            items={musicItems}
-          />
-
-          <button
-            type="button"
-            onClick={onCopyShareUrl}
-            aria-label={t.shareLink}
-            title={t.shareLink}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface-variant)',
-            }}
-          >
-            <Link2 className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onSnapshot}
-            aria-label={t.snapshot}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-primary-container)',
-              color: 'var(--md-sys-color-on-primary-container)',
-            }}
-          >
-            <Camera className="w-4 h-4" />
-          </button>
-
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.githubTooltip}
-            title={t.githubTooltip}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface)',
-            }}
-          >
-            <GitHubLogoIcon />
-          </a>
-
-          <a
-            href={BILIBILI_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.biliTooltip}
-            title={t.biliTooltip}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface)',
-            }}
-          >
-            <BilibiliLogoIcon />
-          </a>
-
-          <a
-            href={X_POST_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.xPostTooltip}
-            title={t.xPostTooltip}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface)',
-            }}
-          >
-            <XLogoIcon />
-          </a>
-
-          <a
-            href={QQ_GROUP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.qqTooltip}
-            title={t.qqTooltip}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface)',
-            }}
-          >
-            <QQLogoIcon />
-          </a>
-
-          <a
-            href={DISCORD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.discordTooltip}
-            title={t.discordTooltip}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface)',
-            }}
-          >
-            <DiscordLogoIcon />
-          </a>
-
-          <LanguageSwitcher compact />
-
-          {onReplayTour && (
-            <button
-              type="button"
-              onClick={onReplayTour}
-              aria-label={t.tourReplay}
-              title={t.tourReplay}
-              className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-              style={{
-                background: 'var(--md-sys-color-surface-container)',
-                color: 'var(--md-sys-color-on-surface)',
-              }}
+          {moreOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-[calc(100%+8px)] w-[min(280px,calc(100vw-20px))] p-2 rounded-[18px] hig-material-elevated z-40 flex flex-col gap-2"
             >
-              <CircleHelp className="w-4 h-4" />
-            </button>
+              {onlineLabel && (
+                <span
+                  className="flex font-mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full items-center gap-1 self-start"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container-high)',
+                    color: 'var(--md-sys-color-on-surface-variant)',
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
+                  <span>{onlineLabel}</span>
+                </span>
+              )}
+              <div className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeRenderOptions({ showMeshWireframe: !renderOptions.showMeshWireframe })
+                  }
+                  aria-label={t.wireframe}
+                  title={t.wireframe}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: renderOptions.showMeshWireframe
+                      ? 'var(--md-sys-color-secondary-container)'
+                      : 'var(--md-sys-color-surface-container)',
+                    color: renderOptions.showMeshWireframe
+                      ? 'var(--md-sys-color-on-secondary-container)'
+                      : 'var(--md-sys-color-on-surface-variant)',
+                  }}
+                >
+                  <Grid3X3 className="w-4 h-4" />
+                </button>
+                <OptionMenu
+                  compact
+                  ariaLabel={t.switchBg}
+                  icon={<Layers className="w-4 h-4" />}
+                  highlighted={renderOptions.backgroundStyle === 'image'}
+                  items={backgroundItems}
+                />
+                <OptionMenu
+                  compact
+                  ariaLabel={t.music}
+                  icon={<Music2 className="w-4 h-4" />}
+                  highlighted={musicChoice !== 'off'}
+                  items={musicItems}
+                />
+                <button
+                  type="button"
+                  onClick={onCopyShareUrl}
+                  aria-label={t.shareLink}
+                  title={t.shareLink}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface-variant)',
+                  }}
+                >
+                  <Link2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onSnapshot}
+                  aria-label={t.snapshot}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-primary-container)',
+                    color: 'var(--md-sys-color-on-primary-container)',
+                  }}
+                >
+                  <Camera className="w-4 h-4" />
+                </button>
+                <a
+                  href={GITHUB_REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.githubTooltip}
+                  title={t.githubTooltip}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  <GitHubLogoIcon />
+                </a>
+                <a
+                  href={BILIBILI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.biliTooltip}
+                  title={t.biliTooltip}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  <BilibiliLogoIcon />
+                </a>
+                <a
+                  href={X_POST_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.xPostTooltip}
+                  title={t.xPostTooltip}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  <XLogoIcon />
+                </a>
+                <a
+                  href={QQ_GROUP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.qqTooltip}
+                  title={t.qqTooltip}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  <QQLogoIcon />
+                </a>
+                <a
+                  href={DISCORD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.discordTooltip}
+                  title={t.discordTooltip}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  <DiscordLogoIcon />
+                </a>
+                <LanguageSwitcher compact />
+                <button
+                  type="button"
+                  onClick={onToggleTheme}
+                  aria-label={t.toggleTheme}
+                  className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
           )}
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={t.toggleTheme}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface)',
-            }}
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
         </div>
       </header>
 

@@ -93,6 +93,12 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
       <sub><a href="https://www.bilibili.com/video/BV19UCEzeEcp/">银河系第三旋臂交通委</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV1JECHzQEjp/"><img src="./docs/workshop/bv1jechzqejp.jpg" alt="Gemini live2d by Viderkiher1124" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1JECHzQEjp/">Viderkiher1124</a></sub>
+    </td>
+  </tr>
 </table>
 
 ---

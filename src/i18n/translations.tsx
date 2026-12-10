@@ -75,6 +75,7 @@ export interface TranslationDict {
   zoomIn: string;
   zoomOut: string;
   mobileToolbar: string;
+  moreTools: string;
   // Expressions & vowels
   expressions: string;
   expressionsTitle: string;
@@ -293,6 +294,7 @@ const ZH_CN: TranslationDict = {
   zoomIn: '放大画布',
   zoomOut: '缩小画布',
   mobileToolbar: '移动端工具栏',
+  moreTools: '更多',
   expressions: '表情',
   expressionsTitle: '表情与口型',
   vowels: '口型',
@@ -556,6 +558,7 @@ const ZH_TW: TranslationDict = {
   zoomIn: '放大畫布',
   zoomOut: '縮小畫布',
   mobileToolbar: '行動版工具列',
+  moreTools: '更多',
   expressions: '表情',
   expressionsTitle: '表情與口型',
   vowels: '口型',
@@ -819,6 +822,7 @@ const EN: TranslationDict = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   mobileToolbar: 'Mobile toolbar',
+  moreTools: 'More',
   expressions: 'Expressions',
   expressionsTitle: 'Expressions & Lips',
   vowels: 'Vowels',
@@ -1082,6 +1086,7 @@ const JA: TranslationDict = {
   zoomIn: '拡大',
   zoomOut: '縮小',
   mobileToolbar: 'モバイルツールバー',
+  moreTools: 'その他',
   expressions: '表情',
   expressionsTitle: '表情・口形',
   vowels: '口形',
@@ -1345,6 +1350,7 @@ const KO: TranslationDict = {
   zoomIn: '확대',
   zoomOut: '축소',
   mobileToolbar: '모바일 도구 모음',
+  moreTools: '더보기',
   expressions: '표정',
   expressionsTitle: '표정 및 입모양',
   vowels: '입모양',

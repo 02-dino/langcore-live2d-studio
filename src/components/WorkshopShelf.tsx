@@ -5,6 +5,7 @@ import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
 import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
+import bv1jechzqejp from '../../docs/workshop/bv1jechzqejp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
 import { copyWorkshopPrompt } from '../workshop/antigravityPrompt';
 import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
@@ -142,6 +143,18 @@ const PIECES: Piece[] = [
       en: 'Dafeiyu rig',
       ja: '大肥魚',
       ko: '다페이위',
+    },
+  },
+  {
+    src: bv1jechzqejp,
+    href: 'https://www.bilibili.com/video/BV1JECHzQEjp/',
+    author: 'Viderkiher1124',
+    title: {
+      'zh-CN': '双子座',
+      'zh-TW': '雙子座',
+      en: 'Gemini',
+      ja: 'ふたご座',
+      ko: '쌍둥이자리',
     },
   },
 ];
