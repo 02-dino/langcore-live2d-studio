@@ -48,7 +48,7 @@ import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
 import { IPhoneVtsTracker } from './engine/iphoneTracker';
 import { getSpeechEngine, type MouthShape } from './engine/speech';
-import { TopToolbar } from './components/TopToolbar';
+import { DesktopModeCapsule, TopToolbar } from './components/TopToolbar';
 import type { MusicChoice } from './components/OptionMenu';
 import { TrackingDock } from './components/TrackingDock';
 import { InspectorPanel, type InspectorTab } from './components/InspectorPanel';
@@ -2198,8 +2198,6 @@ export function App() {
             activeCharacterId={targetCharacterId}
             onSelectCharacter={handleSelectCharacter}
             characterLoading={isSwitchingCharacter}
-            trackingMode={trackingMode}
-            onChangeMode={handleChangeMode}
             showMeshWireframe={renderOptions.showMeshWireframe}
             backgroundStyle={renderOptions.backgroundStyle}
             hasCustomBackground={Boolean(renderOptions.backgroundImageUrl)}
@@ -2213,7 +2211,6 @@ export function App() {
             onToggleTheme={handleToggleTheme}
             onSnapshot={handleSnapshot}
             onCopyShareUrl={handleCopyShareUrl}
-            faceDetected={telemetry.faceDetected}
             petBridgeAvailable={petStatus.available}
             petOpen={petStatus.open}
             petBusy={petBusy}
@@ -2518,7 +2515,13 @@ export function App() {
 
         {/* Desktop Floating Bottom Stage HUD Pill */}
         {!isObsMode && !isMobile && (
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 h-10 px-2 rounded-full hig-material flex items-center gap-1">
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <DesktopModeCapsule
+            trackingMode={trackingMode}
+            onChangeMode={handleChangeMode}
+            faceDetected={telemetry.faceDetected}
+          />
+          <div className="h-10 px-2 rounded-full hig-material flex items-center gap-1">
             <button
               type="button"
               onClick={handleUndo}
@@ -2590,6 +2593,7 @@ export function App() {
                 </div>
               </>
             )}
+          </div>
           </div>
         )}
       </main>

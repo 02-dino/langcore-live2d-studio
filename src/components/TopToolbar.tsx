@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Camera,
   Grid3X3,
@@ -36,8 +36,6 @@ interface TopToolbarProps {
   activeCharacterId: CharacterId;
   onSelectCharacter: (id: CharacterId) => void;
   characterLoading?: boolean;
-  trackingMode: TrackingMode;
-  onChangeMode: (mode: TrackingMode) => void;
   showMeshWireframe: boolean;
   backgroundStyle: RenderOptions['backgroundStyle'];
   hasCustomBackground?: boolean;
@@ -51,7 +49,6 @@ interface TopToolbarProps {
   onToggleTheme: () => void;
   onSnapshot: () => void;
   onCopyShareUrl: () => void;
-  faceDetected: boolean;
   petBridgeAvailable?: boolean;
   petOpen?: boolean;
   petBusy?: boolean;
@@ -65,6 +62,54 @@ const MODE_ITEMS: Array<{ id: TrackingMode; icon: React.ReactNode }> = [
   { id: 'manual', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
 ];
 
+interface DesktopModeCapsuleProps {
+  trackingMode: TrackingMode;
+  onChangeMode: (mode: TrackingMode) => void;
+  faceDetected: boolean;
+}
+
+export const DesktopModeCapsule: React.FC<DesktopModeCapsuleProps> = React.memo(
+  ({ trackingMode, onChangeMode, faceDetected }) => {
+    const { getModeLabel } = useI18n();
+    return (
+      <nav
+        aria-label="Mode"
+        className="h-10 px-1 rounded-full hig-material flex items-center gap-0.5 shrink-0"
+      >
+        {MODE_ITEMS.map((item) => {
+          const active = trackingMode === item.id;
+          const label = getModeLabel(item.id);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onChangeMode(item.id)}
+              aria-label={label}
+              title={label}
+              className="md3-interactive relative flex items-center justify-center w-8 h-8 rounded-full cursor-pointer"
+              style={{
+                background: active ? 'var(--md-sys-color-primary)' : 'transparent',
+                color: active
+                  ? 'var(--md-sys-color-on-primary)'
+                  : 'var(--md-sys-color-on-surface-variant)',
+                boxShadow: active ? 'var(--hig-shadow-sm)' : 'none',
+              }}
+            >
+              {item.icon}
+              {item.id === 'webcam' && faceDetected && (
+                <span
+                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+                  style={{ background: active ? '#6EF24C' : '#238626' }}
+                />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    );
+  },
+);
+
 const BG_CYCLE: Array<RenderOptions['backgroundStyle']> = ['studio', 'dark', 'transparent', 'chroma'];
 
 export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
@@ -72,8 +117,6 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     activeCharacterId,
     onSelectCharacter,
     characterLoading = false,
-    trackingMode,
-    onChangeMode,
     showMeshWireframe,
     backgroundStyle,
     hasCustomBackground = false,
@@ -87,14 +130,12 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     onToggleTheme,
     onSnapshot,
     onCopyShareUrl,
-    faceDetected,
     petBridgeAvailable = false,
     petOpen = false,
     petBusy = false,
     onTogglePet,
   }) => {
-    const { t, getBgLabel, getModeLabel } = useI18n();
-    const [modeTip, setModeTip] = useState<string | null>(null);
+    const { t, getBgLabel } = useI18n();
     const backgroundItems = [
       ...BG_CYCLE.map((id) => ({
         id,
@@ -144,7 +185,6 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
       },
     ];
     return (
-      <>
       <header className="fixed top-3 left-3 right-3 z-30 h-13 px-3 rounded-[18px] hig-material flex items-center justify-between gap-2">
         {/* Left: Brand Link + Character Switcher Capsule */}
         <div className="flex items-center gap-2 shrink-0 pl-1">
@@ -155,49 +195,6 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             loading={characterLoading}
           />
         </div>
-
-        {/* Center: Segmented Mode Switcher */}
-        <nav
-          aria-label="Mode"
-          className="flex items-center p-1 rounded-full gap-0.5 shrink-0"
-          style={{
-            background: 'var(--md-sys-color-surface-container-high)',
-            border: '1px solid var(--md-sys-color-outline-variant)',
-          }}
-        >
-          {MODE_ITEMS.map((item) => {
-            const active = trackingMode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChangeMode(item.id)}
-                aria-label={getModeLabel(item.id)}
-                onMouseEnter={() => setModeTip(getModeLabel(item.id))}
-                onMouseLeave={() => setModeTip(null)}
-                onFocus={() => setModeTip(getModeLabel(item.id))}
-                onBlur={() => setModeTip(null)}
-                className="md3-interactive relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium cursor-pointer whitespace-nowrap"
-                style={{
-                  background: active ? 'var(--md-sys-color-primary)' : 'transparent',
-                  color: active
-                    ? 'var(--md-sys-color-on-primary)'
-                    : 'var(--md-sys-color-on-surface-variant)',
-                  boxShadow: active ? 'var(--hig-shadow-sm)' : 'none',
-                }}
-              >
-                {item.icon}
-                <span className="hidden min-[1440px]:inline">{getModeLabel(item.id)}</span>
-                {item.id === 'webcam' && faceDetected && (
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{ background: active ? '#6EF24C' : '#238626' }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
 
         {/* Right: Stage Actions + Utilities */}
         <div className="flex items-center gap-1.5 shrink-0">
@@ -389,20 +386,6 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
           </button>
         </div>
       </header>
-      {modeTip && (
-        <div
-          role="status"
-          className="fixed bottom-4 z-30 h-10 px-3.5 rounded-full hig-material flex items-center text-[12.5px] font-medium pointer-events-none"
-          style={{
-            left: 'calc(var(--workshop-pill-right, 280px) + 10px)',
-            maxWidth: 'calc(50vw - var(--workshop-pill-right, 280px) - 210px)',
-            color: 'var(--md-sys-color-on-surface)',
-          }}
-        >
-          <span className="truncate">{modeTip}</span>
-        </div>
-      )}
-      </>
     );
   }
 );
