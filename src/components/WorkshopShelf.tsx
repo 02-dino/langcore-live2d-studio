@@ -6,6 +6,7 @@ import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
+import { copyAntigravityPrompt } from '../workshop/antigravityPrompt';
 import { BILIBILI_URL, X_POST_URL } from './BrandLinkWithGuide';
 
 const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
@@ -20,7 +21,6 @@ type Copy = {
   close: string;
   copyPrompt: string;
   copied: string;
-  prompt: string;
 };
 
 const COPY: Record<Locale, Copy> = {
@@ -34,8 +34,6 @@ const COPY: Record<Locale, Copy> = {
     close: '收起',
     copyPrompt: '复制 Prompt 到 Antigravity',
     copied: '已复制',
-    prompt:
-      '克隆 https://github.com/Misakago/langcore-live2d-studio ，并调用仓库里的 nb3-live2d-studio skill（.agents/skills/nb3-live2d-studio/SKILL.md）。开始之前先向我索要角色设定图。',
   },
   'zh-TW': {
     title: '創意工坊',
@@ -47,8 +45,6 @@ const COPY: Record<Locale, Copy> = {
     close: '收起',
     copyPrompt: '複製 Prompt 到 Antigravity',
     copied: '已複製',
-    prompt:
-      '克隆 https://github.com/Misakago/langcore-live2d-studio ，並呼叫倉庫裡的 nb3-live2d-studio skill（.agents/skills/nb3-live2d-studio/SKILL.md）。開始之前先向我索取角色設定圖。',
   },
   en: {
     title: 'Workshop',
@@ -60,8 +56,6 @@ const COPY: Record<Locale, Copy> = {
     close: 'Close',
     copyPrompt: 'Copy prompt for Antigravity',
     copied: 'Copied',
-    prompt:
-      'Clone https://github.com/Misakago/langcore-live2d-studio and follow the nb3-live2d-studio skill at .agents/skills/nb3-live2d-studio/SKILL.md. Before you start, ask me for a character design sheet.',
   },
   ja: {
     title: '工房',
@@ -73,8 +67,6 @@ const COPY: Record<Locale, Copy> = {
     close: '閉じる',
     copyPrompt: 'Antigravity 用プロンプトをコピー',
     copied: 'コピーしました',
-    prompt:
-      'https://github.com/Misakago/langcore-live2d-studio をクローンし、.agents/skills/nb3-live2d-studio/SKILL.md の nb3-live2d-studio skill に従ってください。始める前に、キャラクター設定画を私に求めてください。',
   },
   ko: {
     title: '공방',
@@ -86,8 +78,6 @@ const COPY: Record<Locale, Copy> = {
     close: '닫기',
     copyPrompt: 'Antigravity용 프롬프트 복사',
     copied: '복사됨',
-    prompt:
-      'https://github.com/Misakago/langcore-live2d-studio 를 클론하고 .agents/skills/nb3-live2d-studio/SKILL.md 의 nb3-live2d-studio skill을 따르세요. 시작하기 전에 캐릭터 설정 그림을 요청하세요.',
   },
 };
 
@@ -185,22 +175,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   }, []);
 
   const copyPrompt = async (): Promise<void> => {
-    const text = copy.prompt;
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.left = '-9999px';
-      document.body.appendChild(area);
-      area.select();
-      ok = document.execCommand('copy');
-      area.remove();
-    }
+    const ok = await copyAntigravityPrompt(locale);
     if (!ok) return;
     setCopied(true);
     if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);

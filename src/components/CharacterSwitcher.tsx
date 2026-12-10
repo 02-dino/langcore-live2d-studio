@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CHARACTER_PACKS,
   resolvePackCopy,
 } from '../characters/registry';
 import type { CharacterId } from '../characters/types';
 import { useI18n } from '../i18n/translations';
+import { SLOT_COPY, copyAntigravityPrompt } from '../workshop/antigravityPrompt';
 
 interface CharacterSwitcherProps {
   activeCharacterId: CharacterId;
@@ -16,7 +17,25 @@ interface CharacterSwitcherProps {
 export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
   ({ activeCharacterId, onSelectCharacter, compact = false, loading = false }) => {
     const { locale, t } = useI18n();
-    if (CHARACTER_PACKS.length <= 1) return null;
+    const slot = SLOT_COPY[locale];
+    const [copied, setCopied] = useState(false);
+    const copiedTimer = useRef<number | null>(null);
+
+    useEffect(() => {
+      return () => {
+        if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
+      };
+    }, []);
+
+    const handleCopySlot = async (): Promise<void> => {
+      const ok = await copyAntigravityPrompt(locale);
+      if (!ok) return;
+      setCopied(true);
+      if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
+    };
+
+    const chip = compact ? 'h-7 px-2.5 gap-1 text-[11px]' : 'h-7.5 px-2.5 gap-1.5 text-[11.5px]';
 
     return (
       <div
@@ -42,9 +61,7 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
                 if (!active) onSelectCharacter(pack.id);
               }}
               title={copy.tagline}
-              className={`md3-interactive relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${
-                compact ? 'h-7 px-2.5 gap-1 text-[11px]' : 'h-7.5 px-2.5 gap-1.5 text-[11.5px]'
-              }`}
+              className={`md3-interactive relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
               style={{
                 background: active ? 'var(--md-sys-color-surface-container-lowest)' : 'transparent',
                 color: active
@@ -63,6 +80,20 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => void handleCopySlot()}
+          title={slot.title}
+          aria-label={slot.title}
+          className={`md3-interactive relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
+          style={{
+            background: 'transparent',
+            color: 'var(--md-sys-color-on-surface-variant)',
+            boxShadow: 'inset 0 0 0 1px var(--md-sys-color-outline-variant)',
+          }}
+        >
+          <span className="font-semibold">{copied ? slot.copied : slot.label}</span>
+        </button>
       </div>
     );
   }
