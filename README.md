@@ -156,6 +156,41 @@ This project uses a **Code + Assets Dual-Scope License**:
 
 ---
 
+## Studio UI — this is not coincidence
+
+The Studio information architecture, interaction, and copy in this repo are LangCore originals, not a generic Live2D template. Canonical UI: [live demo](https://langcore-live2d-studio.togetherconsider.workers.dev). English source string: `Double-click slider to reset` (`src/i18n/translations.tsx`).
+
+<table>
+<tr>
+<th>This project</th>
+<th><a href="https://github.com/lobehub/lobehub-live2d-studio">LobeHub</a></th>
+</tr>
+<tr>
+<td><img src="./docs/studio-desktop.png" alt="LangCore Live2D Studio original UI" /></td>
+<td><img src="./docs/compare-studio-lobehub.jpg" alt="lobehub/lobehub-live2d-studio reproducing the Studio chrome" /></td>
+</tr>
+<tr>
+<th>PixTV (commercial)</th>
+<th>Mixel (commercial)</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV AI Live 2D commercial clone of the Studio chrome" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel Live2D Studio commercial clone of the Studio chrome" /></td>
+</tr>
+</table>
+
+[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) ([live2d.lobehub.com](https://live2d.lobehub.com/)) is the dark three-pane clone: 表情 / 动作 chips, 参数 / 图层 / 物理, **「双击滑块可重置」**, 60 FPS HUD. That screenshot is LobeHub, not this repo.
+
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) sells this as a hosted product (**Pricing**). Same three-pane Studio: expression chips, viewport chrome, Parameters / Layers / Physics, Head / Eyes / Brows sliders, and **「Double-click a slider to reset it」**. Defaults copied too: smoothing **0.35**, head gain **1.15**, expression gain **1.15**.
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d) is also commercial (**Mixel Credits / Sign in for AI Credits**). Same director bar this repo shipped as Follow / Demo / Track / Manual: **Auto Show · Cursor · Face Track · Manual**, plus **60 FPS / layer-count** HUD and expression chips. Stamping **Open Core MIT** on a paywalled Studio does not make it original.
+
+This notice is about **UI / UX / copy**, not a court finding that they pasted `src/`. If they **did** run this codebase as a network service, [AGPL-3.0](./LICENSE) still requires corresponding source. Character art is [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) and is **not** licensed for commercial SaaS.
+
+Write your own studio. Do not ship this one with the labels sanded off.
+
+---
+
 ## Star History
 
 <a href="https://www.star-history.com/?type=date&amp;repos=Misakago%2Flangcore-live2d-studio">

@@ -102,3 +102,36 @@ npx wrangler deploy
 - **Discussions**: https://github.com/Misakago/langcore-live2d-studio/discussions
 - **Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
+
+---
+
+## Studio UI — 우연이 아님
+
+이 저장소 Studio의 정보 구조·인터랙션·카피는 LangCore 원작입니다. 기준 UI: [라이브 스튜디오](https://langcore-live2d-studio.togetherconsider.workers.dev). 영문 카피: `Double-click slider to reset`.
+
+<table>
+<tr>
+<th>이 프로젝트</th>
+<th><a href="https://github.com/lobehub/lobehub-live2d-studio">LobeHub</a></th>
+</tr>
+<tr>
+<td><img src="./docs/studio-desktop.png" alt="LangCore Live2D Studio 원본 UI" /></td>
+<td><img src="./docs/compare-studio-lobehub.jpg" alt="lobehub/lobehub-live2d-studio" /></td>
+</tr>
+<tr>
+<th>PixTV (상용)</th>
+<th>Mixel (상용)</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV 상용 페이지" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel 상용 페이지" /></td>
+</tr>
+</table>
+
+[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)가 어두운 3단(파라미터 / 레이어 / 물리, 双击滑块可重置). 그 스크린샷은 LobeHub이지 이 저장소가 아니다.
+
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d)는 **Pricing** 상용. 3단 레이아웃, 표정 칩, Parameters / Layers / Physics, **「Double-click a slider to reset it」**, smoothing **0.35** / gain **1.15**.
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d)도 상용(**Mixel Credits / AI Credits**). Follow / Demo / Track / Manual을 **Auto Show · Cursor · Face Track · Manual**로 두고 **60 FPS / 레이어 수** HUD를 올렸다. MIT 뱃지를 붙여도 다른 Studio가 아니다.
+
+이건 UI / UX / 카피 문제다. 이 코드를 네트워크로 제공하면 [AGPL-3.0](./LICENSE). 캐릭터 아트는 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)이며 상업 SaaS 불가. 이 Studio를 라벨만 갈아끼워 내놓지 마라.
