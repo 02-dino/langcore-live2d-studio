@@ -150,7 +150,7 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
   };
 
   return (
-    <div className="relative flex items-center gap-1.5 min-w-0">
+    <div className="relative flex items-center gap-1.5 shrink-0">
       <a
         href={targetUrl}
         target="_blank"
@@ -203,49 +203,31 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
               />
               <span className="text-[12.5px] font-semibold leading-tight truncate">{t.guideTitle}</span>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <a
-                href={targetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={dismiss}
-                className="md3-interactive inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold"
-                style={{
-                  background: 'var(--md-sys-color-primary)',
-                  color: 'var(--md-sys-color-on-primary)',
-                }}
-              >
-                <span>{t.guideCta}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-              <button
-                type="button"
-                onClick={dismiss}
-                aria-label={t.guideDismiss}
-                className="w-5 h-5 rounded-full flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 shrink-0"
-                style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-1 flex items-start justify-between gap-2">
-            <p
-              className="min-w-0 text-[11.5px] leading-snug"
+            <button
+              type="button"
+              onClick={dismiss}
+              aria-label={t.guideDismiss}
+              className="w-5 h-5 rounded-full flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 shrink-0"
               style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
             >
-              {t.guideDesc}
-            </p>
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <p
+            className="mt-1 text-[11.5px] leading-snug"
+            style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+          >
+            {t.guideDesc}{' '}
             <button
               type="button"
               onClick={dontShowAgain}
-              className="shrink-0 text-[11px] font-medium underline underline-offset-2 cursor-pointer opacity-80 hover:opacity-100 whitespace-nowrap"
+              className="inline text-[11px] font-medium underline underline-offset-2 cursor-pointer opacity-80 hover:opacity-100"
               style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
             >
               {t.guideDontShow}
             </button>
-          </div>
+          </p>
 
           <div className="mt-2.5 flex flex-wrap items-center gap-1">
               <a
@@ -309,6 +291,21 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
                 <span>{t.discordLabel}</span>
               </a>
           </div>
+
+          <a
+            href={targetUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={dismiss}
+            className="md3-interactive mt-2.5 inline-flex items-center justify-center gap-1 h-8 w-full rounded-full text-[12px] font-semibold"
+            style={{
+              background: 'var(--md-sys-color-primary)',
+              color: 'var(--md-sys-color-on-primary)',
+            }}
+          >
+            <span>{t.guideCta}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
         </div>
       )}
     </div>

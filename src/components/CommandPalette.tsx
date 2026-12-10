@@ -6,6 +6,7 @@ import {
   Grid3X3,
   HelpCircle,
   ImagePlus,
+  Music2,
   Layers,
   Maximize2,
   Mic,
@@ -36,6 +37,7 @@ import { CHARACTER_PACKS, resolvePackCopy, resolvePropLabel } from '../character
 import type { CharacterPropSpec } from '../characters/types';
 import { useI18n } from '../i18n/translations';
 import { useStudioExtras } from './studioI18nExtras';
+import type { MusicChoice } from './OptionMenu';
 
 export interface CommandItem {
   id: string;
@@ -69,6 +71,10 @@ interface CommandPaletteProps {
   backgroundStyle: RenderOptions['backgroundStyle'];
   onChangeRenderOptions: (patch: Partial<RenderOptions>) => void;
   onUploadBackground: () => void;
+  musicChoice: MusicChoice;
+  hasCustomMusic?: boolean;
+  onChangeMusic: (choice: MusicChoice) => void;
+  onUploadMusic: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onSnapshot: () => void;
@@ -144,6 +150,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
     backgroundStyle,
     onChangeRenderOptions,
     onUploadBackground,
+    musicChoice,
+    hasCustomMusic = false,
+    onChangeMusic,
+    onUploadMusic,
     theme,
     onToggleTheme,
     onSnapshot,
@@ -351,6 +361,43 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
           run: onUploadBackground,
         },
         {
+          id: 'action-music-default',
+          group: 'actions',
+          title: t.musicDefault,
+          keywords: 'music bgm audio default 音乐 背景音乐 默认',
+          active: musicChoice === 'default',
+          icon: <Music2 className="w-4 h-4" />,
+          run: () => onChangeMusic('default'),
+        },
+        ...(hasCustomMusic
+          ? [{
+              id: 'action-music-custom',
+              group: 'actions' as const,
+              title: t.musicCustom,
+              keywords: 'music custom 自定义 音乐',
+              active: musicChoice === 'custom',
+              icon: <Music2 className="w-4 h-4" />,
+              run: () => onChangeMusic('custom'),
+            }]
+          : []),
+        {
+          id: 'action-music-upload',
+          group: 'actions',
+          title: t.musicUpload,
+          keywords: 'upload music audio mp3 上传 音乐 音频',
+          icon: <Music2 className="w-4 h-4" />,
+          run: onUploadMusic,
+        },
+        {
+          id: 'action-music-off',
+          group: 'actions',
+          title: `${t.music}: ${t.musicOff}`,
+          keywords: 'mute music off 关闭 静音 音乐',
+          active: musicChoice === 'off',
+          icon: <Music2 className="w-4 h-4" />,
+          run: () => onChangeMusic('off'),
+        },
+        {
           id: 'action-reset-params',
           group: 'actions',
           title: `${t.reset} (${t.tabParams})`,
@@ -449,6 +496,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
       onChangeMode,
       onChangeRenderOptions,
       onUploadBackground,
+      musicChoice,
+      hasCustomMusic,
+      onChangeMusic,
+      onUploadMusic,
       onExportRigJson,
       onOpenShortcuts,
       onRedo,

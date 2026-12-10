@@ -8,7 +8,7 @@ import {
   FlipHorizontal2,
   Grid3X3,
   Hand,
-  ImagePlus,
+  Music2,
   Layers,
   Link2,
   Maximize2,
@@ -72,6 +72,7 @@ import {
 } from './BrandLinkWithGuide';
 import { PartPreviewModal } from './PartPreviewModal';
 import { WorkshopShelf } from './WorkshopShelf';
+import { OptionMenu, type MusicChoice } from './OptionMenu';
 
 export type MobileSheetId =
   | 'expr'
@@ -97,6 +98,10 @@ interface MobileStudioChromeProps {
   onChangeMode: (mode: TrackingMode) => void;
   renderOptions: RenderOptions;
   onUploadBackground: () => void;
+  musicChoice: MusicChoice;
+  hasCustomMusic?: boolean;
+  onChangeMusic: (choice: MusicChoice) => void;
+  onUploadMusic: () => void;
   onChangeRenderOptions: (patch: Partial<RenderOptions>) => void;
   onResetView: () => void;
   theme: 'light' | 'dark';
@@ -181,6 +186,10 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   onChangeMode,
   renderOptions,
   onUploadBackground,
+  musicChoice,
+  hasCustomMusic = false,
+  onChangeMusic,
+  onUploadMusic,
   onChangeRenderOptions,
   onResetView,
   theme,
@@ -212,7 +221,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   onChangePhysics,
   onExportRigJson,
 }) => {
-  const { locale, t, getModeLabel, getPartLabel } = useI18n();
+  const { locale, t, getBgLabel, getModeLabel, getPartLabel } = useI18n();
   const speechDict = useSpeechDict();
   const extras = useStudioExtras(locale);
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
@@ -220,11 +229,54 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
 
-  const bgCycle: Array<RenderOptions['backgroundStyle']> = renderOptions.backgroundImageUrl
-    ? [...BG_CYCLE, 'image']
-    : BG_CYCLE;
-  const currentBgIdx = Math.max(0, bgCycle.indexOf(renderOptions.backgroundStyle));
-  const nextBg = bgCycle[(currentBgIdx + 1) % bgCycle.length];
+  const backgroundItems = [
+    ...BG_CYCLE.map((id) => ({
+      id,
+      label: getBgLabel(id),
+      active: renderOptions.backgroundStyle === id,
+      onSelect: () => onChangeRenderOptions({ backgroundStyle: id }),
+    })),
+    ...(renderOptions.backgroundImageUrl
+      ? [{
+          id: 'image',
+          label: getBgLabel('image'),
+          active: renderOptions.backgroundStyle === 'image',
+          onSelect: () => onChangeRenderOptions({ backgroundStyle: 'image' }),
+        }]
+      : []),
+    {
+      id: 'upload',
+      label: t.uploadBg,
+      onSelect: onUploadBackground,
+    },
+  ];
+  const musicItems = [
+    {
+      id: 'default',
+      label: t.musicDefault,
+      active: musicChoice === 'default',
+      onSelect: () => onChangeMusic('default'),
+    },
+    ...(hasCustomMusic
+      ? [{
+          id: 'custom',
+          label: t.musicCustom,
+          active: musicChoice === 'custom',
+          onSelect: () => onChangeMusic('custom'),
+        }]
+      : []),
+    {
+      id: 'upload',
+      label: t.musicUpload,
+      onSelect: onUploadMusic,
+    },
+    {
+      id: 'off',
+      label: t.musicOff,
+      active: musicChoice === 'off',
+      onSelect: () => onChangeMusic('off'),
+    },
+  ];
 
   const sortedParts: Live2DPartMeta[] = manifest
     ? [...manifest.parts]
@@ -261,7 +313,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
         className="fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5"
         style={{ top: 'max(8px, env(safe-area-inset-top))' }}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <BrandLinkWithGuide compact />
           <CharacterSwitcher
             activeCharacterId={activeCharacterId}
@@ -283,7 +335,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
           )}
         </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className="flex items-center gap-0.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
             onClick={() =>
@@ -303,38 +355,21 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             <Grid3X3 className="w-4 h-4" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => onChangeRenderOptions({ backgroundStyle: nextBg })}
-            aria-label={t.switchBg}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background: 'var(--md-sys-color-surface-container)',
-              color: 'var(--md-sys-color-on-surface-variant)',
-            }}
-          >
-            <Layers className="w-4 h-4" />
-          </button>
+          <OptionMenu
+            compact
+            ariaLabel={t.switchBg}
+            icon={<Layers className="w-4 h-4" />}
+            highlighted={renderOptions.backgroundStyle === 'image'}
+            items={backgroundItems}
+          />
 
-          <button
-            type="button"
-            onClick={onUploadBackground}
-            aria-label={t.uploadBg}
-            title={t.uploadBg}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
-            style={{
-              background:
-                renderOptions.backgroundStyle === 'image'
-                  ? 'var(--md-sys-color-primary-container)'
-                  : 'var(--md-sys-color-surface-container)',
-              color:
-                renderOptions.backgroundStyle === 'image'
-                  ? 'var(--md-sys-color-on-primary-container)'
-                  : 'var(--md-sys-color-on-surface-variant)',
-            }}
-          >
-            <ImagePlus className="w-4 h-4" />
-          </button>
+          <OptionMenu
+            compact
+            ariaLabel={t.music}
+            icon={<Music2 className="w-4 h-4" />}
+            highlighted={musicChoice !== 'off'}
+            items={musicItems}
+          />
 
           <button
             type="button"

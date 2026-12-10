@@ -47,6 +47,7 @@ import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
 import { IPhoneVtsTracker } from './engine/iphoneTracker';
 import { getSpeechEngine, type MouthShape } from './engine/speech';
 import { TopToolbar } from './components/TopToolbar';
+import type { MusicChoice } from './components/OptionMenu';
 import { TrackingDock } from './components/TrackingDock';
 import { InspectorPanel, type InspectorTab } from './components/InspectorPanel';
 import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudioChrome';
@@ -222,6 +223,13 @@ export function App() {
   const extras = useStudioExtras(locale);
   const initialQueryRef = useLazyRef(parseInitialQuery);
   const isObsMode = initialQueryRef.current.obsMode;
+  const [musicChoice, setMusicChoice] = useState<MusicChoice>('default');
+  const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
+  const musicChoiceRef = useRef<MusicChoice>('default');
+  const musicFileRef = useRef<HTMLInputElement>(null);
+  const musicObjectUrlRef = useRef<string | null>(null);
+  const bgmRef = useRef<HTMLAudioElement | null>(null);
+  musicChoiceRef.current = musicChoice;
 
   // Session state machine: targetCharacterId is the requested pack; shownCharacterId tracks loaded rig
   const [targetCharacterId, setTargetCharacterId] = useState<CharacterId>(
@@ -1794,6 +1802,68 @@ export function App() {
     };
   }, []);
 
+  const defaultBgm = `${import.meta.env.BASE_URL}bgm/default.m4a`;
+
+  const applyMusic = useCallback((choice: MusicChoice, customUrl = musicObjectUrlRef.current) => {
+    const audio = bgmRef.current;
+    if (!audio || isObsMode) return;
+    if (choice === 'off') {
+      audio.pause();
+      return;
+    }
+    const next = choice === 'custom' && customUrl ? customUrl : defaultBgm;
+    if (audio.getAttribute('data-src') !== next) {
+      audio.setAttribute('data-src', next);
+      audio.src = next;
+      audio.loop = true;
+      audio.volume = 0.5;
+    }
+    void audio.play().catch(() => undefined);
+  }, [defaultBgm, isObsMode]);
+
+  const handleChangeMusic = useCallback((choice: MusicChoice) => {
+    if (choice === 'custom' && !musicObjectUrlRef.current) {
+      musicFileRef.current?.click();
+      return;
+    }
+    setMusicChoice(choice);
+    applyMusic(choice);
+  }, [applyMusic]);
+
+  const handlePickMusic = useCallback(() => {
+    musicFileRef.current?.click();
+  }, []);
+
+  const handleMusicFile = useCallback((file: File | undefined) => {
+    if (!file) return;
+    const audioFile = file.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|flac|webm)$/i.test(file.name);
+    if (!audioFile) return;
+    if (musicObjectUrlRef.current) URL.revokeObjectURL(musicObjectUrlRef.current);
+    const url = URL.createObjectURL(file);
+    musicObjectUrlRef.current = url;
+    setCustomMusicUrl(url);
+    setMusicChoice('custom');
+    applyMusic('custom', url);
+  }, [applyMusic]);
+
+  useEffect(() => {
+    if (isObsMode) return;
+    applyMusic(musicChoiceRef.current);
+    const onGesture = () => {
+      const audio = bgmRef.current;
+      if (!audio || musicChoiceRef.current === 'off' || !audio.paused) return;
+      applyMusic(musicChoiceRef.current);
+    };
+    window.addEventListener('pointerdown', onGesture);
+    return () => window.removeEventListener('pointerdown', onGesture);
+  }, [applyMusic, isObsMode]);
+
+  useEffect(() => {
+    return () => {
+      if (musicObjectUrlRef.current) URL.revokeObjectURL(musicObjectUrlRef.current);
+    };
+  }, []);
+
   const handleCloseCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
   const handleOpenShortcuts = useCallback(() => setShortcutsOpen(true), []);
   const handleCloseShortcuts = useCallback(() => setShortcutsOpen(false), []);
@@ -2083,6 +2153,10 @@ export function App() {
             hasCustomBackground={Boolean(renderOptions.backgroundImageUrl)}
             onUploadBackground={handlePickBackground}
             onChangeRenderOptions={handleChangeRenderOptions}
+            musicChoice={musicChoice}
+            hasCustomMusic={Boolean(customMusicUrl)}
+            onChangeMusic={handleChangeMusic}
+            onUploadMusic={handlePickMusic}
             theme={theme}
             onToggleTheme={handleToggleTheme}
             onSnapshot={handleSnapshot}
@@ -2165,6 +2239,10 @@ export function App() {
           renderOptions={renderOptions}
           onUploadBackground={handlePickBackground}
           onChangeRenderOptions={handleChangeRenderOptions}
+          musicChoice={musicChoice}
+          hasCustomMusic={Boolean(customMusicUrl)}
+          onChangeMusic={handleChangeMusic}
+          onUploadMusic={handlePickMusic}
           onResetView={handleResetView}
           theme={theme}
           onToggleTheme={handleToggleTheme}
@@ -2474,6 +2552,21 @@ export function App() {
           e.target.value = '';
         }}
       />
+      {!isObsMode && (
+        <>
+          <audio ref={bgmRef} preload="auto" loop />
+          <input
+            ref={musicFileRef}
+            type="file"
+            accept="audio/*"
+            className="hidden"
+            onChange={(e) => {
+              handleMusicFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </>
+      )}
 
       {/* Command Palette (⌘K / Ctrl+K) */}
       {!isObsMode && (
@@ -2497,6 +2590,10 @@ export function App() {
           backgroundStyle={renderOptions.backgroundStyle}
           onChangeRenderOptions={handleChangeRenderOptions}
           onUploadBackground={handlePickBackground}
+          musicChoice={musicChoice}
+          hasCustomMusic={Boolean(customMusicUrl)}
+          onChangeMusic={handleChangeMusic}
+          onUploadMusic={handlePickMusic}
           theme={theme}
           onToggleTheme={handleToggleTheme}
           onSnapshot={handleSnapshot}
