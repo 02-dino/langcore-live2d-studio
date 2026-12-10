@@ -4,6 +4,7 @@ import {
   Grid3X3,
   MousePointer2,
   Moon,
+  PictureInPicture2,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -26,6 +27,10 @@ interface TopToolbarProps {
   onToggleTheme: () => void;
   onSnapshot: () => void;
   faceDetected: boolean;
+  petBridgeAvailable?: boolean;
+  petOpen?: boolean;
+  petBusy?: boolean;
+  onTogglePet?: () => void;
 }
 
 const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode }> = [
@@ -53,6 +58,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   onToggleTheme,
   onSnapshot,
   faceDetected,
+  petBridgeAvailable = false,
+  petOpen = false,
+  petBusy = false,
+  onTogglePet,
 }) => {
   const { t, getBgLabel, getModeLabel } = useI18n();
   const currentBgIdx = BG_CYCLE.findIndex((b) => b.id === renderOptions.backgroundStyle);
@@ -155,6 +164,31 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           <Camera className="w-3.5 h-3.5" />
           <span className="hidden md:inline">{t.snapshot}</span>
         </button>
+
+        {petBridgeAvailable && onTogglePet && (
+          <button
+            type="button"
+            disabled={petBusy}
+            onClick={onTogglePet}
+            className="md3-interactive flex items-center gap-1.5 h-8.5 px-3 rounded-full text-[12px] font-medium cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            style={{
+              background: petOpen
+                ? 'var(--md-sys-color-primary)'
+                : 'var(--md-sys-color-secondary-container)',
+              color: petOpen
+                ? 'var(--md-sys-color-on-primary)'
+                : 'var(--md-sys-color-on-secondary-container)',
+              boxShadow: petOpen ? 'var(--hig-shadow-sm)' : 'none',
+            }}
+            title={petOpen ? t.petRecall : t.petMode}
+          >
+            <PictureInPicture2 className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">{petOpen ? t.petRunning : t.petMode}</span>
+            {petOpen && (
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#6EF24C' }} />
+            )}
+          </button>
+        )}
 
         <a
           href={GITHUB_REPO_URL}

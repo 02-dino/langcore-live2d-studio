@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Maximize2, ZoomIn, ZoomOut, Sparkles } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Lock,
+  Maximize2,
+  PictureInPicture2,
+  RotateCcw,
+  Sparkles,
+  Unlock,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import {
   createDefaultParams,
   EXPRESSION_PRESETS,
@@ -15,6 +26,20 @@ import {
   type TrackingTelemetry,
   type VowelPreset,
 } from './types/live2d';
+import type {
+  PetBridgeMessage,
+  PetCommandAction,
+  PetRuntimeStatus,
+  PetSyncState,
+} from './types/petBridge';
+import {
+  fetchPetStatus,
+  PetBridgeSocket,
+  requestClosePet,
+  requestOpenPet,
+  requestPetCommand,
+  UNAVAILABLE_PET_STATUS,
+} from './bridge/petBridgeClient';
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
@@ -40,6 +65,7 @@ const IDLE_TELEMETRY: TrackingTelemetry = {
 
 const speechEngine = getSpeechEngine();
 const speechMouth: MouthShape = { open: 0, form: 0.25, funnel: 0, pucker: 0 };
+const petSpeechMouth: MouthShape = { open: 0, form: 0.25, funnel: 0, pucker: 0 };
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
@@ -52,7 +78,9 @@ function getIsMobileViewport(): boolean {
 
 export function App() {
   const { t } = useI18n();
-  const [activeCharacterId, setActiveCharacterId] = useState<StudioCharacter['id']>('langcore');
+  const [activeCharacterId, setActiveCharacterId] = useState<StudioCharacter['id']>(
+    STUDIO_CHARACTERS[0]?.id ?? 'langcore'
+  );
   const [isMobile, setIsMobile] = useState<boolean>(getIsMobileViewport);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetId>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -108,6 +136,8 @@ export function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [telemetry, setTelemetry] = useState<TrackingTelemetry>(IDLE_TELEMETRY);
+  const [petStatus, setPetStatus] = useState<PetRuntimeStatus>(UNAVAILABLE_PET_STATUS);
+  const [petBusy, setPetBusy] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -119,6 +149,7 @@ export function App() {
   const trackerRef = useRef<WebcamFaceTracker>(new WebcamFaceTracker());
   const cameraStartRef = useRef<Promise<void> | null>(null);
   const audioRef = useRef<AudioLipSyncAnalyzer>(new AudioLipSyncAnalyzer());
+  const petSocketRef = useRef<PetBridgeSocket | null>(null);
 
   const manualParamsRef = useRef<ParamValues>(createDefaultParams());
   const targetExprRef = useRef<Partial<ParamValues> | null>(null);
@@ -167,8 +198,16 @@ export function App() {
   trackingConfigRef.current = trackingConfig;
   const renderOptionsRef = useRef(renderOptions);
   renderOptionsRef.current = renderOptions;
+  const activeCharacterIdRef = useRef(activeCharacterId);
+  activeCharacterIdRef.current = activeCharacterId;
   const audioActiveRef = useRef(audioActive);
   audioActiveRef.current = audioActive;
+  const petStatusRef = useRef(petStatus);
+  petStatusRef.current = petStatus;
+  const petOpenRef = useRef(petStatus.open);
+  petOpenRef.current = petStatus.open;
+  const suppressNextCharSyncRef = useRef(false);
+  const prevPetOpenForSyncRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -176,6 +215,141 @@ export function App() {
       setToastMsg((cur) => (cur === msg ? null : cur));
     }, 2400);
   }, []);
+
+  const buildPetSyncState = useCallback(
+    (overrides?: Partial<PetSyncState>): PetSyncState => ({
+      characterId: activeCharacterId,
+      characters: STUDIO_CHARACTERS.map((c) => ({
+        id: c.id,
+        name: t.charNames[c.id]?.name ?? c.name,
+        rigUrl: c.rigUrl,
+      })),
+      trackingMode,
+      activeExpressionId,
+      trackingConfig,
+      physicsConfig,
+      partStates,
+      manualParams: { ...manualParamsRef.current },
+      ...overrides,
+    }),
+    [
+      activeCharacterId,
+      activeExpressionId,
+      partStates,
+      physicsConfig,
+      t.charNames,
+      trackingConfig,
+      trackingMode,
+    ]
+  );
+
+  // Probe local desktop pet bridge (kept alive across viewport resizes/half-screen snaps; inert on static deploys)
+  useEffect(() => {
+    let cancelled = false;
+
+    void fetchPetStatus().then((status) => {
+      if (cancelled || !status.available) return;
+      setPetStatus(status);
+      if (status.open) {
+        const matched = STUDIO_CHARACTERS.find((c) => c.id === status.characterId);
+        if (matched && matched.id !== activeCharacterIdRef.current) {
+          suppressNextCharSyncRef.current = true;
+          setActiveCharacterId(matched.id);
+        }
+        if (status.webcamActive) {
+          setTrackingMode('webcam');
+        }
+      }
+
+      const sock = new PetBridgeSocket('studio', (msg: PetBridgeMessage) => {
+        if (msg.type === 'pet:status') {
+          const prev = petStatusRef.current;
+          setPetStatus(msg.status);
+          if (prev.open && !msg.status.open) {
+            setTelemetry(IDLE_TELEMETRY);
+          } else if (msg.status.open && prev.webcamActive !== msg.status.webcamActive) {
+            if (msg.status.webcamActive) {
+              setTrackingMode('webcam');
+            } else {
+              setTelemetry(IDLE_TELEMETRY);
+              if (trackingModeRef.current === 'webcam') {
+                setTrackingMode('cursor');
+              }
+            }
+          }
+        } else if (msg.type === 'pet:character-changed') {
+          const matched = STUDIO_CHARACTERS.find((c) => c.id === msg.characterId);
+          if (matched && matched.id !== activeCharacterIdRef.current) {
+            suppressNextCharSyncRef.current = true;
+            setActiveCharacterId(matched.id);
+          }
+        } else if (msg.type === 'pet:telemetry') {
+          if (petOpenRef.current) {
+            setTelemetry(msg.telemetry);
+          }
+        }
+      });
+      petSocketRef.current = sock;
+    });
+
+    return () => {
+      cancelled = true;
+      petSocketRef.current?.dispose();
+      petSocketRef.current = null;
+    };
+  }, []);
+
+  // Push discrete state changes to running desktop pet (skip the initial open edge so boot handoff & running pet aren't clobbered)
+  useEffect(() => {
+    const wasOpen = prevPetOpenForSyncRef.current;
+    prevPetOpenForSyncRef.current = petStatus.open;
+    if (!petStatus.open || !wasOpen || !petSocketRef.current) return;
+    if (suppressNextCharSyncRef.current) {
+      suppressNextCharSyncRef.current = false;
+      return;
+    }
+    petSocketRef.current.send({
+      type: 'state:sync',
+      state: buildPetSyncState(),
+    });
+  }, [
+    activeCharacterId,
+    activeExpressionId,
+    buildPetSyncState,
+    partStates,
+    petStatus.open,
+    physicsConfig,
+    trackingConfig,
+    trackingMode,
+  ]);
+
+  // Background-safe 30Hz TTS speech mouth sync while desktop pet is running
+  useEffect(() => {
+    if (!petStatus.open) return;
+    let lastTs = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min((now - lastTs) / 1000, 0.08);
+      lastTs = now;
+      if (speechEngine.sampleMouth(petSpeechMouth, dt)) {
+        petSocketRef.current?.send({
+          type: 'frame:params',
+          frame: {
+            source: 'speech',
+            mouthOnly: true,
+            params: {
+              ParamMouthOpenY: petSpeechMouth.open,
+              ParamMouthForm: petSpeechMouth.form,
+              ParamMouthFunnel: petSpeechMouth.funnel,
+              ParamMouthPucker: petSpeechMouth.pucker,
+            },
+            ts: Date.now(),
+          },
+        });
+      }
+    }, 33);
+    return () => window.clearInterval(timer);
+  }, [petStatus.open]);
 
   // Responsive breakpoint listener (switches cleanly between desktop >=1024px & mobile <1024px)
   useEffect(() => {
@@ -507,12 +681,23 @@ export function App() {
         }
       }
 
+      const isPetOpen = petOpenRef.current;
+
       // 语音朗读时嘴部完全由语音时间轴驱动（优先级高于面捕/音捕/手动）
-      if (speechEngine.sampleMouth(speechMouth, dt)) {
+      if (!isPetOpen && speechEngine.sampleMouth(speechMouth, dt)) {
         working.ParamMouthOpenY = speechMouth.open;
         working.ParamMouthForm = speechMouth.form;
         working.ParamMouthFunnel = speechMouth.funnel;
         working.ParamMouthPucker = speechMouth.pucker;
+      }
+
+      if (isPetOpen) {
+        uiSyncAccum += dt;
+        if (uiSyncAccum >= 0.08) {
+          uiSyncAccum = 0;
+          setUiParams({ ...manualParamsRef.current });
+        }
+        return;
       }
 
       const finalParams = physicsRef.current.update(
@@ -620,6 +805,19 @@ export function App() {
   }, [clearCamera, showToast, t.toastTrackingOff]);
 
   const handleToggleCamera = useCallback(() => {
+    if (petOpenRef.current) {
+      const nextStop = petStatusRef.current.webcamActive;
+      petSocketRef.current?.send({
+        type: 'tracking:command',
+        action: nextStop ? 'stop-webcam' : 'start-webcam',
+      });
+      if (!nextStop) {
+        setTrackingMode('webcam');
+      } else if (trackingModeRef.current === 'webcam') {
+        setTrackingMode('cursor');
+      }
+      return;
+    }
     if (trackerRef.current.isRunning()) {
       stopWebcam();
     } else {
@@ -629,6 +827,15 @@ export function App() {
 
   const handleChangeMode = useCallback(
     (mode: TrackingMode) => {
+      if (petOpenRef.current) {
+        setTrackingMode(mode);
+        if (mode === 'webcam' && !petStatusRef.current.webcamActive) {
+          petSocketRef.current?.send({ type: 'tracking:command', action: 'start-webcam' });
+        } else if (mode !== 'webcam' && petStatusRef.current.webcamActive) {
+          petSocketRef.current?.send({ type: 'tracking:command', action: 'stop-webcam' });
+        }
+        return;
+      }
       if (mode !== 'webcam' && (trackerRef.current.isRunning() || cameraStartRef.current)) {
         stopWebcam(mode);
         return;
@@ -650,18 +857,52 @@ export function App() {
     const preset = EXPRESSION_PRESETS.find((e) => e.id === id);
     if (preset) {
       targetExprRef.current = { ...preset.params };
+      if (petOpenRef.current) {
+        for (const [k, v] of Object.entries(preset.params)) {
+          if (typeof v === 'number') manualParamsRef.current[k as ParamId] = v;
+        }
+        petSocketRef.current?.send({
+          type: 'state:sync',
+          state: buildPetSyncState({
+            activeExpressionId: id,
+            manualParams: { ...manualParamsRef.current },
+          }),
+        });
+      }
     }
-  }, []);
+  }, [buildPetSyncState]);
 
   const handleSelectVowel = useCallback((vowel: VowelPreset) => {
     setActiveVowelId(vowel.id);
     targetExprRef.current = { ...vowel.params };
-  }, []);
+    if (petOpenRef.current) {
+      for (const [k, v] of Object.entries(vowel.params)) {
+        if (typeof v === 'number') manualParamsRef.current[k as ParamId] = v;
+      }
+      petSocketRef.current?.send({
+        type: 'state:sync',
+        state: buildPetSyncState({
+          manualParams: { ...manualParamsRef.current },
+        }),
+      });
+    }
+  }, [buildPetSyncState]);
 
   const handleChangeParam = useCallback((id: ParamId, value: number) => {
     targetExprRef.current = null;
     manualParamsRef.current[id] = value;
     setUiParams((prev) => ({ ...prev, [id]: value }));
+    if (petOpenRef.current) {
+      petSocketRef.current?.send({
+        type: 'frame:params',
+        frame: {
+          source: 'manual',
+          mouthOnly: false,
+          params: { [id]: value },
+          ts: Date.now(),
+        },
+      });
+    }
     if (
       (trackingModeRef.current === 'cursor' || trackingModeRef.current === 'demo') &&
       (id.startsWith('ParamAngle') ||
@@ -681,8 +922,17 @@ export function App() {
     setActiveExpressionId('default');
     setActiveVowelId('REST');
     setUiParams(def);
+    if (petOpenRef.current) {
+      petSocketRef.current?.send({
+        type: 'state:sync',
+        state: buildPetSyncState({
+          activeExpressionId: 'default',
+          manualParams: def,
+        }),
+      });
+    }
     showToast(t.toastParamsReset);
-  }, [showToast, t.toastParamsReset]);
+  }, [buildPetSyncState, showToast, t.toastParamsReset]);
 
   const handleResetView = useCallback(() => {
     setRenderOptions((p) => ({
@@ -694,6 +944,14 @@ export function App() {
   }, []);
 
   const handleToggleAudioLipSync = useCallback(async () => {
+    if (petOpenRef.current) {
+      const nextStop = petStatusRef.current.audioActive;
+      petSocketRef.current?.send({
+        type: 'tracking:command',
+        action: nextStop ? 'stop-audio' : 'start-audio',
+      });
+      return;
+    }
     if (audioActive) {
       audioRef.current.stop();
       setAudioActive(false);
@@ -710,9 +968,72 @@ export function App() {
   }, [audioActive, showToast, t.toastAudioOff, t.toastAudioOn, t.toastMicDenied]);
 
   const handleCalibrate = useCallback(() => {
+    if (petOpenRef.current) {
+      petSocketRef.current?.send({ type: 'tracking:command', action: 'calibrate' });
+      showToast(t.toastCalibrated);
+      return;
+    }
     trackerRef.current.calibrateNeutral();
     showToast(t.toastCalibrated);
   }, [showToast, t.toastCalibrated]);
+
+  const handleTogglePet = useCallback(async () => {
+    if (petBusy || !petStatusRef.current.available) return;
+    setPetBusy(true);
+    try {
+      if (petStatusRef.current.open) {
+        const res = await requestClosePet();
+        if (res.status) setPetStatus(res.status);
+        setTelemetry(IDLE_TELEMETRY);
+        showToast(t.toastPetClosed);
+      } else {
+        // Release browser camera & mic BEFORE handing off to Electron pet to prevent Windows capture conflicts
+        const hadWebcam = trackerRef.current.isRunning() || Boolean(cameraStartRef.current);
+        const hadAudio = audioActiveRef.current;
+        if (hadWebcam) {
+          clearCamera();
+        }
+        if (hadAudio) {
+          audioRef.current.stop();
+          setAudioActive(false);
+        }
+        const initialState = buildPetSyncState({
+          webcamEnabled: hadWebcam,
+          audioLipSyncEnabled: hadAudio,
+        });
+        const res = await requestOpenPet(initialState);
+        if (res.ok && res.status) {
+          setPetStatus(res.status);
+          showToast(t.toastPetOpened);
+        } else {
+          if (hadWebcam) setTelemetry(IDLE_TELEMETRY);
+          if (res.error?.includes('ELECTRON_NOT_INSTALLED')) {
+            showToast(t.toastPetElectronMissing);
+          } else {
+            showToast(t.toastPetFailed);
+          }
+        }
+      }
+    } finally {
+      setPetBusy(false);
+    }
+  }, [
+    buildPetSyncState,
+    clearCamera,
+    petBusy,
+    showToast,
+    t.toastPetClosed,
+    t.toastPetElectronMissing,
+    t.toastPetFailed,
+    t.toastPetOpened,
+  ]);
+
+  const handlePetCommand = useCallback(async (action: PetCommandAction) => {
+    const res = await requestPetCommand(action);
+    if (res.status) {
+      setPetStatus(res.status);
+    }
+  }, []);
 
   const handleSnapshot = useCallback(() => {
     const dataUrl = rendererRef.current?.captureSnapshot();
@@ -897,6 +1218,10 @@ export function App() {
             onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             onSnapshot={handleSnapshot}
             faceDetected={telemetry.faceDetected}
+            petBridgeAvailable={petStatus.available}
+            petOpen={petStatus.open}
+            petBusy={petBusy}
+            onTogglePet={() => void handleTogglePet()}
           />
 
           <TrackingDock
@@ -911,7 +1236,7 @@ export function App() {
             onToggleCamera={handleToggleCamera}
             onCalibrate={handleCalibrate}
             onToggleAudioLipSync={() => void handleToggleAudioLipSync()}
-            audioActive={audioActive}
+            audioActive={petStatus.open ? petStatus.audioActive : audioActive}
             videoRef={videoRef}
             overlayCanvasRef={overlayCanvasRef}
           />
@@ -962,7 +1287,7 @@ export function App() {
           onToggleCamera={handleToggleCamera}
           onCalibrate={handleCalibrate}
           onToggleAudioLipSync={() => void handleToggleAudioLipSync()}
-          audioActive={audioActive}
+          audioActive={petStatus.open ? petStatus.audioActive : audioActive}
           videoRef={videoRef}
           overlayCanvasRef={overlayCanvasRef}
           params={uiParams}
@@ -997,7 +1322,152 @@ export function App() {
         onTouchEnd={handleStageTouchEnd}
         onTouchCancel={handleStageTouchEnd}
       >
-        <canvas ref={canvasRef} className="w-full h-full block relative z-10" />
+        <canvas
+          ref={canvasRef}
+          className={`w-full h-full block relative z-10 transition-opacity duration-200 ${
+            petStatus.open ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        />
+
+        {petStatus.open && (
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            className="absolute z-20 w-[360px] max-w-[90vw] rounded-[24px] hig-material-elevated p-6 flex flex-col items-center text-center gap-4"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center"
+              style={{
+                background: 'var(--md-sys-color-primary-container)',
+                color: 'var(--md-sys-color-on-primary-container)',
+              }}
+            >
+              <PictureInPicture2 className="w-6 h-6" />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <h2 className="text-[16px] font-semibold text-[var(--md-sys-color-on-surface)]">
+                {t.petStageTitle}
+              </h2>
+              <p className="text-[12.5px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                {t.petStageDesc}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                style={{
+                  background: 'var(--md-sys-color-secondary-container)',
+                  color: 'var(--md-sys-color-on-secondary-container)',
+                }}
+              >
+                {t.charNames[activeCharacterId]?.name ?? activeCharacterId}
+              </span>
+              {petStatus.webcamActive && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                  style={{
+                    background: 'var(--md-sys-color-tertiary-container)',
+                    color: 'var(--md-sys-color-on-tertiary-container)',
+                  }}
+                >
+                  {t.petTrackingActive}
+                </span>
+              )}
+              {petStatus.clickThroughLocked && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container-highest)',
+                    color: 'var(--md-sys-color-on-surface)',
+                  }}
+                >
+                  {t.petLockedBadge}
+                </span>
+              )}
+              {!petStatus.visible && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                  style={{
+                    background: 'var(--md-sys-color-error-container)',
+                    color: 'var(--md-sys-color-on-error-container)',
+                  }}
+                >
+                  {t.petHiddenBadge}
+                </span>
+              )}
+            </div>
+
+            <div className="w-full flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                disabled={petBusy}
+                onClick={() => void handleTogglePet()}
+                className="md3-interactive w-full h-9 rounded-full text-[13px] font-medium cursor-pointer disabled:opacity-60"
+                style={{
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                }}
+              >
+                {t.petRecall}
+              </button>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handlePetCommand('toggle-visible')}
+                  className="md3-interactive h-8 px-2 rounded-full text-[11.5px] font-medium flex items-center justify-center gap-1 cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                    border: '1px solid var(--md-sys-color-outline-variant)',
+                  }}
+                >
+                  {petStatus.visible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  <span className="truncate">{petStatus.visible ? t.petHide : t.petShow}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handlePetCommand('toggle-lock')}
+                  className="md3-interactive h-8 px-2 rounded-full text-[11.5px] font-medium flex items-center justify-center gap-1 cursor-pointer"
+                  style={{
+                    background: petStatus.clickThroughLocked
+                      ? 'var(--md-sys-color-secondary-container)'
+                      : 'var(--md-sys-color-surface-container)',
+                    color: petStatus.clickThroughLocked
+                      ? 'var(--md-sys-color-on-secondary-container)'
+                      : 'var(--md-sys-color-on-surface)',
+                    border: '1px solid var(--md-sys-color-outline-variant)',
+                  }}
+                >
+                  {petStatus.clickThroughLocked ? (
+                    <Unlock className="w-3.5 h-3.5" />
+                  ) : (
+                    <Lock className="w-3.5 h-3.5" />
+                  )}
+                  <span className="truncate">
+                    {petStatus.clickThroughLocked ? t.petUnlock : t.petLock}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handlePetCommand('reset-bounds')}
+                  className="md3-interactive h-8 px-2 rounded-full text-[11.5px] font-medium flex items-center justify-center gap-1 cursor-pointer"
+                  style={{
+                    background: 'var(--md-sys-color-surface-container)',
+                    color: 'var(--md-sys-color-on-surface)',
+                    border: '1px solid var(--md-sys-color-outline-variant)',
+                  }}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="truncate">{t.reset}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {loading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">

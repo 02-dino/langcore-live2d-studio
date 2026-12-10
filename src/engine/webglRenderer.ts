@@ -1,4 +1,5 @@
 import type { Live2DPartMeta, ParamValues, RenderOptions, RigManifest } from '../types/live2d';
+import { resolveCanvasPixelCoords } from '../types/petBridge';
 import { evalBezierPath1D, evalCubicWarpDelta } from './bezierWarp';
 
 interface LoadedPart {
@@ -173,9 +174,11 @@ export class Live2DWebGLRenderer {
   private parts: LoadedPart[] = [];
   private partMap = new Map<string, LoadedPart>();
   private disposed = false;
+  private loadSeq = 0;
 
   private warpDx = new Float32Array(16);
   private warpDy = new Float32Array(16);
+  private hitPixel = new Uint8Array(4);
 
   private uCanvasSize: WebGLUniformLocation | null = null;
   private uViewportSize: WebGLUniformLocation | null = null;
@@ -218,6 +221,11 @@ export class Live2DWebGLRenderer {
   }
 
   public async loadRig(manifest: RigManifest): Promise<void> {
+    const seq = ++this.loadSeq;
+    const sorted = [...manifest.parts].sort((a, b) => a.zIndex - b.zIndex);
+    const images = await Promise.all(sorted.map((p) => loadImage(p.src)));
+    if (this.disposed || seq !== this.loadSeq) return;
+
     const gl = this.gl;
     // Cleanly release GPU resources from any previous character before hot-swapping
     for (const old of this.parts) {
@@ -230,10 +238,6 @@ export class Live2DWebGLRenderer {
     this.manifest = manifest;
     this.parts = [];
     this.partMap.clear();
-
-    const sorted = [...manifest.parts].sort((a, b) => a.zIndex - b.zIndex);
-    const images = await Promise.all(sorted.map((p) => loadImage(p.src)));
-    if (this.disposed) return;
 
     for (let i = 0; i < sorted.length; i++) {
       const meta = sorted[i];
@@ -1173,6 +1177,34 @@ export class Live2DWebGLRenderer {
         this.drawPartMesh(part, 0.45, 0, 0, 0, 1);
       }
     }
+  }
+
+  public isOpaqueAtClientPoint(
+    clientX: number,
+    clientY: number,
+    alphaThreshold = 12
+  ): boolean {
+    if (this.disposed || this.gl.isContextLost()) return false;
+    const rect = this.canvas.getBoundingClientRect();
+    const coords = resolveCanvasPixelCoords(
+      clientX,
+      clientY,
+      rect,
+      this.canvas.width,
+      this.canvas.height
+    );
+    if (!coords) return false;
+    this.hitPixel[3] = 0;
+    this.gl.readPixels(
+      coords.glX,
+      coords.glY,
+      1,
+      1,
+      this.gl.RGBA,
+      this.gl.UNSIGNED_BYTE,
+      this.hitPixel
+    );
+    return this.hitPixel[3] >= alphaThreshold;
   }
 
   public captureSnapshot(): string {

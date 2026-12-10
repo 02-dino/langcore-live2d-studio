@@ -336,3 +336,12 @@ input[type="range"].studio-slider:active::-moz-range-thumb {
   background-size: 32px 32px;
   mask-image: radial-gradient(ellipse 75% 75% at 50% 48%, black 35%, transparent 100%);
 }
+
+/* Transparent Frameless Desktop Pet Mode */
+html.pet-transparent-mode,
+body.pet-transparent-mode,
+html.pet-transparent-mode #root {
+  background: transparent !important;
+  overflow: hidden;
+  user-select: none;
+}
