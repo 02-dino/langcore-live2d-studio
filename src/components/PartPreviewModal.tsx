@@ -29,6 +29,7 @@ export const PartPreviewModal: React.FC<PartPreviewModalProps> = ({
   const [zoom, setZoom] = useState(1.15);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [darkBackdrop, setDarkBackdrop] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ active: boolean; sx: number; sy: number; ox: number; oy: number }>({
     active: false,
     sx: 0,
@@ -66,6 +67,19 @@ export const PartPreviewModal: React.FC<PartPreviewModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [part, currentIdx, parts, onClose, onSelectPart]);
 
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!part || !stage) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.22 : -0.22;
+      setZoom((z) => Math.max(0.5, Math.min(5, +(z + delta).toFixed(2))));
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, [part]);
+
   if (!part) return null;
 
   const goPrev = () => {
@@ -76,12 +90,6 @@ export const PartPreviewModal: React.FC<PartPreviewModalProps> = ({
   const goNext = () => {
     if (parts.length <= 1) return;
     onSelectPart(parts[(currentIdx + 1) % parts.length].id);
-  };
-
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.22 : -0.22;
-    setZoom((z) => Math.max(0.5, Math.min(5, +(z + delta).toFixed(2))));
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -185,6 +193,7 @@ export const PartPreviewModal: React.FC<PartPreviewModalProps> = ({
 
         {/* Interactive Zoom & Pan Stage */}
         <div
+          ref={stageRef}
           className={`relative h-[320px] sm:h-[380px] overflow-hidden flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${
             darkBackdrop ? '' : 'checker-backdrop'
           }`}
@@ -199,7 +208,6 @@ export const PartPreviewModal: React.FC<PartPreviewModalProps> = ({
                 }
               : undefined
           }
-          onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}

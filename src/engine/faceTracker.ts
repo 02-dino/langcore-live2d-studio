@@ -1,4 +1,4 @@
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import type { FaceTrackingConfig, ParamId, ParamValues, TrackingTelemetry } from '../types/live2d';
 import { OneEuroFilter } from './bezierWarp';
 
@@ -55,6 +55,7 @@ export class WebcamFaceTracker {
   private video: HTMLVideoElement | null = null;
   private stream: MediaStream | null = null;
   private running = false;
+  private sessionSeq = 0;
   private lastVideoTime = -1;
   private lastStepMs = performance.now();
   private frameCounter = 0;
@@ -67,50 +68,98 @@ export class WebcamFaceTracker {
   private smoothed: Partial<ParamValues> = {};
   private latestLandmarks: Array<{ x: number; y: number; z: number }> = [];
 
-  public async start(videoEl: HTMLVideoElement): Promise<void> {
+  public async start(
+    videoEl: HTMLVideoElement,
+    unsupportedMessage = 'Camera access is unavailable.'
+  ): Promise<void> {
     this.stop();
+    const session = this.sessionSeq;
     this.video = videoEl;
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('当前浏览器环境不支持摄像头访问（需要 HTTPS 或 localhost）');
-    }
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error(unsupportedMessage);
+      }
 
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        width: { ideal: 640 },
-        height: { ideal: 480 },
-        facingMode: 'user',
-        frameRate: { ideal: 30 },
-      },
-      audio: false,
-    });
-
-    videoEl.srcObject = this.stream;
-    await videoEl.play();
-
-    if (!this.landmarker) {
-      const fileset = await FilesetResolver.forVisionTasks(WASM_LOCAL);
-      this.landmarker = await FaceLandmarker.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: MODEL_LOCAL,
-          delegate: 'GPU',
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: 'user',
+          frameRate: { ideal: 30 },
         },
-        outputFaceBlendshapes: true,
-        outputFacialTransformationMatrixes: true,
-        runningMode: 'VIDEO',
-        numFaces: 1,
+        audio: false,
       });
+      if (session !== this.sessionSeq) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      this.stream = stream;
+      await this.attachVideo(this.video);
+      if (session !== this.sessionSeq) return;
+
+      if (!this.landmarker) {
+        const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
+        if (session !== this.sessionSeq) return;
+        const fileset = await FilesetResolver.forVisionTasks(WASM_LOCAL);
+        if (session !== this.sessionSeq) return;
+
+        const createLandmarker = (delegate: 'GPU' | 'CPU') =>
+          FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: { modelAssetPath: MODEL_LOCAL, delegate },
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrixes: true,
+            runningMode: 'VIDEO',
+            numFaces: 1,
+          });
+
+        let landmarker: FaceLandmarker;
+        try {
+          landmarker = await createLandmarker('GPU');
+        } catch {
+          if (session !== this.sessionSeq) return;
+          landmarker = await createLandmarker('CPU');
+        }
+        if (session !== this.sessionSeq) {
+          landmarker.close();
+          return;
+        }
+        this.landmarker = landmarker;
+      }
+
+      this.running = true;
+      this.lastStepMs = performance.now();
+      this.fpsTimestamp = this.lastStepMs;
+      this.frameCounter = 0;
+      this.currentFps = 0;
+    } catch (err) {
+      if (session !== this.sessionSeq) return;
+      this.stop();
+      throw err;
+    }
+  }
+
+  public async attachVideo(videoEl: HTMLVideoElement): Promise<void> {
+    if (this.video !== videoEl) {
+      if (this.video) this.video.srcObject = null;
+      this.video = videoEl;
     }
 
-    this.running = true;
+    const stream = this.stream;
+    if (!stream || videoEl.srcObject === stream) return;
     this.lastVideoTime = -1;
-    this.lastStepMs = performance.now();
-    this.fpsTimestamp = performance.now();
-    this.frameCounter = 0;
-    this.filters.clear();
+    videoEl.srcObject = stream;
+    try {
+      await videoEl.play();
+    } catch (err) {
+      // Detaching a video during a stop or layout switch can interrupt play().
+      if (this.video === videoEl && this.stream === stream) throw err;
+    }
   }
 
   public stop(): void {
+    this.sessionSeq++;
     this.running = false;
     this.latestLandmarks = [];
     this.filters.clear();

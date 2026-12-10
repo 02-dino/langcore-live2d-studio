@@ -24,6 +24,19 @@ import { InspectorPanel } from './components/InspectorPanel';
 import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudioChrome';
 import { useI18n } from './i18n/translations';
 
+const IDLE_TELEMETRY: TrackingTelemetry = {
+  active: false,
+  fps: 0,
+  faceDetected: false,
+  confidence: 0,
+  headYaw: 0,
+  headPitch: 0,
+  headRoll: 0,
+  jawOpen: 0,
+  eyeBlinkL: 0,
+  eyeBlinkR: 0,
+};
+
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -90,19 +103,9 @@ export function App() {
   const [audioActive, setAudioActive] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const [telemetry, setTelemetry] = useState<TrackingTelemetry>({
-    active: false,
-    fps: 0,
-    faceDetected: false,
-    confidence: 0,
-    headYaw: 0,
-    headPitch: 0,
-    headRoll: 0,
-    jawOpen: 0,
-    eyeBlinkL: 0,
-    eyeBlinkR: 0,
-  });
+  const [telemetry, setTelemetry] = useState<TrackingTelemetry>(IDLE_TELEMETRY);
 
+  const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -110,6 +113,7 @@ export function App() {
   const rendererRef = useRef<Live2DWebGLRenderer | null>(null);
   const physicsRef = useRef<Live2DPhysicsEngine>(new Live2DPhysicsEngine());
   const trackerRef = useRef<WebcamFaceTracker>(new WebcamFaceTracker());
+  const cameraStartRef = useRef<Promise<void> | null>(null);
   const audioRef = useRef<AudioLipSyncAnalyzer>(new AudioLipSyncAnalyzer());
 
   const manualParamsRef = useRef<ParamValues>(createDefaultParams());
@@ -202,6 +206,7 @@ export function App() {
     return () => {
       rendererRef.current?.dispose();
       rendererRef.current = null;
+      cameraStartRef.current = null;
       trackerRef.current.stop();
       audioRef.current.stop();
     };
@@ -547,38 +552,59 @@ export function App() {
     return () => cancelAnimationFrame(rafId);
   }, [drawLandmarksOverlay]);
 
+  const clearCamera = useCallback(() => {
+    cameraStartRef.current = null;
+    trackerRef.current.stop();
+    setCameraStarting(false);
+  }, []);
+
+  const showCameraError = useCallback((err: unknown) => {
+    const error = err instanceof Error ? err.message : t.toastCameraFailed;
+    setTelemetry({ ...IDLE_TELEMETRY, error });
+    showToast(t.toastCameraFailed);
+  }, [showToast, t.toastCameraFailed]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const tracker = trackerRef.current;
+    if (!video || (!tracker.isRunning() && !cameraStartRef.current)) return;
+    void tracker.attachVideo(video).catch((err: unknown) => {
+      if (videoRef.current !== video) return;
+      clearCamera();
+      showCameraError(err);
+    });
+  }, [isMobile, clearCamera, showCameraError]);
+
   const startWebcam = useCallback(async () => {
-    if (!videoRef.current) return;
+    const video = videoRef.current;
+    if (!video || cameraStartRef.current) return;
+    const tracker = trackerRef.current;
+    const start = tracker.start(video, t.cameraUnsupported);
+    cameraStartRef.current = start;
     setCameraStarting(true);
     setTelemetry((prev) => ({ ...prev, error: undefined }));
     try {
-      await trackerRef.current.start(videoRef.current);
+      await start;
+      if (cameraStartRef.current !== start || !tracker.isRunning()) return;
       setTrackingMode('webcam');
       setTelemetry((prev) => ({ ...prev, active: true, error: undefined }));
       showToast(t.toastTrackingOn);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t.toastCameraFailed;
-      setTelemetry((prev) => ({ ...prev, active: false, faceDetected: false, error: msg }));
-      showToast(t.toastCameraFailed);
+      if (cameraStartRef.current === start) showCameraError(err);
     } finally {
-      setCameraStarting(false);
+      if (cameraStartRef.current === start) {
+        cameraStartRef.current = null;
+        setCameraStarting(false);
+      }
     }
-  }, [showToast, t.toastCameraFailed, t.toastTrackingOn]);
+  }, [showCameraError, showToast, t.cameraUnsupported, t.toastTrackingOn]);
 
-  const stopWebcam = useCallback(() => {
-    trackerRef.current.stop();
-    setTelemetry((prev) => ({
-      ...prev,
-      active: false,
-      faceDetected: false,
-      fps: 0,
-      error: undefined,
-    }));
-    if (trackingModeRef.current === 'webcam') {
-      setTrackingMode('cursor');
-    }
+  const stopWebcam = useCallback((nextMode: TrackingMode = 'cursor') => {
+    clearCamera();
+    setTelemetry(IDLE_TELEMETRY);
+    setTrackingMode(nextMode);
     showToast(t.toastTrackingOff);
-  }, [showToast, t.toastTrackingOff]);
+  }, [clearCamera, showToast, t.toastTrackingOff]);
 
   const handleToggleCamera = useCallback(() => {
     if (trackerRef.current.isRunning()) {
@@ -590,6 +616,10 @@ export function App() {
 
   const handleChangeMode = useCallback(
     (mode: TrackingMode) => {
+      if (mode !== 'webcam' && (trackerRef.current.isRunning() || cameraStartRef.current)) {
+        stopWebcam(mode);
+        return;
+      }
       setTrackingMode(mode);
       if (mode === 'webcam' && !trackerRef.current.isRunning()) {
         if (isMobileRef.current) {
@@ -598,7 +628,7 @@ export function App() {
         void startWebcam();
       }
     },
-    [startWebcam]
+    [startWebcam, stopWebcam]
   );
 
   const handleSelectExpression = useCallback((id: string) => {
@@ -626,9 +656,9 @@ export function App() {
         id.startsWith('ParamEyeBall') ||
         id.startsWith('ParamArm'))
     ) {
-      setTrackingMode('manual');
+      handleChangeMode('manual');
     }
-  }, []);
+  }, [handleChangeMode]);
 
   const handleResetParams = useCallback(() => {
     const def = createDefaultParams();
@@ -654,17 +684,22 @@ export function App() {
     if (audioActive) {
       audioRef.current.stop();
       setAudioActive(false);
-      showToast('已关闭音频口型');
+      showToast(t.toastAudioOff);
     } else {
       try {
         await audioRef.current.start();
         setAudioActive(true);
-        showToast('音频口型已开启');
+        showToast(t.toastAudioOn);
       } catch {
-        showToast('无法访问麦克风，请检查权限');
+        showToast(t.toastMicDenied);
       }
     }
-  }, [audioActive, showToast]);
+  }, [audioActive, showToast, t.toastAudioOff, t.toastAudioOn, t.toastMicDenied]);
+
+  const handleCalibrate = useCallback(() => {
+    trackerRef.current.calibrateNeutral();
+    showToast(t.toastCalibrated);
+  }, [showToast, t.toastCalibrated]);
 
   const handleSnapshot = useCallback(() => {
     const dataUrl = rendererRef.current?.captureSnapshot();
@@ -673,8 +708,8 @@ export function App() {
     a.href = dataUrl;
     a.download = `langcore-live2d-${Date.now()}.png`;
     a.click();
-    showToast('已保存快照');
-  }, [showToast]);
+    showToast(t.toastSnapshotSaved);
+  }, [showToast, t.toastSnapshotSaved]);
 
   const handleExportRigJson = useCallback(() => {
     if (!manifest) return;
@@ -690,19 +725,26 @@ export function App() {
     a.download = 'langcore-live2d-rig.json';
     a.click();
     URL.revokeObjectURL(url);
-    showToast('已导出 Rig 配置');
-  }, [manifest, physicsConfig, showToast]);
+    showToast(t.toastExported);
+  }, [manifest, physicsConfig, showToast, t.toastExported]);
 
-  // Desktop mouse wheel & drag pan
-  const handleStageWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.07 : 0.93;
-    setRenderOptions((prev) => ({
-      ...prev,
-      zoom: Math.max(0.55, Math.min(2.6, prev.zoom * factor)),
-    }));
-  };
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
 
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.07 : 0.93;
+      setRenderOptions((prev) => ({
+        ...prev,
+        zoom: Math.max(0.55, Math.min(2.6, prev.zoom * factor)),
+      }));
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // Desktop drag pan
   const handleStageMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     isDraggingRef.current = true;
@@ -854,10 +896,7 @@ export function App() {
             telemetry={telemetry}
             cameraStarting={cameraStarting}
             onToggleCamera={handleToggleCamera}
-            onCalibrate={() => {
-              trackerRef.current.calibrateNeutral();
-              showToast('已校准');
-            }}
+            onCalibrate={handleCalibrate}
             onToggleAudioLipSync={() => void handleToggleAudioLipSync()}
             audioActive={audioActive}
             videoRef={videoRef}
@@ -908,10 +947,7 @@ export function App() {
           telemetry={telemetry}
           cameraStarting={cameraStarting}
           onToggleCamera={handleToggleCamera}
-          onCalibrate={() => {
-            trackerRef.current.calibrateNeutral();
-            showToast('已校准');
-          }}
+          onCalibrate={handleCalibrate}
           onToggleAudioLipSync={() => void handleToggleAudioLipSync()}
           audioActive={audioActive}
           videoRef={videoRef}
@@ -935,9 +971,9 @@ export function App() {
 
       {/* Full-Bleed Live2D WebGL2 Stage (Mouse + Multi-Touch Pinch/Pan/Follow) */}
       <main
+        ref={stageRef}
         className={`relative w-full h-full flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
         style={stageBgStyle}
-        onWheel={handleStageWheel}
         onMouseDown={handleStageMouseDown}
         onMouseMove={handleStageMouseMove}
         onMouseUp={handleStageMouseUp}

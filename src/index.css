@@ -191,6 +191,20 @@ input[type="range"].studio-slider::-webkit-slider-runnable-track {
   background: var(--md-sys-color-surface-container-highest);
 }
 
+input[type="range"].studio-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+input[type="range"].studio-slider--overlay::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+input[type="range"].studio-slider--overlay::-moz-range-track {
+  background: transparent;
+}
+
 input[type="range"].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -204,12 +218,33 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), box-shadow 140ms ease;
 }
 
+input[type="range"].studio-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-primary);
+  border: 2.5px solid var(--md-sys-color-surface-container-lowest);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), box-shadow 140ms ease;
+}
+
 input[type="range"].studio-slider:hover::-webkit-slider-thumb {
   transform: scale(1.16);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
 }
 
+input[type="range"].studio-slider:hover::-moz-range-thumb {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+}
+
 input[type="range"].studio-slider:active::-webkit-slider-thumb {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent);
+}
+
+input[type="range"].studio-slider:active::-moz-range-thumb {
   transform: scale(1.08);
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent);
 }
@@ -223,6 +258,10 @@ input[type="range"].studio-slider:active::-webkit-slider-thumb {
     width: 20px;
     height: 20px;
     margin-top: -7px;
+  }
+  input[type="range"].studio-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
   }
 }
 
