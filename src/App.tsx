@@ -69,7 +69,7 @@ import { StudioTour, TOUR_DONE_KEY } from './components/StudioTour';
 import { filterParamDefinitionsForCapabilities } from './components/studioPanelModel';
 import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
-import { useOnlineCount } from './components/BrandLinkWithGuide';
+import { QQLogoIcon, QQ_GROUP_URL, useOnlineCount } from './components/BrandLinkWithGuide';
 import { useSafariBleed } from './hooks/useSafariBleed';
 import { PetBridgeSocket, fetchPetStatus, requestClosePet, requestOpenPet, requestPetCommand, UNAVAILABLE_PET_STATUS } from './bridge/petBridgeClient';
 import type { PetBridgeMessage, PetCommandAction, PetRuntimeStatus, PetSyncState } from './types/petBridge';
@@ -172,6 +172,24 @@ function writeMusicConsent(value: 'on' | 'off'): void {
   }
 }
 
+const QQ_SUPPORT_KEY = 'live2d-studio-qq-support-seen';
+
+function readQqSupportSeen(): boolean {
+  try {
+    return window.localStorage.getItem(QQ_SUPPORT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeQqSupportSeen(): void {
+  try {
+    window.localStorage.setItem(QQ_SUPPORT_KEY, '1');
+  } catch {
+    // ignore
+  }
+}
+
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -267,6 +285,7 @@ export function App() {
     !isObsMode && initialMusicConsent.current == null,
   );
   const [tourOpen, setTourOpen] = useState(false);
+  const [qqSupportOpen, setQqSupportOpen] = useState(false);
   const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
   const musicChoiceRef = useRef<MusicChoice>(initialMusicConsent.current === 'on' ? 'default' : 'off');
   const musicFileRef = useRef<HTMLInputElement>(null);
@@ -2074,7 +2093,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (isObsMode || isMobile || musicPromptOpen) return;
+    if (isObsMode || isMobile || musicPromptOpen || qqSupportOpen) return;
     try {
       if (window.localStorage.getItem(TOUR_DONE_KEY) === '1') return;
     } catch {
@@ -2082,14 +2101,20 @@ export function App() {
     }
     const id = window.setTimeout(() => setTourOpen(true), 500);
     return () => window.clearTimeout(id);
-  }, [isObsMode, isMobile, musicPromptOpen]);
+  }, [isObsMode, isMobile, musicPromptOpen, qqSupportOpen]);
 
   useEffect(() => {
-    if (!safariBleed.active || musicPromptOpen) return;
+    if (isObsMode || musicPromptOpen) return;
+    if (readQqSupportSeen()) return;
+    setQqSupportOpen(true);
+  }, [isObsMode, musicPromptOpen]);
+
+  useEffect(() => {
+    if (!safariBleed.active || musicPromptOpen || qqSupportOpen) return;
     window.scrollTo(0, safariBleed.padTop + 1);
     const id = window.requestAnimationFrame(() => window.scrollTo(0, safariBleed.padTop));
     return () => window.cancelAnimationFrame(id);
-  }, [musicPromptOpen, safariBleed.active, safariBleed.padTop]);
+  }, [musicPromptOpen, qqSupportOpen, safariBleed.active, safariBleed.padTop]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -2458,6 +2483,8 @@ export function App() {
             onResetPhysics={handleResetPhysics}
             onExportRigJson={handleExportRigJson}
           />
+
+          <WorkshopShelf placement="desktop" />
         </>
       )}
 
@@ -2788,8 +2815,6 @@ export function App() {
           </div>
         )}
 
-        {!isObsMode && !isMobile && <WorkshopShelf placement="desktop" />}
-
         {/* Desktop Floating Bottom Stage HUD Pill */}
         {!isObsMode && !isMobile && (
           <div data-tour="hud" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
@@ -2950,6 +2975,70 @@ export function App() {
       {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
       {!isObsMode && !isMobile && (
         <StudioTour open={tourOpen} isMobile={false} onClose={handleCloseTour} />
+      )}
+
+      {qqSupportOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qq-support-title"
+          className={`${safariBleed.active ? 'absolute' : 'fixed'} inset-0 z-50 flex items-center justify-center p-4`}
+          style={{ background: 'rgba(10, 15, 28, 0.44)', backdropFilter: 'blur(6px)' }}
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return;
+            writeQqSupportSeen();
+            setQqSupportOpen(false);
+          }}
+        >
+          <div className="w-full max-w-[360px] rounded-[22px] hig-material-elevated p-4 flex flex-col gap-3 palette-enter">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 shrink-0 text-[var(--md-sys-color-primary)]">
+                <QQLogoIcon />
+              </span>
+              <div className="min-w-0">
+                <h2 id="qq-support-title" className="text-[14px] font-semibold leading-tight">
+                  {t.qqSupportTitle}
+                </h2>
+                <p className="mt-1 text-[12px] leading-snug text-[var(--md-sys-color-on-surface-variant)]">
+                  {t.qqSupportBody}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  writeQqSupportSeen();
+                  setQqSupportOpen(false);
+                }}
+                className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-high)',
+                  color: 'var(--md-sys-color-on-surface)',
+                }}
+              >
+                {t.qqSupportLater}
+              </button>
+              <a
+                href={QQ_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  writeQqSupportSeen();
+                  setQqSupportOpen(false);
+                }}
+                className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                }}
+              >
+                <QQLogoIcon />
+                {t.qqSupportJoin}
+              </a>
+            </div>
+          </div>
+        </div>
       )}
 
       {musicPromptOpen && (

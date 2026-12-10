@@ -71,6 +71,10 @@ export interface TranslationDict {
   musicPromptBody: string;
   musicPromptOn: string;
   musicPromptOff: string;
+  qqSupportTitle: string;
+  qqSupportBody: string;
+  qqSupportJoin: string;
+  qqSupportLater: string;
   recenter: string;
   zoomIn: string;
   zoomOut: string;
@@ -305,6 +309,10 @@ const ZH_CN: TranslationDict = {
   musicPromptBody: '默认音乐会循环播放，可以随时在工具栏关掉。',
   musicPromptOn: '开启',
   musicPromptOff: '暂不',
+  qqSupportTitle: '官方问题解决群',
+  qqSupportBody: 'QQ 群是唯一官方支持渠道。遇到问题请直接加群，不要在别处空等。',
+  qqSupportJoin: '加入 QQ 群',
+  qqSupportLater: '先看看',
   recenter: '居中',
   zoomIn: '放大画布',
   zoomOut: '缩小画布',
@@ -583,6 +591,10 @@ const ZH_TW: TranslationDict = {
   musicPromptBody: '預設音樂會循環播放，可以隨時在工具列關掉。',
   musicPromptOn: '開啟',
   musicPromptOff: '暫不',
+  qqSupportTitle: '官方問題排除群',
+  qqSupportBody: 'QQ 群是唯一官方支援管道。遇到問題請直接加群，不要在別處空等。',
+  qqSupportJoin: '加入 QQ 群',
+  qqSupportLater: '先看看',
   recenter: '置中',
   zoomIn: '放大畫布',
   zoomOut: '縮小畫布',
@@ -861,6 +873,10 @@ const EN: TranslationDict = {
   musicPromptBody: 'The default track loops. You can turn it off from the toolbar anytime.',
   musicPromptOn: 'Play',
   musicPromptOff: 'Not now',
+  qqSupportTitle: 'Official support group',
+  qqSupportBody: 'The QQ group is the only official place for help. Join it if something breaks — don’t wait around elsewhere.',
+  qqSupportJoin: 'Join QQ group',
+  qqSupportLater: 'Later',
   recenter: 'Reset',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -1139,6 +1155,10 @@ const JA: TranslationDict = {
   musicPromptBody: 'デフォルトの曲がループします。ツールバーからいつでも止められます。',
   musicPromptOn: '再生',
   musicPromptOff: 'あとで',
+  qqSupportTitle: '公式サポートグループ',
+  qqSupportBody: 'QQ グループが唯一の公式サポートです。困ったらそこで聞いてください。他の場所で待たないでください。',
+  qqSupportJoin: 'QQ グループに参加',
+  qqSupportLater: 'あとで',
   recenter: '中央',
   zoomIn: '拡大',
   zoomOut: '縮小',
@@ -1417,6 +1437,10 @@ const KO: TranslationDict = {
   musicPromptBody: '기본 곡이 반복 재생됩니다. 도구 모음에서 언제든 끌 수 있습니다.',
   musicPromptOn: '켜기',
   musicPromptOff: '나중에',
+  qqSupportTitle: '공식 지원 그룹',
+  qqSupportBody: 'QQ 그룹이 유일한 공식 지원 창구입니다. 문제가 있으면 바로 가입해서 물어보세요.',
+  qqSupportJoin: 'QQ 그룹 가입',
+  qqSupportLater: '나중에',
   recenter: '중앙',
   zoomIn: '확대',
   zoomOut: '축소',
