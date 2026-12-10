@@ -21,7 +21,7 @@ function readGuideDismissed(): boolean {
   }
 }
 
-function useOnlineCount(): number | null {
+export function useOnlineCount(): number | null {
   const [count, setCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -122,10 +122,6 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
   const { locale, t } = useI18n();
   const [showGuide, setShowGuide] = useState(false);
   const guideTimerRef = useRef<number | undefined>(undefined);
-  const onlineCount = useOnlineCount();
-  const onlineLabel =
-    onlineCount == null ? null : t.onlineCount.replace('{n}', String(onlineCount));
-
   const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
   const targetUrl = isChinese ? LANGCORE_CN_URL : NOUMI_GLOBAL_URL;
 
@@ -176,20 +172,6 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
 
       {suffix && (
         <h1 className="text-[14px] font-semibold tracking-[-0.015em] truncate">{suffix}</h1>
-      )}
-
-      {onlineLabel && (
-        <span
-          className="inline-flex items-center gap-1 h-5 px-1.5 rounded-full text-[10px] font-semibold shrink-0"
-          style={{
-            background: 'var(--md-sys-color-surface-container)',
-            color: 'var(--md-sys-color-on-surface-variant)',
-          }}
-          title={onlineLabel}
-        >
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#49C936' }} />
-          <span>{compact ? onlineCount : onlineLabel}</span>
-        </span>
       )}
 
       {showGuide && (

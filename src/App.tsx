@@ -55,6 +55,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
 import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
+import { useOnlineCount } from './components/BrandLinkWithGuide';
 import { PetBridgeSocket, fetchPetStatus, requestClosePet, requestOpenPet, requestPetCommand, UNAVAILABLE_PET_STATUS } from './bridge/petBridgeClient';
 import type { PetBridgeMessage, PetCommandAction, PetRuntimeStatus, PetSyncState } from './types/petBridge';
 
@@ -216,6 +217,8 @@ function parseInitialQuery() {
 
 export function App() {
   const { locale, t } = useI18n();
+  const onlineCount = useOnlineCount();
+  const onlineLabel = onlineCount == null ? null : t.onlineCount.replace('{n}', String(onlineCount));
   const extras = useStudioExtras(locale);
   const initialQueryRef = useLazyRef(parseInitialQuery);
   const isObsMode = initialQueryRef.current.obsMode;
@@ -2181,6 +2184,7 @@ export function App() {
           onSnapshot={handleSnapshot}
           onCopyShareUrl={handleCopyShareUrl}
           fpsSpanRef={mobileFpsSpanRef}
+          onlineLabel={onlineLabel}
           activeExpressionId={activeExpressionId}
           onSelectExpression={handleSelectExpression}
           activeVowelId={activeVowelId}
@@ -2468,6 +2472,12 @@ export function App() {
               <span>
                 <span ref={desktopFpsSpanRef}>60</span> FPS
               </span>
+              {onlineLabel && (
+                <>
+                  <span style={{ opacity: 0.4 }}>·</span>
+                  <span>{onlineLabel}</span>
+                </>
+              )}
             </div>
           </div>
         )}
