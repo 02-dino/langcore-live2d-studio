@@ -67,6 +67,10 @@ export interface TranslationDict {
   musicCustom: string;
   musicUpload: string;
   musicOff: string;
+  musicPromptTitle: string;
+  musicPromptBody: string;
+  musicPromptOn: string;
+  musicPromptOff: string;
   recenter: string;
   zoomIn: string;
   zoomOut: string;
@@ -263,6 +267,10 @@ const ZH_CN: TranslationDict = {
   musicCustom: '自定义音乐',
   musicUpload: '上传音乐',
   musicOff: '关闭',
+  musicPromptTitle: '开启背景音乐？',
+  musicPromptBody: '默认音乐会循环播放，可以随时在工具栏关掉。',
+  musicPromptOn: '开启',
+  musicPromptOff: '暂不',
   recenter: '居中',
   zoomIn: '放大画布',
   zoomOut: '缩小画布',
@@ -504,6 +512,10 @@ const ZH_TW: TranslationDict = {
   musicCustom: '自訂音樂',
   musicUpload: '上傳音樂',
   musicOff: '關閉',
+  musicPromptTitle: '開啟背景音樂？',
+  musicPromptBody: '預設音樂會循環播放，可以隨時在工具列關掉。',
+  musicPromptOn: '開啟',
+  musicPromptOff: '暫不',
   recenter: '置中',
   zoomIn: '放大畫布',
   zoomOut: '縮小畫布',
@@ -745,6 +757,10 @@ const EN: TranslationDict = {
   musicCustom: 'Custom music',
   musicUpload: 'Upload music',
   musicOff: 'Off',
+  musicPromptTitle: 'Play background music?',
+  musicPromptBody: 'The default track loops. You can turn it off from the toolbar anytime.',
+  musicPromptOn: 'Play',
+  musicPromptOff: 'Not now',
   recenter: 'Reset',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -986,6 +1002,10 @@ const JA: TranslationDict = {
   musicCustom: 'カスタム',
   musicUpload: '音楽をアップロード',
   musicOff: 'オフ',
+  musicPromptTitle: 'BGMを再生しますか？',
+  musicPromptBody: 'デフォルトの曲がループします。ツールバーからいつでも止められます。',
+  musicPromptOn: '再生',
+  musicPromptOff: 'あとで',
   recenter: '中央',
   zoomIn: '拡大',
   zoomOut: '縮小',
@@ -1227,6 +1247,10 @@ const KO: TranslationDict = {
   musicCustom: '사용자 음악',
   musicUpload: '음악 업로드',
   musicOff: '끄기',
+  musicPromptTitle: '배경 음악을 켤까요?',
+  musicPromptBody: '기본 곡이 반복 재생됩니다. 도구 모음에서 언제든 끌 수 있습니다.',
+  musicPromptOn: '켜기',
+  musicPromptOff: '나중에',
   recenter: '중앙',
   zoomIn: '확대',
   zoomOut: '축소',

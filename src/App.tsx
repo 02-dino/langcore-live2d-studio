@@ -4,6 +4,7 @@ import {
   EyeOff,
   Lock,
   Maximize2,
+  Music2,
   PictureInPicture2,
   Redo2,
   RotateCcw,
@@ -141,6 +142,25 @@ function useLazyRef<T>(factory: () => T): React.MutableRefObject<T> {
   return ref as React.MutableRefObject<T>;
 }
 
+const MUSIC_CONSENT_KEY = 'live2d-studio-bgm-consent';
+
+function readMusicConsent(): 'on' | 'off' | null {
+  try {
+    const value = window.localStorage.getItem(MUSIC_CONSENT_KEY);
+    return value === 'on' || value === 'off' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeMusicConsent(value: 'on' | 'off'): void {
+  try {
+    window.localStorage.setItem(MUSIC_CONSENT_KEY, value);
+  } catch {
+    // ignore
+  }
+}
+
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -225,9 +245,15 @@ export function App() {
   const extras = useStudioExtras(locale);
   const initialQueryRef = useLazyRef(parseInitialQuery);
   const isObsMode = initialQueryRef.current.obsMode;
-  const [musicChoice, setMusicChoice] = useState<MusicChoice>('default');
+  const initialMusicConsent = useLazyRef(readMusicConsent);
+  const [musicChoice, setMusicChoice] = useState<MusicChoice>(
+    initialMusicConsent.current === 'on' ? 'default' : 'off',
+  );
+  const [musicPromptOpen, setMusicPromptOpen] = useState(
+    !isObsMode && initialMusicConsent.current == null,
+  );
   const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
-  const musicChoiceRef = useRef<MusicChoice>('default');
+  const musicChoiceRef = useRef<MusicChoice>(initialMusicConsent.current === 'on' ? 'default' : 'off');
   const musicFileRef = useRef<HTMLInputElement>(null);
   const musicObjectUrlRef = useRef<string | null>(null);
   const bgmRef = useRef<HTMLAudioElement | null>(null);
@@ -1848,6 +1874,8 @@ export function App() {
       musicFileRef.current?.click();
       return;
     }
+    writeMusicConsent(choice === 'off' ? 'off' : 'on');
+    setMusicPromptOpen(false);
     setMusicChoice(choice);
     applyMusic(choice);
   }, [applyMusic]);
@@ -1864,6 +1892,8 @@ export function App() {
     const url = URL.createObjectURL(file);
     musicObjectUrlRef.current = url;
     setCustomMusicUrl(url);
+    writeMusicConsent('on');
+    setMusicPromptOpen(false);
     setMusicChoice('custom');
     applyMusic('custom', url);
   }, [applyMusic]);
@@ -2636,6 +2666,71 @@ export function App() {
 
       {/* Keyboard Shortcuts Reference Modal (?) */}
       {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
+
+      {musicPromptOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="music-prompt-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgba(10, 15, 28, 0.44)', backdropFilter: 'blur(6px)' }}
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return;
+            writeMusicConsent('off');
+            setMusicPromptOpen(false);
+            setMusicChoice('off');
+            applyMusic('off');
+          }}
+        >
+          <div className="w-full max-w-[360px] rounded-[22px] hig-material-elevated p-4 flex flex-col gap-3 palette-enter">
+            <div className="flex items-start gap-2.5">
+              <Music2 className="w-4 h-4 mt-0.5 shrink-0 text-[var(--md-sys-color-primary)]" />
+              <div className="min-w-0">
+                <h2 id="music-prompt-title" className="text-[14px] font-semibold leading-tight">
+                  {t.musicPromptTitle}
+                </h2>
+                <p className="mt-1 text-[12px] leading-snug text-[var(--md-sys-color-on-surface-variant)]">
+                  {t.musicPromptBody}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  writeMusicConsent('off');
+                  setMusicPromptOpen(false);
+                  setMusicChoice('off');
+                  applyMusic('off');
+                }}
+                className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-high)',
+                  color: 'var(--md-sys-color-on-surface)',
+                }}
+              >
+                {t.musicPromptOff}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  writeMusicConsent('on');
+                  setMusicPromptOpen(false);
+                  setMusicChoice('default');
+                  applyMusic('default');
+                }}
+                className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                }}
+              >
+                {t.musicPromptOn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Adaptive Toast Notification with optional Undo button */}
       {toast && (
