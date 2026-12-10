@@ -12,9 +12,12 @@
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-바로%20체험하기-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/Discussions-참여하기-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="Discussions" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-AGPL--3.0-10b981?style=for-the-badge" alt="AGPL-3.0 License" /></a>
   <a href="./ASSETS_LICENSE.md"><img src="https://img.shields.io/badge/Assets-CC%20BY--NC--ND%204.0-f59e0b?style=for-the-badge" alt="Assets CC BY-NC-ND 4.0" /></a>
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-포함-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
+  <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-데모-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili Demo" /></a>
+  <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-소개-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
 </p>
 
 <p>
@@ -28,6 +31,7 @@
 **Nano Banana 3** 기반 정밀 레이어 분해와 공식 SDK 없는 자체 **WebGL2** 엔진으로 구현된 브라우저 네이티브 Live2D 스튜디오입니다. 단 한 장의 캐릭터 시트를 **47개의 픽셀 정렬 RGBA 파츠**로 분해하고, Physics3 다단 진자 물리 및 로컬 MediaPipe ARKit 52 실시간 페이스트래킹을 제공합니다.
 
 - **라이브 데모 (데스크톱 & 모바일)**: https://langcore-live2d-studio.togetherconsider.workers.dev
+- **Bilibili 데모 영상**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter) 소개 게시물**: https://x.com/misakagogogo/status/2130546112713179347
 - **LangCore Tech (어핵과기) / Noumi 소개**: **어핵과기(LangCore Tech)** 마스코트 캐릭터를 기반으로 제작되었습니다. AI 제품 생태계는 [langcore.cn](https://langcore.cn/?s=misaka) (중국) 또는 [noumi.ai](https://noumi.ai/?s=misaka) (글로벌)에서 확인하실 수 있습니다.
 
@@ -95,4 +99,6 @@ npx wrangler deploy
 - **어핵과기 (LangCore Tech 공식 사이트)**: https://langcore.cn/?s=misaka
 - **Noumi (글로벌)**: https://noumi.ai/?s=misaka
 - **라이브 스튜디오**: https://langcore-live2d-studio.togetherconsider.workers.dev
+- **Discussions**: https://github.com/Misakago/langcore-live2d-studio/discussions
+- **Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347

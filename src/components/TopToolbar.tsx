@@ -13,7 +13,15 @@ import {
 import { STUDIO_CHARACTERS, type RenderOptions, type StudioCharacter, type TrackingMode } from '../types/live2d';
 import { useI18n } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { BrandLinkWithGuide, GitHubLogoIcon, GITHUB_REPO_URL, XLogoIcon, X_POST_URL } from './BrandLinkWithGuide';
+import {
+  BrandLinkWithGuide,
+  BilibiliLogoIcon,
+  BILIBILI_URL,
+  GitHubLogoIcon,
+  GITHUB_REPO_URL,
+  XLogoIcon,
+  X_POST_URL,
+} from './BrandLinkWithGuide';
 
 interface TopToolbarProps {
   activeCharacterId: StudioCharacter['id'];
@@ -170,6 +178,22 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           }}
         >
           <GitHubLogoIcon className="w-4 h-4" />
+        </a>
+
+        <a
+          href={BILIBILI_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.biliTooltip}
+          title={t.biliTooltip}
+          className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+          style={{
+            background: 'var(--md-sys-color-surface-container)',
+            color: 'var(--md-sys-color-on-surface)',
+            border: '1px solid var(--md-sys-color-outline-variant)',
+          }}
+        >
+          <BilibiliLogoIcon className="w-4 h-4" />
         </a>
 
         <a
