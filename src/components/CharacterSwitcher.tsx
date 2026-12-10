@@ -78,11 +78,10 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
           onClick={() => void handleCopySlot()}
           title={slot.title}
           aria-label={slot.title}
-          className={`md3-interactive relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
+          className={`md3-interactive slot-breathe relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
           style={{
             background: 'var(--md-sys-color-primary)',
             color: 'var(--md-sys-color-on-primary)',
-            boxShadow: 'none',
           }}
         >
           <span className="font-semibold">{slot.label}</span>

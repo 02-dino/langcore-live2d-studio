@@ -64,7 +64,7 @@
 
 用本仓库做出的角色。作者、出处和致谢见 **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**。
 
-**投稿作品：** 把视频或图片发到 B 站或 X，并在 [B站评论区](https://www.bilibili.com/video/BV1vgCez2Ekv/) 或 [X 评论区](https://x.com/misakagogogo/status/2130546112713179347) @ 作者。
+**投稿作品：** 把视频或图片发到 B 站或 X，并在 [B站评论区](https://www.bilibili.com/video/BV1vgCez2Ekv/) 或 [X 评论区](https://x.com/misakagogogo/status/2130546112713179347) @ 作者。**创意工坊展位先到先得。**
 
 **投稿到顶栏胶囊：** 在 Studio 点 **等你来 🍌**，把复制出的 Prompt 发给 Antigravity。按 [nb3-live2d-studio skill](../.agents/skills/nb3-live2d-studio/SKILL.md) 做角色（会先向你要设定图），做成 `src/characters/` 下的 pack（参考 `langcore`、`dafeiyu`）。先开 Issue，再用 `Fixes #编号` 提 PR，不要推 `main`。合并后会出现在 LangCore / 大肥鱼旁边。**这个位置先到先得。** 立绘需符合 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)。流程见 [CONTRIBUTING.md](../.github/CONTRIBUTING.md)。
 

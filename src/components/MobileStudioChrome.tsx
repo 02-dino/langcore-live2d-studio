@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   Camera,
+  CircleHelp,
   Crosshair,
   Download,
   Eye,
@@ -135,6 +136,7 @@ interface MobileStudioChromeProps {
   physicsConfig: PhysicsConfig;
   onChangePhysics: (patch: Partial<PhysicsConfig>) => void;
   onExportRigJson: () => void;
+  onReplayTour?: () => void;
 }
 
 const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode }> = [
@@ -220,6 +222,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   physicsConfig,
   onChangePhysics,
   onExportRigJson,
+  onReplayTour,
 }) => {
   const { locale, t, getBgLabel, getModeLabel, getPartLabel } = useI18n();
   const speechDict = useSpeechDict();
@@ -310,6 +313,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
     <>
       {/* 1. Compact Apple HIG Mobile Top Bar */}
       <header
+        data-tour="header"
         className="fixed left-2.5 right-2.5 z-30 h-12 px-2.5 rounded-[16px] hig-material flex items-center justify-between gap-1.5"
         style={{ top: 'max(8px, env(safe-area-inset-top))' }}
       >
@@ -475,6 +479,22 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
 
           <LanguageSwitcher compact />
 
+          {onReplayTour && (
+            <button
+              type="button"
+              onClick={onReplayTour}
+              aria-label={t.tourReplay}
+              title={t.tourReplay}
+              className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+              style={{
+                background: 'var(--md-sys-color-surface-container)',
+                color: 'var(--md-sys-color-on-surface)',
+              }}
+            >
+              <CircleHelp className="w-4 h-4" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onToggleTheme}
@@ -566,6 +586,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       {/* 3. Quick Floating Mode Switcher Pill (visible when no bottom sheet is open) */}
       {!activeSheet && (
         <div
+          data-tour="hud"
           className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
           style={{ bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)' }}
         >
@@ -1278,6 +1299,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
 
       {/* 5. MD3 Floating Bottom Navigation Dock */}
       <nav
+        data-tour="tabs"
         aria-label={t.mobileToolbar}
         className="fixed left-2.5 right-2.5 z-30 h-[56px] px-1.5 rounded-[20px] hig-material grid grid-cols-6 items-center"
         style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }}

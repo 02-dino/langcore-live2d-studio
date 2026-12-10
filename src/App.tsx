@@ -56,6 +56,7 @@ import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudi
 import { WorkshopShelf } from './components/WorkshopShelf';
 import { CommandPalette } from './components/CommandPalette';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
+import { StudioTour, TOUR_DONE_KEY } from './components/StudioTour';
 import { filterParamDefinitionsForCapabilities } from './components/studioPanelModel';
 import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
@@ -252,6 +253,7 @@ export function App() {
   const [musicPromptOpen, setMusicPromptOpen] = useState(
     !isObsMode && initialMusicConsent.current == null,
   );
+  const [tourOpen, setTourOpen] = useState(false);
   const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
   const musicChoiceRef = useRef<MusicChoice>(initialMusicConsent.current === 'on' ? 'default' : 'off');
   const musicFileRef = useRef<HTMLInputElement>(null);
@@ -1919,6 +1921,27 @@ export function App() {
   const handleCloseCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
   const handleOpenShortcuts = useCallback(() => setShortcutsOpen(true), []);
   const handleCloseShortcuts = useCallback(() => setShortcutsOpen(false), []);
+  const handleReplayTour = useCallback(() => setTourOpen(true), []);
+  const handleCloseTour = useCallback((markDone: boolean) => {
+    setTourOpen(false);
+    if (!markDone) return;
+    try {
+      window.localStorage.setItem(TOUR_DONE_KEY, '1');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isObsMode || musicPromptOpen) return;
+    try {
+      if (window.localStorage.getItem(TOUR_DONE_KEY) === '1') return;
+    } catch {
+      return;
+    }
+    const id = window.setTimeout(() => setTourOpen(true), 500);
+    return () => window.clearTimeout(id);
+  }, [isObsMode, musicPromptOpen]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -2215,6 +2238,7 @@ export function App() {
             petOpen={petStatus.open}
             petBusy={petBusy}
             onTogglePet={() => void handleTogglePet()}
+            onReplayTour={handleReplayTour}
           />
 
           <TrackingDock
@@ -2321,11 +2345,13 @@ export function App() {
           physicsConfig={physicsConfig}
           onChangePhysics={handleChangePhysics}
           onExportRigJson={handleExportRigJson}
+          onReplayTour={handleReplayTour}
         />
       )}
 
       {/* Full-Bleed Live2D WebGL2 Stage (Mouse + Multi-Touch Pinch/Pan/Follow) */}
       <main
+        data-tour="stage"
         ref={stageRef}
         className={`relative w-full h-full flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
         style={stageBgStyle}
@@ -2515,7 +2541,7 @@ export function App() {
 
         {/* Desktop Floating Bottom Stage HUD Pill */}
         {!isObsMode && !isMobile && (
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <div data-tour="hud" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
           <DesktopModeCapsule
             trackingMode={trackingMode}
             onChangeMode={handleChangeMode}
@@ -2665,11 +2691,15 @@ export function App() {
           canUndo={historyMeta.canUndo}
           canRedo={historyMeta.canRedo}
           onOpenShortcuts={handleOpenShortcuts}
+          onReplayTour={handleReplayTour}
         />
       )}
 
       {/* Keyboard Shortcuts Reference Modal (?) */}
       {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
+      {!isObsMode && (
+        <StudioTour open={tourOpen} isMobile={isMobile} onClose={handleCloseTour} />
+      )}
 
       {musicPromptOpen && (
         <div

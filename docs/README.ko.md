@@ -61,7 +61,7 @@
 
 이 저장소로 만든 캐릭터. 출처와 감사는 **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**.
 
-**작품 제출:** 영상이나 이미지를 빌리빌리 또는 X에 올리고, [빌리빌리 댓글](https://www.bilibili.com/video/BV1vgCez2Ekv/) 또는 [X 댓글](https://x.com/misakagogogo/status/2130546112713179347)에서 작성자를 @ 하세요.
+**작품 제출:** 영상이나 이미지를 빌리빌리 또는 X에 올리고, [빌리빌리 댓글](https://www.bilibili.com/video/BV1vgCez2Ekv/) 또는 [X 댓글](https://x.com/misakagogogo/status/2130546112713179347)에서 작성자를 @ 하세요. **공방 전시장은 선착순.**
 
 **상단 캡슐 제출:** Studio에서 **다음은 너 🍌** / 等你来 🍌 를 눌러 프롬프트를 복사한 뒤 Antigravity에 붙여넣으세요. [nb3-live2d-studio skill](../.agents/skills/nb3-live2d-studio/SKILL.md)을 따르며, 먼저 설정 그림을 요청합니다. `src/characters/`에 pack을 추가하고(`langcore`, `dafeiyu` 참고) Issue를 연 다음 `Fixes #<번호>` PR을 올리세요. `main`에 직접 push하지 마세요. 병합되면 LangCore / 다페이위 옆에 나타납니다. **선착순.** 아트는 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md). 절차는 [CONTRIBUTING.md](../.github/CONTRIBUTING.md).
 

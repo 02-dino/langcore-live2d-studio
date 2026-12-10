@@ -64,7 +64,7 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 
 Characters people made with this repo. Names, sources, and thanks: **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**.
 
-**Submit a clip:** post a video or image on Bilibili or X, and @ the author in the comments on the [Bilibili demo](https://www.bilibili.com/video/BV1vgCez2Ekv/) or the [X post](https://x.com/misakagogogo/status/2130546112713179347).
+**Submit a clip:** post a video or image on Bilibili or X, and @ the author in the comments on the [Bilibili demo](https://www.bilibili.com/video/BV1vgCez2Ekv/) or the [X post](https://x.com/misakagogogo/status/2130546112713179347). **The workshop gallery is first come, first served.**
 
 **Submit a character for the top-bar capsule:** in Studio, click **You next 🍌** (等你来 🍌) to copy a prompt and paste it into Antigravity. Follow the [nb3-live2d-studio skill](./.agents/skills/nb3-live2d-studio/SKILL.md); it will ask for a design sheet first. Add a pack under `src/characters/` (see `langcore` and `dafeiyu`). Open an Issue, then a PR with `Fixes #<issue>` — do not push `main`. After merge, the character appears next to LangCore / Dafeiyu. **First come, first served.** Art must match [CC BY-NC-ND 4.0](./docs/ASSETS_LICENSE.md). Details: [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
 

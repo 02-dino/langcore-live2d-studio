@@ -6,7 +6,7 @@ import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
-import { copyAntigravityPrompt } from '../workshop/antigravityPrompt';
+import { copyWorkshopPrompt } from '../workshop/antigravityPrompt';
 import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
 import { BILIBILI_URL, X_POST_URL } from './BrandLinkWithGuide';
 
@@ -163,7 +163,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   }, [open, onOpenChange]);
 
   const copyPrompt = async (): Promise<void> => {
-    const ok = await copyAntigravityPrompt(locale);
+    const ok = await copyWorkshopPrompt(locale);
     if (!ok) return;
     setPromptOpen(true);
   };
@@ -194,6 +194,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
     return (
       <div
         ref={pillRef}
+        data-tour="workshop"
         className={placement === 'desktop' ? 'fixed bottom-4 left-3 z-30' : 'fixed left-2.5 z-30'}
         style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
       >
@@ -240,6 +241,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   return (
     <>
     <section
+      data-tour="workshop"
       aria-label={copy.title}
       className={`fixed z-30 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
         placement === 'desktop'
@@ -247,7 +249,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
           : 'left-2.5 right-2.5'
       }`}
       style={{
-        ...(placement === 'mobile' ? { bottom: mobileBottom, maxHeight: '42dvh' } : {}),
+        ...(placement === 'mobile' ? { bottom: mobileBottom, maxHeight: 'min(68dvh, 520px)' } : {}),
         border: '1px solid var(--md-sys-color-primary)',
       }}
     >
@@ -306,22 +308,28 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         </button>
       </div>
 
-      <div className={`grid gap-2 overflow-y-auto min-h-0 ${placement === 'desktop' ? 'grid-cols-5' : 'grid-cols-2'}`}>
+      <div
+        className={`grid gap-2 overflow-y-auto min-h-0 content-start items-start ${
+          placement === 'desktop' ? 'grid-cols-5' : 'grid-cols-2'
+        }`}
+      >
         {PIECES.map((piece) => (
           <a
             key={piece.href}
             href={piece.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="md3-interactive group min-w-0 rounded-[12px] overflow-hidden"
+            className="md3-interactive group min-w-0 self-start rounded-[12px] overflow-hidden flex flex-col"
             style={{ background: 'var(--md-sys-color-surface-container)' }}
           >
-            <img
-              src={piece.src}
-              alt={piece.title[locale]}
-              className="w-full aspect-[4/3] object-cover"
-              draggable={false}
-            />
+            <span className="relative block w-full aspect-[16/9] overflow-hidden shrink-0">
+              <img
+                src={piece.src}
+                alt={piece.title[locale]}
+                className="absolute inset-0 w-full h-full object-cover object-center"
+                draggable={false}
+              />
+            </span>
             <span className="block px-1.5 py-1 min-w-0">
               <span className="block text-[11px] font-medium truncate" style={{ color: 'var(--md-sys-color-on-surface)' }}>
                 {piece.title[locale]}
@@ -344,7 +352,11 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         {copy.all}
       </a>
     </section>
-    <AntigravityCopiedDialog open={promptOpen} onClose={() => setPromptOpen(false)} />
+    <AntigravityCopiedDialog
+      variant="workshop"
+      open={promptOpen}
+      onClose={() => setPromptOpen(false)}
+    />
     </>
   );
 };

@@ -1,15 +1,20 @@
 import React from 'react';
 import { useI18n } from '../i18n/translations';
-import { SLOT_COPY } from '../workshop/antigravityPrompt';
+import { SLOT_COPY, WORKSHOP_DIALOG } from '../workshop/antigravityPrompt';
 
 interface AntigravityCopiedDialogProps {
   open: boolean;
   onClose: () => void;
+  variant?: 'capsule' | 'workshop';
 }
 
-export const AntigravityCopiedDialog: React.FC<AntigravityCopiedDialogProps> = ({ open, onClose }) => {
+export const AntigravityCopiedDialog: React.FC<AntigravityCopiedDialogProps> = ({
+  open,
+  onClose,
+  variant = 'capsule',
+}) => {
   const { locale } = useI18n();
-  const copy = SLOT_COPY[locale];
+  const copy = variant === 'workshop' ? WORKSHOP_DIALOG[locale] : SLOT_COPY[locale];
   if (!open) return null;
 
   return (

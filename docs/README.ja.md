@@ -61,7 +61,7 @@
 
 このリポジトリで作られたキャラクター。出典と謝辞は **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**。
 
-**作品の投稿：** 動画か画像を Bilibili か X に投稿し、[Bilibili のコメント](https://www.bilibili.com/video/BV1vgCez2Ekv/) または [X のコメント](https://x.com/misakagogogo/status/2130546112713179347) で作者を @ してください。
+**作品の投稿：** 動画か画像を Bilibili か X に投稿し、[Bilibili のコメント](https://www.bilibili.com/video/BV1vgCez2Ekv/) または [X のコメント](https://x.com/misakagogogo/status/2130546112713179347) で作者を @ してください。**工房の展示枠は先着順。**
 
 **上部カプセルへの投稿：** Studio の **次はあなた 🍌**（等你来 🍌）を押してプロンプトをコピーし、Antigravity に送ってください。[nb3-live2d-studio skill](../.agents/skills/nb3-live2d-studio/SKILL.md) に従います（先に設定画を求めます）。`src/characters/` に pack を追加し（`langcore` / `dafeiyu` を参照）、Issue のあと `Fixes #<番号>` の PR を出してください。`main` へ直接 push しないでください。マージ後、LangCore / 大肥魚の横に出ます。**先着順。** 立ち絵は [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)。手順は [CONTRIBUTING.md](../.github/CONTRIBUTING.md)。
 

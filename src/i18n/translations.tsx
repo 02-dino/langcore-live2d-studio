@@ -173,6 +173,24 @@ export interface TranslationDict {
   guideCta: string;
   guideDismiss: string;
   guideDontShow: string;
+  tourSkip: string;
+  tourNext: string;
+  tourDone: string;
+  tourReplay: string;
+  tourHeaderTitle: string;
+  tourHeaderBody: string;
+  tourDockTitle: string;
+  tourDockBody: string;
+  tourStageTitle: string;
+  tourStageBody: string;
+  tourInspectorTitle: string;
+  tourInspectorBody: string;
+  tourHudTitle: string;
+  tourHudBody: string;
+  tourWorkshopTitle: string;
+  tourWorkshopBody: string;
+  tourTabsTitle: string;
+  tourTabsBody: string;
   onlineCount: string;
   xPostLabel: string;
   xPostTooltip: string;
@@ -366,6 +384,24 @@ const ZH_CN: TranslationDict = {
   guideCta: '语核',
   guideDismiss: '关闭引导',
   guideDontShow: '下次不再弹出',
+  tourSkip: '跳过',
+  tourNext: '下一步',
+  tourDone: '完成',
+  tourReplay: '界面导览',
+  tourHeaderTitle: '顶栏',
+  tourHeaderBody: '切换角色、换背景和音乐、分享和主题都在这里。等你来 🍌 可以把角色做到这个胶囊里。',
+  tourDockTitle: '表情与面捕',
+  tourDockBody: '选表情、口型，以及打开摄像头或 iPhone 面捕。',
+  tourStageTitle: '舞台',
+  tourStageBody: '拖动平移，滚轮缩放。角色会跟着光标或面捕动。',
+  tourInspectorTitle: '检查器',
+  tourInspectorBody: '精调参数、图层、物理和朗读。',
+  tourHudTitle: '底部操作',
+  tourHudBody: '切换跟随 / 演示 / 面捕 / 手动，以及撤销、缩放和居中。',
+  tourWorkshopTitle: '创意工坊',
+  tourWorkshopBody: '用这个仓库做出的角色。点进去可以投稿，展位先到先得。',
+  tourTabsTitle: '底部面板',
+  tourTabsBody: '表情、面捕、说话、参数、图层和物理都从这里打开。',
   onlineCount: '{n} 人在线',
   xPostLabel: '推文',
   xPostTooltip: '前往 X (Twitter) 查看讨论',
@@ -611,6 +647,24 @@ const ZH_TW: TranslationDict = {
   guideCta: '語核',
   guideDismiss: '關閉引導',
   guideDontShow: '下次不再彈出',
+  tourSkip: '跳過',
+  tourNext: '下一步',
+  tourDone: '完成',
+  tourReplay: '介面導覽',
+  tourHeaderTitle: '頂欄',
+  tourHeaderBody: '切換角色、換背景和音樂、分享和主題都在這裡。等你來 🍌 可以把角色做到這個膠囊裡。',
+  tourDockTitle: '表情與面捕',
+  tourDockBody: '選表情、口型，以及打開攝影機或 iPhone 面捕。',
+  tourStageTitle: '舞台',
+  tourStageBody: '拖曳平移，滾輪縮放。角色會跟著游標或面捕動。',
+  tourInspectorTitle: '檢查器',
+  tourInspectorBody: '精調參數、圖層、物理和朗讀。',
+  tourHudTitle: '底部操作',
+  tourHudBody: '切換跟隨 / 展示 / 面捕 / 手動，以及復原、縮放和置中。',
+  tourWorkshopTitle: '創意工坊',
+  tourWorkshopBody: '用這個倉庫做出的角色。點進去可以投稿，展位先到先得。',
+  tourTabsTitle: '底部面板',
+  tourTabsBody: '表情、面捕、說話、參數、圖層和物理都從這裡打開。',
   onlineCount: '{n} 人在線',
   xPostLabel: '貼文',
   xPostTooltip: '前往 X (Twitter) 查看討論',
@@ -856,6 +910,24 @@ const EN: TranslationDict = {
   guideCta: 'LangCore',
   guideDismiss: 'Dismiss',
   guideDontShow: "Don't show again",
+  tourSkip: 'Skip',
+  tourNext: 'Next',
+  tourDone: 'Done',
+  tourReplay: 'Tour the studio',
+  tourHeaderTitle: 'Top bar',
+  tourHeaderBody: 'Switch characters, background, music, share, and theme here. You next 🍌 is how a character can join this capsule.',
+  tourDockTitle: 'Expressions and tracking',
+  tourDockBody: 'Pick expressions and vowels, or turn on the camera / iPhone tracker.',
+  tourStageTitle: 'Stage',
+  tourStageBody: 'Drag to pan, scroll to zoom. The character follows the cursor or your face.',
+  tourInspectorTitle: 'Inspector',
+  tourInspectorBody: 'Fine-tune parameters, layers, physics, and speech.',
+  tourHudTitle: 'Bottom controls',
+  tourHudBody: 'Switch Follow / Demo / Track / Manual, then undo, zoom, and recenter.',
+  tourWorkshopTitle: 'Workshop',
+  tourWorkshopBody: 'Characters made with this repo. Open it to submit. The gallery slot is first come, first served.',
+  tourTabsTitle: 'Bottom dock',
+  tourTabsBody: 'Expressions, tracking, speech, parameters, layers, and physics open from here.',
   onlineCount: '{n} online',
   xPostLabel: 'X Post',
   xPostTooltip: 'View post on X (Twitter)',
@@ -1101,6 +1173,24 @@ const JA: TranslationDict = {
   guideCta: 'LangCore',
   guideDismiss: '閉じる',
   guideDontShow: '次回から表示しない',
+  tourSkip: 'スキップ',
+  tourNext: '次へ',
+  tourDone: '完了',
+  tourReplay: 'スタジオ案内',
+  tourHeaderTitle: 'トップバー',
+  tourHeaderBody: 'キャラ切り替え、背景、音楽、共有、テーマはここ。次はあなた 🍌 でカプセルに載せられます。',
+  tourDockTitle: '表情とトラッキング',
+  tourDockBody: '表情と口形、カメラや iPhone の顔認識を開きます。',
+  tourStageTitle: 'ステージ',
+  tourStageBody: 'ドラッグで移動、ホイールで拡大。カーソルか顔に追従します。',
+  tourInspectorTitle: 'インスペクタ',
+  tourInspectorBody: 'パラメータ、レイヤー、物理、読み上げを調整します。',
+  tourHudTitle: '下部操作',
+  tourHudBody: '追従 / デモ / トラッキング / 手動の切替と、取り消し・拡大・中央寄せ。',
+  tourWorkshopTitle: '工房',
+  tourWorkshopBody: 'このリポジトリで作られたキャラ。開いて投稿できます。展示枠は先着順です。',
+  tourTabsTitle: '下部ドック',
+  tourTabsBody: '表情、トラッキング、読み上げ、パラメータ、レイヤー、物理はここから開きます。',
   onlineCount: '{n} 人オンライン',
   xPostLabel: 'X 投稿',
   xPostTooltip: 'X (Twitter) で投稿を見る',
@@ -1346,6 +1436,24 @@ const KO: TranslationDict = {
   guideCta: 'LangCore',
   guideDismiss: '닫기',
   guideDontShow: '다시 표시하지 않기',
+  tourSkip: '건너뛰기',
+  tourNext: '다음',
+  tourDone: '완료',
+  tourReplay: '스튜디오 안내',
+  tourHeaderTitle: '상단 바',
+  tourHeaderBody: '캐릭터, 배경, 음악, 공유, 테마는 여기. 다음은 너 🍌 로 캡슐에 올릴 수 있습니다.',
+  tourDockTitle: '표정과 트래킹',
+  tourDockBody: '표정과 입 모양을 고르거나 카메라 / iPhone 트래킹을 켭니다.',
+  tourStageTitle: '스테이지',
+  tourStageBody: '드래그로 이동, 스크롤로 확대. 커서나 얼굴을 따라갑니다.',
+  tourInspectorTitle: '인스펙터',
+  tourInspectorBody: '파라미터, 레이어, 물리, 읽기를 조정합니다.',
+  tourHudTitle: '하단 조작',
+  tourHudBody: '추적 / 데모 / 페이스캠 / 수동과 실행 취소, 확대, 중앙 정렬.',
+  tourWorkshopTitle: '공방',
+  tourWorkshopBody: '이 저장소로 만든 캐릭터. 열어서 제출할 수 있습니다. 전시장은 선착순입니다.',
+  tourTabsTitle: '하단 독',
+  tourTabsBody: '표정, 트래킹, 말하기, 파라미터, 레이어, 물리는 여기서 엽니다.',
   onlineCount: '{n}명 접속 중',
   xPostLabel: 'X 게시물',
   xPostTooltip: 'X (Twitter) 게시물 보기',
