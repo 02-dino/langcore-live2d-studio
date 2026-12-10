@@ -31,6 +31,7 @@
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-Demo-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili Demo" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-Showcase-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
   <a href="https://qm.qq.com/q/y1q9qcWsQa"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1137322972-12B7F5?style=for-the-badge" alt="QQ group 1137322972" /></a>
+  <a href="https://discord.gg/8xuhXXWG8"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p>
@@ -47,6 +48,7 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 - **Demo on Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **Showcase on X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
 - **QQ group**: Join [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972).
+- **Discord**: https://discord.gg/8xuhXXWG8
 - **Technical walkthrough by zwil Pan**: https://x.com/myzwilpan/status/2130981360412291566
 - **About LangCore / Noumi**: Inspired by the mascot of **LangCore Tech (语核科技)** — visit [langcore.cn](https://langcore.cn/?s=misaka) (China) or [noumi.ai](https://noumi.ai/?s=misaka) (Global) to explore the AI ecosystem behind her.
 
@@ -205,6 +207,7 @@ Production deploys also run from GitHub Actions on a published **Release** (work
 - **Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
 - **QQ group** [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972)
+- **Discord**: https://discord.gg/8xuhXXWG8
 
 ---
 

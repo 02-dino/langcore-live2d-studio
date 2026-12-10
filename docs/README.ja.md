@@ -29,6 +29,7 @@
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-デモ-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili Demo" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-紹介-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
   <a href="https://qm.qq.com/q/y1q9qcWsQa"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1137322972-12B7F5?style=for-the-badge" alt="QQ group 1137322972" /></a>
+  <a href="https://discord.gg/8xuhXXWG8"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p>
@@ -45,6 +46,7 @@
 - **Bilibili デモ動画**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）紹介ポスト**：https://x.com/misakagogogo/status/2130546112713179347
 - **QQ グループ**：[langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa)（1137322972）
+- **Discord**：https://discord.gg/8xuhXXWG8
 - **LangCore Tech（語核科技）/ Noumi について**：本作のキャラクターは **語核科技（LangCore Tech）** のマスコット「語核ちゃん」をもとに制作されています。AI エコシステムの詳細は [langcore.cn](https://langcore.cn/?s=misaka)（中国向け）または [noumi.ai](https://noumi.ai/?s=misaka)（グローバル向け）をご覧ください。
 
 <p align="center">
@@ -155,6 +157,7 @@ GitHub **Release** 公開時も `.github/workflows/deploy.yml` が自動デプ�
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
 - **QQ グループ**：[langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa)（1137322972）
+- **Discord**：https://discord.gg/8xuhXXWG8
 - **Contributing**：[CONTRIBUTING.md](../.github/CONTRIBUTING.md) — `Fixes #N` のない PR は CI で失敗します。
 
 ---

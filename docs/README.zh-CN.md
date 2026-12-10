@@ -31,6 +31,7 @@
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-演示视频-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili 演示" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-展示推文-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
   <a href="https://qm.qq.com/q/y1q9qcWsQa"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1137322972-12B7F5?style=for-the-badge" alt="QQ群 1137322972" /></a>
+  <a href="https://discord.gg/8xuhXXWG8"><img src="https://img.shields.io/badge/Discord-%E5%8A%A0%E5%85%A5-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
 </p>
 
 <p>
@@ -47,6 +48,7 @@
 - **Bilibili 演示视频**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
 - **QQ 群**：点击链接加入群聊【langcore-live2d-studio交流群】：https://qm.qq.com/q/y1q9qcWsQa （群号 1137322972）
+- **Discord**：https://discord.gg/8xuhXXWG8
 - **zwil Pan 的技术解读**：https://x.com/myzwilpan/status/2130981360412291566
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka) 了解背后的 AI 产品生态。
 
@@ -192,6 +194,7 @@ npm run deploy
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
 - **QQ 群**：点击链接加入群聊【langcore-live2d-studio交流群】：https://qm.qq.com/q/y1q9qcWsQa （群号 1137322972）
+- **Discord**：https://discord.gg/8xuhXXWG8
 
 ---
 

@@ -19,6 +19,8 @@ import {
   BrandLinkWithGuide,
   BilibiliLogoIcon,
   BILIBILI_URL,
+  DiscordLogoIcon,
+  DISCORD_URL,
   GitHubLogoIcon,
   GITHUB_REPO_URL,
   QQ_GROUP_URL,
@@ -268,6 +270,22 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             }}
           >
             QQ
+          </a>
+
+          <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.discordTooltip}
+            title={t.discordTooltip}
+            className="md3-interactive hidden lg:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+              border: '1px solid var(--md-sys-color-outline-variant)',
+            }}
+          >
+            <DiscordLogoIcon className="w-4 h-4" />
           </a>
 
           <LanguageSwitcher />

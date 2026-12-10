@@ -7,6 +7,7 @@ export const NOUMI_GLOBAL_URL = 'https://noumi.ai/?s=misaka';
 export const X_POST_URL = 'https://x.com/misakagogogo/status/2130546112713179347';
 export const BILIBILI_URL = 'https://www.bilibili.com/video/BV1vgCez2Ekv/';
 export const QQ_GROUP_URL = 'https://qm.qq.com/q/y1q9qcWsQa';
+export const DISCORD_URL = 'https://discord.gg/8xuhXXWG8';
 export const GITHUB_REPO_URL = 'https://github.com/Misakago/langcore-live2d-studio';
 
 export const XLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -18,6 +19,12 @@ export const XLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5
 export const BilibiliLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
     <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.254-1.92.704-.564.446-.854 1.033-.854 1.789v7.328c0 .755.29 1.36.854 1.789.546.502 1.174.755 1.92.755h13.334c.746 0 1.373-.253 1.92-.755.546-.429.854-1.034.854-1.79V9.732c0-.755-.29-1.342-.854-1.788-.546-.45-1.174-.687-1.92-.704H5.333zm2.373 2.813c.267 0 .493.093.64.28.154.181.231.396.231.64v1.173c0 .267-.077.492-.231.673-.154.181-.373.28-.64.28-.266 0-.492-.099-.64-.28-.154-.181-.231-.406-.231-.673V10.973c0-.244.077-.459.231-.64.148-.187.374-.28.64-.28zm8.53 0c.266 0 .493.093.64.28.154.181.23.396.23.64v1.173c0 .267-.076.492-.23.673-.147.181-.374.28-.64.28-.267 0-.493-.099-.64-.28-.154-.181-.231-.406-.231-.673V10.973c0-.244.077-.459.231-.64.147-.187.373-.28.64-.28z" />
+  </svg>
+);
+
+export const DiscordLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
   </svg>
 );
 
@@ -175,6 +182,21 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
                 title={t.qqTooltip}
               >
                 <span>{t.qqLabel}</span>
+              </a>
+              <a
+                href={DISCORD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={dismiss}
+                className="md3-interactive inline-flex items-center gap-1 h-7 px-2 rounded-full text-[11px] font-medium"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-high)',
+                  color: 'var(--md-sys-color-on-surface)',
+                }}
+                title={t.discordTooltip}
+              >
+                <DiscordLogoIcon className="w-3.5 h-3.5" />
+                <span>{t.discordLabel}</span>
               </a>
             </div>
 
