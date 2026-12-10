@@ -120,19 +120,13 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 
-  const position =
-    placement === 'desktop'
-      ? 'fixed bottom-4 left-[292px] z-30'
-      : 'fixed left-2.5 right-2.5 z-30';
-  const mobileBottom = open
-    ? 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)'
-    : 'calc(max(10px, env(safe-area-inset-bottom)) + 124px)';
+  const mobileTop = 'calc(max(8px, env(safe-area-inset-top)) + 56px)';
 
   if (!open) {
     return (
       <div
-        className={placement === 'desktop' ? position : 'fixed left-1/2 -translate-x-1/2 z-30'}
-        style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
+        className={placement === 'desktop' ? 'fixed top-[76px] left-3 z-30' : 'fixed left-2.5 z-30'}
+        style={placement === 'mobile' ? { top: mobileTop } : undefined}
       >
         <button
           type="button"
@@ -177,11 +171,13 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   return (
     <section
       aria-label={copy.title}
-      className={`${position} hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
-        placement === 'desktop' ? 'w-[min(560px,calc(100vw-640px))]' : ''
+      className={`fixed z-30 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
+        placement === 'desktop'
+          ? 'top-[76px] left-3 w-[min(560px,calc(100vw-360px))]'
+          : 'left-2.5 right-2.5'
       }`}
       style={{
-        ...(placement === 'mobile' ? { bottom: mobileBottom, maxHeight: '38dvh' } : {}),
+        ...(placement === 'mobile' ? { top: mobileTop, maxHeight: '42dvh' } : {}),
         border: '1px solid var(--md-sys-color-primary)',
       }}
     >

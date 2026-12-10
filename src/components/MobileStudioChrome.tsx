@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Camera,
   Crosshair,
@@ -10,6 +10,7 @@ import {
   Hand,
   ImagePlus,
   Layers,
+  Link2,
   Maximize2,
   Mic,
   MicOff,
@@ -64,6 +65,7 @@ import {
   DISCORD_URL,
   GitHubLogoIcon,
   GITHUB_REPO_URL,
+  QQLogoIcon,
   QQ_GROUP_URL,
   XLogoIcon,
   X_POST_URL,
@@ -100,6 +102,7 @@ interface MobileStudioChromeProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onSnapshot: () => void;
+  onCopyShareUrl: () => void;
   fpsSpanRef: React.RefObject<HTMLSpanElement | null>;
   // Expressions & vowels
   activeExpressionId: string;
@@ -183,6 +186,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   theme,
   onToggleTheme,
   onSnapshot,
+  onCopyShareUrl,
   fpsSpanRef,
   activeExpressionId,
   onSelectExpression,
@@ -209,17 +213,12 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   onExportRigJson,
 }) => {
   const { locale, t, getModeLabel, getPartLabel } = useI18n();
-  const [workshopOpen, setWorkshopOpen] = useState(false);
   const speechDict = useSpeechDict();
   const extras = useStudioExtras(locale);
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (activeSheet) setWorkshopOpen(false);
-  }, [activeSheet]);
 
   const bgCycle: Array<RenderOptions['backgroundStyle']> = renderOptions.backgroundImageUrl
     ? [...BG_CYCLE, 'image']
@@ -337,6 +336,20 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
 
           <button
             type="button"
+            onClick={onCopyShareUrl}
+            aria-label={t.shareLink}
+            title={t.shareLink}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface-variant)',
+            }}
+          >
+            <Link2 className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
             onClick={onSnapshot}
             aria-label={t.snapshot}
             className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
@@ -360,7 +373,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            <GitHubLogoIcon className="w-4 h-4" />
+            <GitHubLogoIcon />
           </a>
 
           <a
@@ -375,7 +388,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            <BilibiliLogoIcon className="w-4 h-4" />
+            <BilibiliLogoIcon />
           </a>
 
           <a
@@ -390,7 +403,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            <XLogoIcon className="w-3.5 h-3.5" />
+            <XLogoIcon />
           </a>
 
           <a
@@ -399,13 +412,13 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.qqTooltip}
             title={t.qqTooltip}
-            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer text-[11px] font-bold tracking-tight"
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            QQ
+            <QQLogoIcon />
           </a>
 
           <a
@@ -420,7 +433,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
               color: 'var(--md-sys-color-on-surface)',
             }}
           >
-            <DiscordLogoIcon className="w-4 h-4" />
+            <DiscordLogoIcon />
           </a>
 
           <LanguageSwitcher compact />
@@ -510,11 +523,11 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
       </div>
 
       {!activeSheet && (
-        <WorkshopShelf placement="mobile" onOpenChange={setWorkshopOpen} />
+        <WorkshopShelf placement="mobile" />
       )}
 
       {/* 3. Quick Floating Mode Switcher Pill (visible when no bottom sheet is open) */}
-      {!activeSheet && !workshopOpen && (
+      {!activeSheet && (
         <div
           className="fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
           style={{ bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)' }}

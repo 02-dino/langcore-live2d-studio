@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Camera,
   Grid3X3,
+  Link2,
   ImagePlus,
   Layers,
   MousePointer2,
@@ -13,7 +14,6 @@ import {
   Video,
 } from 'lucide-react';
 import type { CharacterId, RenderOptions, TrackingMode } from '../types/live2d';
-import { getCharacterPack, resolvePackCopy } from '../characters/registry';
 import { useI18n } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import {
@@ -24,6 +24,7 @@ import {
   DISCORD_URL,
   GitHubLogoIcon,
   GITHUB_REPO_URL,
+  QQLogoIcon,
   QQ_GROUP_URL,
   XLogoIcon,
   X_POST_URL,
@@ -44,6 +45,7 @@ interface TopToolbarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onSnapshot: () => void;
+  onCopyShareUrl: () => void;
   faceDetected: boolean;
   petBridgeAvailable?: boolean;
   petOpen?: boolean;
@@ -75,26 +77,24 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     theme,
     onToggleTheme,
     onSnapshot,
+    onCopyShareUrl,
     faceDetected,
     petBridgeAvailable = false,
     petOpen = false,
     petBusy = false,
     onTogglePet,
   }) => {
-    const { locale, t, getBgLabel, getModeLabel } = useI18n();
+    const { t, getBgLabel, getModeLabel } = useI18n();
     const bgCycle: Array<RenderOptions['backgroundStyle']> = hasCustomBackground
       ? [...BG_CYCLE, 'image']
       : BG_CYCLE;
     const currentBgIdx = Math.max(0, bgCycle.indexOf(backgroundStyle));
     const nextBg = bgCycle[(currentBgIdx + 1) % bgCycle.length];
-    const activePack = getCharacterPack(activeCharacterId);
-    const activeCopy = resolvePackCopy(activePack, locale);
-
     return (
       <header className="fixed top-3 left-3 right-3 z-30 h-13 px-3 rounded-[18px] hig-material flex items-center justify-between gap-2">
         {/* Left: Brand Link + Character Switcher Capsule */}
         <div className="flex items-center gap-2 min-w-0 pl-1">
-          <BrandLinkWithGuide suffix={activeCopy.studioTitle.replace(/^LangCore\s*/i, '')} />
+          <BrandLinkWithGuide />
           <CharacterSwitcher
             activeCharacterId={activeCharacterId}
             onSelectCharacter={onSelectCharacter}
@@ -201,6 +201,22 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
 
           <button
             type="button"
+            onClick={onCopyShareUrl}
+            className="md3-interactive flex items-center gap-1.5 h-8.5 px-3 rounded-full text-[12px] font-medium cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface-variant)',
+              border: '1px solid var(--md-sys-color-outline-variant)',
+            }}
+            title={t.shareLink}
+            aria-label={t.shareLink}
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">{t.shareLink}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onSnapshot}
             className="md3-interactive flex items-center gap-1.5 h-8.5 px-3 rounded-full text-[12px] font-medium cursor-pointer"
             style={{
@@ -251,7 +267,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
               border: '1px solid var(--md-sys-color-outline-variant)',
             }}
           >
-            <GitHubLogoIcon className="w-4 h-4" />
+            <GitHubLogoIcon />
           </a>
 
           <a
@@ -267,7 +283,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
               border: '1px solid var(--md-sys-color-outline-variant)',
             }}
           >
-            <BilibiliLogoIcon className="w-4 h-4" />
+            <BilibiliLogoIcon />
           </a>
 
           <a
@@ -283,7 +299,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
               border: '1px solid var(--md-sys-color-outline-variant)',
             }}
           >
-            <XLogoIcon className="w-3.5 h-3.5" />
+            <XLogoIcon />
           </a>
 
           <a
@@ -292,14 +308,14 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.qqTooltip}
             title={t.qqTooltip}
-            className="md3-interactive hidden lg:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer text-[11px] font-bold tracking-tight"
+            className="md3-interactive hidden lg:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
               border: '1px solid var(--md-sys-color-outline-variant)',
             }}
           >
-            QQ
+            <QQLogoIcon />
           </a>
 
           <a
@@ -315,7 +331,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
               border: '1px solid var(--md-sys-color-outline-variant)',
             }}
           >
-            <DiscordLogoIcon className="w-4 h-4" />
+            <DiscordLogoIcon />
           </a>
 
           <LanguageSwitcher />

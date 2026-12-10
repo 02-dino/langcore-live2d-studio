@@ -110,6 +110,8 @@ export interface TranslationDict {
   toastIphoneDisconnected: string;
   toastIphoneConnectFailed: string;
   toastObsUrlCopied: string;
+  shareLink: string;
+  toastShareCopied: string;
   // Inspector tabs & labels
   controlPanel: string;
   closePanel: string;
@@ -296,6 +298,8 @@ const ZH_CN: TranslationDict = {
   toastIphoneDisconnected: '已断开 iPhone 面捕',
   toastIphoneConnectFailed: '连接 iPhone 失败',
   toastObsUrlCopied: '已复制 OBS 透明源链接',
+  shareLink: '分享',
+  toastShareCopied: '链接已复制',
   controlPanel: '控制面板',
   closePanel: '收起面板',
   tabParams: '参数',
@@ -530,6 +534,8 @@ const ZH_TW: TranslationDict = {
   toastIphoneDisconnected: '已中斷 iPhone 面捕',
   toastIphoneConnectFailed: '連線 iPhone 失敗',
   toastObsUrlCopied: '已複製 OBS 透明來源連結',
+  shareLink: '分享',
+  toastShareCopied: '連結已複製',
   controlPanel: '控制面板',
   closePanel: '收合面板',
   tabParams: '參數',
@@ -764,6 +770,8 @@ const EN: TranslationDict = {
   toastIphoneDisconnected: 'iPhone disconnected',
   toastIphoneConnectFailed: 'Failed to connect to iPhone',
   toastObsUrlCopied: 'OBS transparent URL copied',
+  shareLink: 'Share',
+  toastShareCopied: 'Link copied',
   controlPanel: 'Control panel',
   closePanel: 'Close panel',
   tabParams: 'Params',
@@ -998,6 +1006,8 @@ const JA: TranslationDict = {
   toastIphoneDisconnected: 'iPhone 接続を解除しました',
   toastIphoneConnectFailed: 'iPhone への接続に失敗しました',
   toastObsUrlCopied: 'OBS 透過 URL をコピーしました',
+  shareLink: '共有',
+  toastShareCopied: 'リンクをコピーしました',
   controlPanel: 'コントロールパネル',
   closePanel: 'パネルを閉じる',
   tabParams: 'パラメータ',
@@ -1232,6 +1242,8 @@ const KO: TranslationDict = {
   toastIphoneDisconnected: 'iPhone 연결 해제됨',
   toastIphoneConnectFailed: 'iPhone 연결 실패',
   toastObsUrlCopied: 'OBS 투명 소스 URL 복사됨',
+  shareLink: '공유',
+  toastShareCopied: '링크를 복사했습니다',
   controlPanel: '제어 패널',
   closePanel: '패널 닫기',
   tabParams: '파라미터',

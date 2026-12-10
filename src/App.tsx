@@ -179,6 +179,7 @@ function parseInitialQuery() {
       zoom: null as number | null,
       panX: null as number | null,
       panY: null as number | null,
+      backgroundStyle: null as RenderOptions['backgroundStyle'] | null,
     };
   }
   const sp = new URLSearchParams(window.location.search);
@@ -198,6 +199,9 @@ function parseInitialQuery() {
   const z = parseFloat(sp.get('zoom') ?? '');
   const px = parseFloat(sp.get('panX') ?? '');
   const py = parseFloat(sp.get('panY') ?? '');
+  const bg = sp.get('bg');
+  const backgroundStyle: RenderOptions['backgroundStyle'] | null =
+    bg === 'dark' || bg === 'transparent' || bg === 'chroma' || bg === 'studio' ? bg : null;
   return {
     obsMode,
     charId,
@@ -206,6 +210,7 @@ function parseInitialQuery() {
     zoom: Number.isFinite(z) ? Math.max(0.55, Math.min(2.6, z)) : null,
     panX: Number.isFinite(px) ? Math.max(-0.8, Math.min(0.8, px)) : null,
     panY: Number.isFinite(py) ? Math.max(-0.8, Math.min(0.8, py)) : null,
+    backgroundStyle,
   };
 }
 
@@ -261,7 +266,9 @@ export function App() {
     showMeshWireframe: false,
     showPivots: false,
     showBounds: false,
-    backgroundStyle: initialQueryRef.current.obsMode ? 'transparent' : 'studio',
+    backgroundStyle: initialQueryRef.current.obsMode
+      ? 'transparent'
+      : initialQueryRef.current.backgroundStyle ?? 'studio',
     zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? 1.18 : 0.88),
     panX: initialQueryRef.current.panX ?? 0,
     panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? -0.02 : -0.06),
@@ -1563,6 +1570,38 @@ export function App() {
     targetCharacterId,
   ]);
 
+  const handleCopyShareUrl = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('char', targetCharacterId);
+    url.searchParams.set('mode', trackingMode);
+    url.searchParams.set('zoom', renderOptions.zoom.toFixed(2));
+    url.searchParams.set('panX', renderOptions.panX.toFixed(2));
+    url.searchParams.set('panY', renderOptions.panY.toFixed(2));
+    if (renderOptions.backgroundStyle !== 'studio' && renderOptions.backgroundStyle !== 'image') {
+      url.searchParams.set('bg', renderOptions.backgroundStyle);
+    }
+    const shareUrl = url.toString();
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      void navigator.clipboard.writeText(shareUrl).then(
+        () => showToast(t.toastShareCopied),
+        () => showToast(shareUrl)
+      );
+    } else {
+      showToast(shareUrl);
+    }
+  }, [
+    renderOptions.backgroundStyle,
+    renderOptions.panX,
+    renderOptions.panY,
+    renderOptions.zoom,
+    showToast,
+    t.toastShareCopied,
+    targetCharacterId,
+    trackingMode,
+  ]);
+
   const handleCopyObsUrl = useCallback(() => {
     const basePath = `${window.location.origin}${window.location.pathname}`;
     const obsUrl = `${basePath}?obs=1&char=${encodeURIComponent(targetCharacterId)}&zoom=1.25&panY=-0.18`;
@@ -2057,6 +2096,7 @@ export function App() {
             theme={theme}
             onToggleTheme={handleToggleTheme}
             onSnapshot={handleSnapshot}
+            onCopyShareUrl={handleCopyShareUrl}
             faceDetected={telemetry.faceDetected}
             petBridgeAvailable={petStatus.available}
             petOpen={petStatus.open}
@@ -2139,6 +2179,7 @@ export function App() {
           theme={theme}
           onToggleTheme={handleToggleTheme}
           onSnapshot={handleSnapshot}
+          onCopyShareUrl={handleCopyShareUrl}
           fpsSpanRef={mobileFpsSpanRef}
           activeExpressionId={activeExpressionId}
           onSelectExpression={handleSelectExpression}

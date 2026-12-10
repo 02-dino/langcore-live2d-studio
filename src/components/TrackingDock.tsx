@@ -98,50 +98,21 @@ export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
 }) => {
   const { locale, t } = useI18n();
   const extras = useStudioExtras(locale);
-  const [open, setOpen] = useState(true);
+  const [expressionsOpen, setExpressionsOpen] = useState(true);
+  const [trackingOpen, setTrackingOpen] = useState(true);
   const expressionName = t.exprNames[activeExpressionId] ?? activeExpressionId;
   const trackingOn = telemetry.active;
 
-  if (!open) {
-    return (
-      <aside className="fixed top-[76px] left-3 z-20 w-[264px] max-w-[calc(100vw-1.5rem)]">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={t.expressions}
-          className="pointer-events-auto w-full h-11 px-3 rounded-[16px] hig-material flex items-center gap-2 cursor-pointer text-left"
-          style={{ color: 'var(--md-sys-color-on-surface)' }}
-        >
-          <Smile className="w-3.5 h-3.5 shrink-0 text-[var(--md-sys-color-primary)]" />
-          <span className="text-[12px] font-semibold shrink-0">{t.expressions}</span>
-          <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-            {expressionName}
-          </span>
-          <span className="ml-auto flex items-center gap-1.5 shrink-0">
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ background: trackingOn ? '#49C936' : 'var(--md-sys-color-outline)' }}
-            />
-            <span className="text-[11px] max-w-[72px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-              {trackingOn ? t.tracking : t.cameraOff}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5" />
-          </span>
-        </button>
-      </aside>
-    );
-  }
-
   return (
-    <aside className="fixed top-[76px] bottom-3 left-3 z-20 w-[264px] flex flex-col gap-2.5 pointer-events-none">
-      {/* Section 1: Clean Expressions & AIUEO Vowels */}
+    <aside className="fixed top-[134px] bottom-3 left-3 z-20 w-[264px] max-w-[calc(100vw-1.5rem)] flex flex-col gap-2.5 pointer-events-none">
+      {expressionsOpen ? (
       <section className="pointer-events-auto rounded-[20px] hig-material p-3 flex flex-col gap-2.5">
         <div className="flex items-center gap-1.5">
           <Smile className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
           <h2 className="text-[12.5px] font-semibold tracking-[-0.01em] flex-1">{t.expressions}</h2>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => setExpressionsOpen(false)}
             aria-label={t.expressions}
             title={t.expressions}
             className="md3-interactive w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shrink-0"
@@ -280,13 +251,29 @@ export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
           );
         })()}
       </section>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setExpressionsOpen(true)}
+          aria-label={t.expressions}
+          className="pointer-events-auto w-full h-11 px-3 rounded-[16px] hig-material flex items-center gap-2 cursor-pointer text-left shrink-0"
+          style={{ color: 'var(--md-sys-color-on-surface)' }}
+        >
+          <Smile className="w-3.5 h-3.5 shrink-0 text-[var(--md-sys-color-primary)]" />
+          <span className="text-[12px] font-semibold shrink-0">{t.expressions}</span>
+          <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            {expressionName}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 ml-auto shrink-0" />
+        </button>
+      )}
 
-      {/* Section 2: Face Capture & Privacy Mode */}
+      {trackingOpen ? (
       <section className="pointer-events-auto flex-1 min-h-0 rounded-[20px] hig-material p-3 flex flex-col gap-2 overflow-y-auto studio-scroll">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Video className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
-            <h2 className="text-[12.5px] font-semibold tracking-[-0.01em]">{t.tracking}</h2>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Video className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)] shrink-0" />
+            <h2 className="text-[12.5px] font-semibold tracking-[-0.01em] truncate">{t.tracking}</h2>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -312,6 +299,16 @@ export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
                 )}
               </span>
             )}
+            <button
+              type="button"
+              onClick={() => setTrackingOpen(false)}
+              aria-label={t.tracking}
+              title={t.tracking}
+              className="md3-interactive w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+              style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
+            >
+              <ChevronUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
@@ -722,6 +719,22 @@ export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
           />
         </div>
       </section>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setTrackingOpen(true)}
+          aria-label={t.tracking}
+          className="pointer-events-auto w-full h-11 px-3 rounded-[16px] hig-material flex items-center gap-2 cursor-pointer text-left shrink-0"
+          style={{ color: 'var(--md-sys-color-on-surface)' }}
+        >
+          <Video className="w-3.5 h-3.5 shrink-0 text-[var(--md-sys-color-primary)]" />
+          <span className="text-[12px] font-semibold shrink-0">{t.tracking}</span>
+          <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            {trackingOn ? (telemetry.faceDetected ? t.captured : t.waitingFace) : t.cameraOff}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 ml-auto shrink-0" />
+        </button>
+      )}
     </aside>
   );
 });
