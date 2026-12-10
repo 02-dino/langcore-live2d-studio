@@ -139,6 +139,26 @@ export interface PhysicsConfig {
 }
 
 export type TrackingMode = 'manual' | 'cursor' | 'demo' | 'webcam';
+export type TrackingSource = 'webcam' | 'iphone';
+
+export interface IPhoneBridgeStatus {
+  connected: boolean;
+  receiving: boolean;
+  iphoneIp: string;
+  iphonePort: number;
+  listenPort: number;
+  pps: number;
+  pcIps: string[];
+  lastError: string | null;
+}
+
+export interface SharedStudioControl {
+  characterId?: StudioCharacter['id'];
+  expressionId?: string;
+  partVisibility?: Record<string, boolean>;
+  calibrateSeq?: number;
+  trackingConfig?: Partial<FaceTrackingConfig>;
+}
 
 export interface FaceTrackingConfig {
   mode: TrackingMode;

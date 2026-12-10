@@ -92,6 +92,23 @@ export interface TranslationDict {
   smoothing: string;
   headGain: string;
   exprGain: string;
+  // iPhone VTS & OBS sync
+  sourceWebcam: string;
+  sourceIphoneVts: string;
+  iphoneIpLabel: string;
+  iphoneIpPlaceholder: string;
+  iphoneConnecting: string;
+  iphoneConnect: string;
+  iphoneDisconnect: string;
+  iphoneWaitingData: string;
+  copyObsUrl: string;
+  iphoneBridgeLocalOnly: string;
+  toastIphoneNeedIp: string;
+  toastIphoneInvalidIp: string;
+  toastIphoneRequested: string;
+  toastIphoneDisconnected: string;
+  toastIphoneConnectFailed: string;
+  toastObsUrlCopied: string;
   // Inspector tabs & labels
   controlPanel: string;
   closePanel: string;
@@ -205,6 +222,22 @@ const ZH_CN: TranslationDict = {
   smoothing: '平滑度',
   headGain: '头部增益',
   exprGain: '表情增益',
+  sourceWebcam: '摄像头',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 局域网 IP',
+  iphoneIpPlaceholder: '例如 192.168.1.105',
+  iphoneConnecting: '正在连接...',
+  iphoneConnect: '连接 iPhone 面捕',
+  iphoneDisconnect: '断开 iPhone',
+  iphoneWaitingData: '等待 iPhone 数据 (点此断开)',
+  copyObsUrl: '复制 OBS 透明源链接',
+  iphoneBridgeLocalOnly: 'iPhone UDP 桥接需在本地运行 npm run dev / preview 使用',
+  toastIphoneNeedIp: '请先输入 iPhone 局域网 IP',
+  toastIphoneInvalidIp: '请输入有效的 IPv4 地址（例如 192.168.1.105）',
+  toastIphoneRequested: '已请求 iPhone 面捕，请保持 VTube Studio 在前台',
+  toastIphoneDisconnected: '已断开 iPhone 面捕',
+  toastIphoneConnectFailed: '连接 iPhone 失败',
+  toastObsUrlCopied: '已复制 OBS 透明源链接',
   controlPanel: '控制面板',
   closePanel: '收起面板',
   tabParams: '参数',
@@ -371,6 +404,22 @@ const ZH_TW: TranslationDict = {
   smoothing: '平滑度',
   headGain: '頭部增益',
   exprGain: '表情增益',
+  sourceWebcam: '攝影機',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 區域網路 IP',
+  iphoneIpPlaceholder: '例如 192.168.1.105',
+  iphoneConnecting: '連線中...',
+  iphoneConnect: '連線 iPhone 面捕',
+  iphoneDisconnect: '中斷 iPhone',
+  iphoneWaitingData: '等待 iPhone 資料 (點此中斷)',
+  copyObsUrl: '複製 OBS 透明來源連結',
+  iphoneBridgeLocalOnly: 'iPhone UDP 橋接需在本地執行 npm run dev / preview 使用',
+  toastIphoneNeedIp: '請先輸入 iPhone 區域網路 IP',
+  toastIphoneInvalidIp: '請輸入有效的 IPv4 位址（例如 192.168.1.105）',
+  toastIphoneRequested: '已請求 iPhone 面捕，請保持 VTube Studio 在前景',
+  toastIphoneDisconnected: '已中斷 iPhone 面捕',
+  toastIphoneConnectFailed: '連線 iPhone 失敗',
+  toastObsUrlCopied: '已複製 OBS 透明來源連結',
   controlPanel: '控制面板',
   closePanel: '收合面板',
   tabParams: '參數',
@@ -537,6 +586,22 @@ const EN: TranslationDict = {
   smoothing: 'Smoothing',
   headGain: 'Head Gain',
   exprGain: 'Expr Gain',
+  sourceWebcam: 'Webcam',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone LAN IP',
+  iphoneIpPlaceholder: 'e.g. 192.168.1.105',
+  iphoneConnecting: 'Connecting...',
+  iphoneConnect: 'Connect iPhone',
+  iphoneDisconnect: 'Disconnect',
+  iphoneWaitingData: 'Waiting for iPhone (Stop)',
+  copyObsUrl: 'Copy OBS Transparent URL',
+  iphoneBridgeLocalOnly: 'iPhone UDP bridge requires running locally via npm run dev / preview',
+  toastIphoneNeedIp: 'Enter your iPhone LAN IP first',
+  toastIphoneInvalidIp: 'Enter a valid IPv4 address (e.g. 192.168.1.105)',
+  toastIphoneRequested: 'Requested iPhone stream — keep VTube Studio open',
+  toastIphoneDisconnected: 'iPhone disconnected',
+  toastIphoneConnectFailed: 'Failed to connect to iPhone',
+  toastObsUrlCopied: 'OBS transparent URL copied',
   controlPanel: 'Control panel',
   closePanel: 'Close panel',
   tabParams: 'Params',
@@ -703,6 +768,22 @@ const JA: TranslationDict = {
   smoothing: 'スムージング',
   headGain: '頭部ゲイン',
   exprGain: '表情ゲイン',
+  sourceWebcam: 'カメラ',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone LAN IP',
+  iphoneIpPlaceholder: '例: 192.168.1.105',
+  iphoneConnecting: '接続中...',
+  iphoneConnect: 'iPhone に接続',
+  iphoneDisconnect: '切断',
+  iphoneWaitingData: 'iPhone 待機中 (切断)',
+  copyObsUrl: 'OBS 透過 URL をコピー',
+  iphoneBridgeLocalOnly: 'iPhone UDP 連携はローカルの npm run dev / preview で利用できます',
+  toastIphoneNeedIp: '先に iPhone の LAN IP を入力してください',
+  toastIphoneInvalidIp: '有効な IPv4 アドレスを入力してください',
+  toastIphoneRequested: 'iPhone に要求しました（VTube Studio を前面に保持）',
+  toastIphoneDisconnected: 'iPhone 接続を解除しました',
+  toastIphoneConnectFailed: 'iPhone への接続に失敗しました',
+  toastObsUrlCopied: 'OBS 透過 URL をコピーしました',
   controlPanel: 'コントロールパネル',
   closePanel: 'パネルを閉じる',
   tabParams: 'パラメータ',
@@ -869,6 +950,22 @@ const KO: TranslationDict = {
   smoothing: '부드러움',
   headGain: '머리 감도',
   exprGain: '표정 감도',
+  sourceWebcam: '웹캠',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 로컬 IP',
+  iphoneIpPlaceholder: '예: 192.168.1.105',
+  iphoneConnecting: '연결 중...',
+  iphoneConnect: 'iPhone 연결',
+  iphoneDisconnect: '연결 해제',
+  iphoneWaitingData: 'iPhone 대기 중 (중지)',
+  copyObsUrl: 'OBS 투명 소스 URL 복사',
+  iphoneBridgeLocalOnly: 'iPhone UDP 브리지는 로컬 npm run dev / preview 실행 시 사용할 수 있습니다',
+  toastIphoneNeedIp: '먼저 iPhone 로컬 IP를 입력하세요',
+  toastIphoneInvalidIp: '유효한 IPv4 주소를 입력하세요',
+  toastIphoneRequested: 'iPhone 트래킹 요청됨 (VTube Studio 활성화 유지)',
+  toastIphoneDisconnected: 'iPhone 연결 해제됨',
+  toastIphoneConnectFailed: 'iPhone 연결 실패',
+  toastObsUrlCopied: 'OBS 투명 소스 URL 복사됨',
   controlPanel: '제어 패널',
   closePanel: '패널 닫기',
   tabParams: '파라미터',
