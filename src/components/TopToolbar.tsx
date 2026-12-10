@@ -291,7 +291,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.githubTooltip}
             title={t.githubTooltip}
-            className="md3-interactive hidden min-[1440px]:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
+            className="md3-interactive flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer shrink-0"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
@@ -307,7 +307,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.biliTooltip}
             title={t.biliTooltip}
-            className="md3-interactive hidden min-[1440px]:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
+            className="md3-interactive flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer shrink-0"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
@@ -323,7 +323,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.xPostTooltip}
             title={t.xPostTooltip}
-            className="md3-interactive hidden min-[1440px]:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
+            className="md3-interactive flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer shrink-0"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
@@ -339,7 +339,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.qqTooltip}
             title={t.qqTooltip}
-            className="md3-interactive hidden min-[1440px]:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
+            className="md3-interactive flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer shrink-0"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
@@ -355,7 +355,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             rel="noopener noreferrer"
             aria-label={t.discordTooltip}
             title={t.discordTooltip}
-            className="md3-interactive hidden min-[1440px]:flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer"
+            className="md3-interactive flex w-8.5 h-8.5 rounded-full items-center justify-center cursor-pointer shrink-0"
             style={{
               background: 'var(--md-sys-color-surface-container)',
               color: 'var(--md-sys-color-on-surface)',
