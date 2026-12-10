@@ -104,7 +104,7 @@ export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
   const trackingOn = telemetry.active;
 
   return (
-    <aside className="fixed top-[76px] bottom-3 left-3 z-20 w-[264px] max-w-[calc(100vw-1.5rem)] flex flex-col gap-2.5 pointer-events-none">
+    <aside className="fixed top-[76px] bottom-[76px] left-3 z-20 w-[264px] max-w-[calc(100vw-1.5rem)] flex flex-col gap-2.5 pointer-events-none">
       {expressionsOpen ? (
       <section className="pointer-events-auto rounded-[20px] hig-material p-3 flex flex-col gap-2.5">
         <div className="flex items-center gap-1.5">

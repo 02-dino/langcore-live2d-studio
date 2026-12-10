@@ -4,6 +4,7 @@ import yoloester114 from '../../docs/workshop/yoloester114.jpg';
 import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
 import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
+import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
 
 const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
@@ -104,6 +105,18 @@ const PIECES: Piece[] = [
       ko: '제작 과정',
     },
   },
+  {
+    src: bv19ucezeecp,
+    href: 'https://www.bilibili.com/video/BV19UCEzeEcp/',
+    author: '银河系第三旋臂交通委',
+    title: {
+      'zh-CN': '直出大肥鱼',
+      'zh-TW': '直出大肥魚',
+      en: 'Dafeiyu rig',
+      ja: '大肥魚',
+      ko: '다페이위',
+    },
+  },
 ];
 
 interface WorkshopShelfProps {
@@ -125,7 +138,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   if (!open) {
     return (
       <div
-        className={placement === 'desktop' ? 'fixed bottom-4 left-[292px] z-30' : 'fixed left-2.5 z-30'}
+        className={placement === 'desktop' ? 'fixed bottom-4 left-3 z-30' : 'fixed left-2.5 z-30'}
         style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
       >
         <button
@@ -173,7 +186,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
       aria-label={copy.title}
       className={`fixed z-30 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
         placement === 'desktop'
-          ? 'bottom-4 left-[292px] w-[min(560px,calc(100vw-640px))]'
+          ? 'bottom-4 left-3 w-[min(640px,calc(100vw-360px))]'
           : 'left-2.5 right-2.5'
       }`}
       style={{
@@ -201,7 +214,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         </button>
       </div>
 
-      <div className={`grid gap-2 overflow-y-auto min-h-0 ${placement === 'desktop' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+      <div className={`grid gap-2 overflow-y-auto min-h-0 ${placement === 'desktop' ? 'grid-cols-5' : 'grid-cols-2'}`}>
         {PIECES.map((piece) => (
           <a
             key={piece.href}

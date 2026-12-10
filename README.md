@@ -68,21 +68,25 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
 
 <table>
   <tr>
-    <td width="25%" align="center">
+    <td width="20%" align="center">
       <a href="https://x.com/YoloEster114/status/2130903344223048012"><img src="./docs/workshop/yoloester114.jpg" alt="Tang Naiwa by YoloEster114" width="100%" /></a><br/>
       <sub><a href="https://x.com/YoloEster114/status/2130903344223048012">@YoloEster114</a></sub>
     </td>
-    <td width="25%" align="center">
+    <td width="20%" align="center">
       <a href="https://x.com/zhu12588768/status/2130926710745079858"><img src="./docs/workshop/zhu12588768.jpg" alt="Remake by zhu12588768" width="100%" /></a><br/>
       <sub><a href="https://x.com/zhu12588768/status/2130926710745079858">@zhu12588768</a></sub>
     </td>
-    <td width="25%" align="center">
+    <td width="20%" align="center">
       <a href="https://x.com/bei351009016/status/2130868098966380893"><img src="./docs/workshop/bei351009016.jpg" alt="Local Qwen remake by bei351009016" width="100%" /></a><br/>
       <sub><a href="https://x.com/bei351009016/status/2130868098966380893">@bei351009016</a></sub>
     </td>
-    <td width="25%" align="center">
+    <td width="20%" align="center">
       <a href="https://www.bilibili.com/video/BV1GNCzzsEnb/"><img src="./docs/workshop/bv1gnczzsenb.jpg" alt="Bilibili walkthrough BV1GNCzzsEnb" width="100%" /></a><br/>
       <sub><a href="https://www.bilibili.com/video/BV1GNCzzsEnb/">BV1GNCzzsEnb</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV19UCEzeEcp/"><img src="./docs/workshop/bv19ucezeecp.jpg" alt="Dafeiyu rig by 银河系第三旋臂交通委" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV19UCEzeEcp/">银河系第三旋臂交通委</a></sub>
     </td>
   </tr>
 </table>
