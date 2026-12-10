@@ -45,6 +45,7 @@ export function detectInitialLocale(): Locale {
 
 export interface TranslationDict {
   // Modes
+  trackingMode: string;
   modeCursor: string;
   modeCursorShort: string;
   modeDemo: string;
@@ -63,6 +64,7 @@ export interface TranslationDict {
   recenter: string;
   zoomIn: string;
   zoomOut: string;
+  mobileToolbar: string;
   // Expressions & vowels
   expressions: string;
   expressionsTitle: string;
@@ -73,6 +75,7 @@ export interface TranslationDict {
   tracking: string;
   liveTracking: string;
   cameraOff: string;
+  cameraOffShort: string;
   startingCamera: string;
   startTracking: string;
   startFrontTracking: string;
@@ -89,11 +92,32 @@ export interface TranslationDict {
   smoothing: string;
   headGain: string;
   exprGain: string;
+  // iPhone VTS & OBS sync
+  sourceWebcam: string;
+  sourceIphoneVts: string;
+  iphoneIpLabel: string;
+  iphoneIpPlaceholder: string;
+  iphoneConnecting: string;
+  iphoneConnect: string;
+  iphoneDisconnect: string;
+  iphoneWaitingData: string;
+  copyObsUrl: string;
+  iphoneBridgeLocalOnly: string;
+  toastIphoneNeedIp: string;
+  toastIphoneInvalidIp: string;
+  toastIphoneRequested: string;
+  toastIphoneDisconnected: string;
+  toastIphoneConnectFailed: string;
+  toastObsUrlCopied: string;
   // Inspector tabs & labels
+  controlPanel: string;
+  closePanel: string;
   tabParams: string;
   tabParts: string;
   tabPhysics: string;
   doubleClickReset: string;
+  sliderPhysicsTip: string;
+  sliderResetTip: string;
   reset: string;
   exportJson: string;
   exportRigJson: string;
@@ -119,6 +143,7 @@ export interface TranslationDict {
   // Loading / errors / toasts
   loadingModel: string;
   loadFailed: string;
+  cameraUnsupported: string;
   toastTrackingOn: string;
   toastCameraFailed: string;
   toastTrackingOff: string;
@@ -155,6 +180,7 @@ export interface TranslationDict {
 }
 
 const ZH_CN: TranslationDict = {
+  trackingMode: '追踪模式',
   modeCursor: '光标跟随',
   modeCursorShort: '跟随',
   modeDemo: '演示',
@@ -172,6 +198,7 @@ const ZH_CN: TranslationDict = {
   recenter: '居中',
   zoomIn: '放大画布',
   zoomOut: '缩小画布',
+  mobileToolbar: '移动端工具栏',
   expressions: '表情',
   expressionsTitle: '表情与口型',
   vowels: '口型',
@@ -180,6 +207,7 @@ const ZH_CN: TranslationDict = {
   tracking: '面捕',
   liveTracking: '实时面捕',
   cameraOff: '未开启摄像头',
+  cameraOffShort: '未开启',
   startingCamera: '正在启动...',
   startTracking: '开启面捕',
   startFrontTracking: '开启前置面捕',
@@ -196,10 +224,30 @@ const ZH_CN: TranslationDict = {
   smoothing: '平滑度',
   headGain: '头部增益',
   exprGain: '表情增益',
+  sourceWebcam: '摄像头',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 局域网 IP',
+  iphoneIpPlaceholder: '例如 192.168.1.105',
+  iphoneConnecting: '正在连接...',
+  iphoneConnect: '连接 iPhone 面捕',
+  iphoneDisconnect: '断开 iPhone',
+  iphoneWaitingData: '等待 iPhone 数据 (点此断开)',
+  copyObsUrl: '复制 OBS 透明源链接',
+  iphoneBridgeLocalOnly: 'iPhone UDP 桥接需在本地运行 npm run dev / preview 使用',
+  toastIphoneNeedIp: '请先输入 iPhone 局域网 IP',
+  toastIphoneInvalidIp: '请输入有效的 IPv4 地址（例如 192.168.1.105）',
+  toastIphoneRequested: '已请求 iPhone 面捕，请保持 VTube Studio 在前台',
+  toastIphoneDisconnected: '已断开 iPhone 面捕',
+  toastIphoneConnectFailed: '连接 iPhone 失败',
+  toastObsUrlCopied: '已复制 OBS 透明源链接',
+  controlPanel: '控制面板',
+  closePanel: '收起面板',
   tabParams: '参数',
   tabParts: '图层',
   tabPhysics: '物理',
   doubleClickReset: '双击滑块重置单项',
+  sliderPhysicsTip: '物理引擎实时解算输出',
+  sliderResetTip: '双击重置为默认值',
   reset: '重置',
   exportJson: '导出',
   exportRigJson: '导出 rig.json',
@@ -223,6 +271,7 @@ const ZH_CN: TranslationDict = {
   maskBadge: '蒙版',
   loadingModel: '正在加载模型...',
   loadFailed: '模型加载失败',
+  cameraUnsupported: '当前浏览器环境不支持摄像头访问（需要 HTTPS 或 localhost）',
   toastTrackingOn: '面捕已开启',
   toastCameraFailed: '摄像头启动失败',
   toastTrackingOff: '已关闭面捕',
@@ -315,6 +364,7 @@ const ZH_CN: TranslationDict = {
 };
 
 const ZH_TW: TranslationDict = {
+  trackingMode: '追蹤模式',
   modeCursor: '游標跟隨',
   modeCursorShort: '跟隨',
   modeDemo: '展示',
@@ -332,6 +382,7 @@ const ZH_TW: TranslationDict = {
   recenter: '置中',
   zoomIn: '放大畫布',
   zoomOut: '縮小畫布',
+  mobileToolbar: '行動版工具列',
   expressions: '表情',
   expressionsTitle: '表情與口型',
   vowels: '口型',
@@ -340,6 +391,7 @@ const ZH_TW: TranslationDict = {
   tracking: '面捕',
   liveTracking: '即時面捕',
   cameraOff: '未開啟攝影機',
+  cameraOffShort: '未開啟',
   startingCamera: '啟動中...',
   startTracking: '開啟面捕',
   startFrontTracking: '開啟前置面捕',
@@ -356,10 +408,30 @@ const ZH_TW: TranslationDict = {
   smoothing: '平滑度',
   headGain: '頭部增益',
   exprGain: '表情增益',
+  sourceWebcam: '攝影機',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 區域網路 IP',
+  iphoneIpPlaceholder: '例如 192.168.1.105',
+  iphoneConnecting: '連線中...',
+  iphoneConnect: '連線 iPhone 面捕',
+  iphoneDisconnect: '中斷 iPhone',
+  iphoneWaitingData: '等待 iPhone 資料 (點此中斷)',
+  copyObsUrl: '複製 OBS 透明來源連結',
+  iphoneBridgeLocalOnly: 'iPhone UDP 橋接需在本地執行 npm run dev / preview 使用',
+  toastIphoneNeedIp: '請先輸入 iPhone 區域網路 IP',
+  toastIphoneInvalidIp: '請輸入有效的 IPv4 位址（例如 192.168.1.105）',
+  toastIphoneRequested: '已請求 iPhone 面捕，請保持 VTube Studio 在前景',
+  toastIphoneDisconnected: '已中斷 iPhone 面捕',
+  toastIphoneConnectFailed: '連線 iPhone 失敗',
+  toastObsUrlCopied: '已複製 OBS 透明來源連結',
+  controlPanel: '控制面板',
+  closePanel: '收合面板',
   tabParams: '參數',
   tabParts: '圖層',
   tabPhysics: '物理',
   doubleClickReset: '連點滑桿重設單項',
+  sliderPhysicsTip: '物理引擎即時輸出',
+  sliderResetTip: '按兩下重設為預設值',
   reset: '重設',
   exportJson: '匯出',
   exportRigJson: '匯出 rig.json',
@@ -383,6 +455,7 @@ const ZH_TW: TranslationDict = {
   maskBadge: '遮罩',
   loadingModel: '正在載入模型...',
   loadFailed: '模型載入失敗',
+  cameraUnsupported: '目前的瀏覽器環境不支援存取攝影機（需要 HTTPS 或 localhost）',
   toastTrackingOn: '面捕已開啟',
   toastCameraFailed: '攝影機啟動失敗',
   toastTrackingOff: '已關閉面捕',
@@ -475,6 +548,7 @@ const ZH_TW: TranslationDict = {
 };
 
 const EN: TranslationDict = {
+  trackingMode: 'Tracking mode',
   modeCursor: 'Follow',
   modeCursorShort: 'Follow',
   modeDemo: 'Demo',
@@ -492,6 +566,7 @@ const EN: TranslationDict = {
   recenter: 'Reset',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  mobileToolbar: 'Mobile toolbar',
   expressions: 'Expressions',
   expressionsTitle: 'Expressions & Lips',
   vowels: 'Vowels',
@@ -500,6 +575,7 @@ const EN: TranslationDict = {
   tracking: 'Face Track',
   liveTracking: 'Live Tracking',
   cameraOff: 'Camera off',
+  cameraOffShort: 'Off',
   startingCamera: 'Starting...',
   startTracking: 'Start Tracking',
   startFrontTracking: 'Start Front Camera',
@@ -516,10 +592,30 @@ const EN: TranslationDict = {
   smoothing: 'Smoothing',
   headGain: 'Head Gain',
   exprGain: 'Expr Gain',
+  sourceWebcam: 'Webcam',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone LAN IP',
+  iphoneIpPlaceholder: 'e.g. 192.168.1.105',
+  iphoneConnecting: 'Connecting...',
+  iphoneConnect: 'Connect iPhone',
+  iphoneDisconnect: 'Disconnect',
+  iphoneWaitingData: 'Waiting for iPhone (Stop)',
+  copyObsUrl: 'Copy OBS Transparent URL',
+  iphoneBridgeLocalOnly: 'iPhone UDP bridge requires running locally via npm run dev / preview',
+  toastIphoneNeedIp: 'Enter your iPhone LAN IP first',
+  toastIphoneInvalidIp: 'Enter a valid IPv4 address (e.g. 192.168.1.105)',
+  toastIphoneRequested: 'Requested iPhone stream — keep VTube Studio open',
+  toastIphoneDisconnected: 'iPhone disconnected',
+  toastIphoneConnectFailed: 'Failed to connect to iPhone',
+  toastObsUrlCopied: 'OBS transparent URL copied',
+  controlPanel: 'Control panel',
+  closePanel: 'Close panel',
   tabParams: 'Params',
   tabParts: 'Layers',
   tabPhysics: 'Physics',
   doubleClickReset: 'Double-click slider to reset',
+  sliderPhysicsTip: 'Live physics engine output',
+  sliderResetTip: 'Double-click to reset to default',
   reset: 'Reset',
   exportJson: 'Export',
   exportRigJson: 'Export rig.json',
@@ -543,6 +639,7 @@ const EN: TranslationDict = {
   maskBadge: 'Mask',
   loadingModel: 'Loading model...',
   loadFailed: 'Failed to load model',
+  cameraUnsupported: 'Camera access is unavailable in this browser context. Use HTTPS or localhost.',
   toastTrackingOn: 'Face tracking active',
   toastCameraFailed: 'Camera failed to start',
   toastTrackingOff: 'Tracking stopped',
@@ -635,6 +732,7 @@ const EN: TranslationDict = {
 };
 
 const JA: TranslationDict = {
+  trackingMode: 'トラッキングモード',
   modeCursor: 'カーソル追従',
   modeCursorShort: '追従',
   modeDemo: 'デモ',
@@ -652,6 +750,7 @@ const JA: TranslationDict = {
   recenter: '中央',
   zoomIn: '拡大',
   zoomOut: '縮小',
+  mobileToolbar: 'モバイルツールバー',
   expressions: '表情',
   expressionsTitle: '表情・口形',
   vowels: '口形',
@@ -660,6 +759,7 @@ const JA: TranslationDict = {
   tracking: '顔認識',
   liveTracking: 'リアルタイム顔認識',
   cameraOff: 'カメラ未起動',
+  cameraOffShort: 'オフ',
   startingCamera: '起動中...',
   startTracking: 'トラッキング開始',
   startFrontTracking: 'フロントカメラ開始',
@@ -676,10 +776,30 @@ const JA: TranslationDict = {
   smoothing: 'スムージング',
   headGain: '頭部ゲイン',
   exprGain: '表情ゲイン',
+  sourceWebcam: 'カメラ',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone LAN IP',
+  iphoneIpPlaceholder: '例: 192.168.1.105',
+  iphoneConnecting: '接続中...',
+  iphoneConnect: 'iPhone に接続',
+  iphoneDisconnect: '切断',
+  iphoneWaitingData: 'iPhone 待機中 (切断)',
+  copyObsUrl: 'OBS 透過 URL をコピー',
+  iphoneBridgeLocalOnly: 'iPhone UDP 連携はローカルの npm run dev / preview で利用できます',
+  toastIphoneNeedIp: '先に iPhone の LAN IP を入力してください',
+  toastIphoneInvalidIp: '有効な IPv4 アドレスを入力してください',
+  toastIphoneRequested: 'iPhone に要求しました（VTube Studio を前面に保持）',
+  toastIphoneDisconnected: 'iPhone 接続を解除しました',
+  toastIphoneConnectFailed: 'iPhone への接続に失敗しました',
+  toastObsUrlCopied: 'OBS 透過 URL をコピーしました',
+  controlPanel: 'コントロールパネル',
+  closePanel: 'パネルを閉じる',
   tabParams: 'パラメータ',
   tabParts: 'レイヤー',
   tabPhysics: '物理',
   doubleClickReset: 'ダブルクリックで項目リセット',
+  sliderPhysicsTip: '物理エンジンのリアルタイム出力',
+  sliderResetTip: 'ダブルクリックで初期値に戻す',
   reset: 'リセット',
   exportJson: '出力',
   exportRigJson: 'rig.json を出力',
@@ -703,6 +823,7 @@ const JA: TranslationDict = {
   maskBadge: 'マスク',
   loadingModel: 'モデルを読み込み中...',
   loadFailed: '読み込みに失敗しました',
+  cameraUnsupported: 'このブラウザー環境ではカメラにアクセスできません。HTTPS または localhost が必要です。',
   toastTrackingOn: '顔認識を開始しました',
   toastCameraFailed: 'カメラ起動に失敗しました',
   toastTrackingOff: '顔認識を停止しました',
@@ -795,6 +916,7 @@ const JA: TranslationDict = {
 };
 
 const KO: TranslationDict = {
+  trackingMode: '트래킹 모드',
   modeCursor: '커서 추적',
   modeCursorShort: '추적',
   modeDemo: '데모',
@@ -812,6 +934,7 @@ const KO: TranslationDict = {
   recenter: '중앙',
   zoomIn: '확대',
   zoomOut: '축소',
+  mobileToolbar: '모바일 도구 모음',
   expressions: '표정',
   expressionsTitle: '표정 및 입모양',
   vowels: '입모양',
@@ -820,6 +943,7 @@ const KO: TranslationDict = {
   tracking: '페이스트래킹',
   liveTracking: '실시간 트래킹',
   cameraOff: '카메라 꺼짐',
+  cameraOffShort: '꺼짐',
   startingCamera: '시작 중...',
   startTracking: '트래킹 시작',
   startFrontTracking: '전면 카메라 시작',
@@ -836,10 +960,30 @@ const KO: TranslationDict = {
   smoothing: '부드러움',
   headGain: '머리 감도',
   exprGain: '표정 감도',
+  sourceWebcam: '웹캠',
+  sourceIphoneVts: 'iPhone VTS',
+  iphoneIpLabel: 'iPhone 로컬 IP',
+  iphoneIpPlaceholder: '예: 192.168.1.105',
+  iphoneConnecting: '연결 중...',
+  iphoneConnect: 'iPhone 연결',
+  iphoneDisconnect: '연결 해제',
+  iphoneWaitingData: 'iPhone 대기 중 (중지)',
+  copyObsUrl: 'OBS 투명 소스 URL 복사',
+  iphoneBridgeLocalOnly: 'iPhone UDP 브리지는 로컬 npm run dev / preview 실행 시 사용할 수 있습니다',
+  toastIphoneNeedIp: '먼저 iPhone 로컬 IP를 입력하세요',
+  toastIphoneInvalidIp: '유효한 IPv4 주소를 입력하세요',
+  toastIphoneRequested: 'iPhone 트래킹 요청됨 (VTube Studio 활성화 유지)',
+  toastIphoneDisconnected: 'iPhone 연결 해제됨',
+  toastIphoneConnectFailed: 'iPhone 연결 실패',
+  toastObsUrlCopied: 'OBS 투명 소스 URL 복사됨',
+  controlPanel: '제어 패널',
+  closePanel: '패널 닫기',
   tabParams: '파라미터',
   tabParts: '레이어',
   tabPhysics: '물리',
   doubleClickReset: '슬라이더 더블클릭으로 초기화',
+  sliderPhysicsTip: '물리 엔진의 실시간 출력',
+  sliderResetTip: '두 번 클릭하여 기본값으로 초기화',
   reset: '초기화',
   exportJson: '내보내기',
   exportRigJson: 'rig.json 내보내기',
@@ -863,6 +1007,7 @@ const KO: TranslationDict = {
   maskBadge: '마스크',
   loadingModel: '모델 불러오는 중...',
   loadFailed: '모델 로드 실패',
+  cameraUnsupported: '이 브라우저 환경에서는 카메라에 액세스할 수 없습니다. HTTPS 또는 localhost가 필요합니다.',
   toastTrackingOn: '페이스트래킹 시작됨',
   toastCameraFailed: '카메라 시작 실패',
   toastTrackingOff: '트래킹 중지됨',

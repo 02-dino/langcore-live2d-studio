@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Sparkles, X } from 'lucide-react';
 import { useI18n } from '../i18n/translations';
 
@@ -7,6 +7,7 @@ export const NOUMI_GLOBAL_URL = 'https://noumi.ai/?s=misaka';
 export const X_POST_URL = 'https://x.com/misakagogogo/status/2130546112713179347';
 export const BILIBILI_URL = 'https://www.bilibili.com/video/BV1vgCez2Ekv/';
 export const GITHUB_REPO_URL = 'https://github.com/Misakago/langcore-live2d-studio';
+const GUIDE_DISMISSED_KEY = 'live2d-studio-brand-guide-dismissed';
 
 export const XLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -37,19 +38,33 @@ interface BrandLinkWithGuideProps {
 export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = ({ suffix }) => {
   const { locale, t } = useI18n();
   const [showGuide, setShowGuide] = useState(false);
+  const guideTimerRef = useRef<number | undefined>(undefined);
 
   const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
   const targetUrl = isChinese ? LANGCORE_CN_URL : NOUMI_GLOBAL_URL;
 
   useEffect(() => {
+    try {
+      if (window.localStorage.getItem(GUIDE_DISMISSED_KEY) !== null) return;
+    } catch {
+      // ignore storage errors
+    }
     const timer = window.setTimeout(() => {
+      guideTimerRef.current = undefined;
       setShowGuide(true);
     }, 850);
+    guideTimerRef.current = timer;
     return () => window.clearTimeout(timer);
   }, []);
 
   const dismiss = () => {
+    window.clearTimeout(guideTimerRef.current);
     setShowGuide(false);
+    try {
+      window.localStorage.setItem(GUIDE_DISMISSED_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
   };
 
   return (

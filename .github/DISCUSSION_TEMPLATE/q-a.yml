@@ -1,35 +1,23 @@
-title: "[Q] "
+title: "[Q&A] "
+labels: ["question"]
 body:
   - type: markdown
     attributes:
       value: |
-        Ask a concrete engineering question. Include the file, command, or browser you hit.
-  - type: dropdown
-    id: topic
-    attributes:
-      label: Area
-      options:
-        - Local run (`npm run dev`)
-        - `scripts/process_rig.mjs` / PNG alignment
-        - WebGL2 renderer / stencil / FFD
-        - Physics3
-        - MediaPipe ARKit 52
-        - Agent Skill
-        - wrangler / Cloudflare deploy
-        - Other
-    validations:
-      required: true
+        Ask anything about running the studio, rigging your own character, or using the `nb3-live2d-studio` Agent Skill. Mark the helpful reply as **Answer** ✅.
+        欢迎提问！问题解决后请把有帮助的回复标记为 **Answer**。
   - type: textarea
     id: question
     attributes:
-      label: Question
-      description: What you did, what you expected, what you got (logs, screenshots, layer names).
+      label: Your question / 你的问题
     validations:
       required: true
   - type: textarea
+    id: context
+    attributes:
+      label: What have you tried? / 已尝试的方法
+  - type: input
     id: env
     attributes:
-      label: Environment
-      placeholder: Browser + OS, desktop or mobile, face tracking on/off, Node version
-    validations:
-      required: false
+      label: Environment / 环境（optional）
+      placeholder: "Browser · OS · device · demo or local"

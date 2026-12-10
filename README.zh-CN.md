@@ -15,7 +15,8 @@
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/在线体验-立即试玩-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="在线体验" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/讨论区-欢迎参与-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="讨论区" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-AGPL--3.0-10b981?style=for-the-badge" alt="AGPL-3.0 License" /></a>
+  <a href="./ASSETS_LICENSE.md"><img src="https://img.shields.io/badge/Assets-CC%20BY--NC--ND%204.0-f59e0b?style=for-the-badge" alt="Assets CC BY-NC-ND 4.0" /></a>
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-已内置-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-演示视频-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili 演示" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-展示推文-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
@@ -122,3 +123,13 @@ npx wrangler deploy
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
 
 如果这个项目或 Agent Skill 对你有启发，欢迎点个 **Star** ⭐ 支持一下！
+
+---
+
+## 开源协议
+
+本项目采用 **代码 + 美术资产双协议拆分**：
+
+- **源代码（`src/`、`scripts/`、`.agents/` 与工程配置）**：采用 **[GNU AGPL-3.0](./LICENSE)**。任何基于本项目改造并对外提供托管 SaaS 服务的行为，均须开源对应修改代码；如需闭源商业集成或私有 SaaS 授权，请联系维护者获取商业授权。
+- **角色立绘、拆分层模型与演示素材（`public/model/`、`docs/` 演示图及后续 `presets/`）**：独立采用 **[CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)**（仅限个人学习与非商业演示，未经书面许可禁止用于任何商业产品、收费 SaaS 或二次分发）。
+- **第三方依赖资产（`public/mediapipe/`）**：沿用上游 Apache-2.0 协议。

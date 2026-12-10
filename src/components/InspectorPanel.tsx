@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   ZoomIn,
+  Volume2,
 } from 'lucide-react';
 import {
   PARAM_DEFINITIONS,
@@ -23,8 +24,9 @@ import {
 import { StudioSlider } from './StudioSlider';
 import { useI18n } from '../i18n/translations';
 import { PartPreviewModal } from './PartPreviewModal';
+import { SpeechPanel, useSpeechDict } from './SpeechPanel';
 
-type InspectorTab = 'params' | 'parts' | 'physics';
+type InspectorTab = 'params' | 'parts' | 'physics' | 'speech';
 type PartFilter = 'all' | 'face' | 'hair' | 'body' | 'accessory';
 
 interface InspectorPanelProps {
@@ -72,6 +74,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onExportRigJson,
 }) => {
   const { t, getPartLabel } = useI18n();
+  const speechDict = useSpeechDict();
   const [tab, setTab] = useState<InspectorTab>('params');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
@@ -95,7 +98,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
   return (
     <>
-    <aside className="fixed top-[76px] bottom-3 right-3 z-20 w-[308px] rounded-[20px] hig-material flex flex-col overflow-hidden">
+    <aside className="fixed top-[76px] bottom-3 right-3 z-20 w-[328px] rounded-[20px] hig-material flex flex-col overflow-hidden">
       {/* Segmented Inspector Tabs */}
       <div
         className="p-2 border-b flex items-center gap-1"
@@ -103,9 +106,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       >
         {(
           [
-            { id: 'params', label: t.tabParams, icon: <Sliders className="w-3.5 h-3.5" /> },
-            { id: 'parts', label: t.tabParts, icon: <Layers className="w-3.5 h-3.5" /> },
-            { id: 'physics', label: t.tabPhysics, icon: <Wind className="w-3.5 h-3.5" /> },
+            { id: 'params', label: t.tabParams, icon: <Sliders className="w-3 h-3" /> },
+            { id: 'parts', label: t.tabParts, icon: <Layers className="w-3 h-3" /> },
+            { id: 'physics', label: t.tabPhysics, icon: <Wind className="w-3 h-3" /> },
+            { id: 'speech', label: speechDict.tab, icon: <Volume2 className="w-3 h-3" /> },
           ] as const
         ).map((tItem) => {
           const active = tab === tItem.id;
@@ -114,7 +118,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               key={tItem.id}
               type="button"
               onClick={() => setTab(tItem.id)}
-              className="md3-interactive flex-1 h-8 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="md3-interactive flex-1 min-w-0 h-8 px-1 rounded-full text-[11.5px] font-semibold flex items-center justify-center gap-1 cursor-pointer"
               style={{
                 background: active
                   ? 'var(--md-sys-color-primary-container)'
@@ -124,8 +128,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   : 'var(--md-sys-color-on-surface-variant)',
               }}
             >
-              {tItem.icon}
-              <span>{tItem.label}</span>
+              <span className="shrink-0">{tItem.icon}</span>
+              <span className="truncate">{tItem.label}</span>
             </button>
           );
         })}
@@ -482,6 +486,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </div>
           </div>
         )}
+        {tab === 'speech' && <SpeechPanel />}
       </div>
     </aside>
 

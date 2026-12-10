@@ -1,38 +1,14 @@
 title: "[Idea] "
+labels: ["enhancement"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Propose a concrete change to the engine, rig pipeline, Studio UI, or Agent Skill.
-        A file path, failure mode, or API shape is more useful than a vibe.
   - type: textarea
-    id: proposal
+    id: idea
     attributes:
-      label: Proposal
-      description: What should change, and where in the repo?
-      placeholder: e.g. expose Physics3 damping per chain in src/engine/physics.ts, add a halo cleanup pass in scripts/process_rig.mjs
-    validations:
-      required: true
-  - type: dropdown
-    id: area
-    attributes:
-      label: Area
-      options:
-        - Part extraction (scripts/process_rig.mjs)
-        - WebGL2 renderer / stencil / FFD
-        - Physics3
-        - Face tracking / lip-sync
-        - Studio UI (desktop or mobile)
-        - Agent Skill
-        - Packaging / Cloudflare deploy
-        - Tests / Playwright QA
-        - Other
+      label: The idea / 想法
+      description: What would you like to see, and why? 想要什么、为什么。
     validations:
       required: true
   - type: textarea
-    id: repro
+    id: usecase
     attributes:
-      label: Current behavior
-      description: Optional. What happens today, and how do you trigger it?
-    validations:
-      required: false
+      label: Use case / 使用场景

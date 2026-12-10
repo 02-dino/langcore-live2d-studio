@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../i18n/translations';
 
 interface StudioSliderProps {
   label: string;
@@ -25,6 +26,7 @@ export const StudioSlider: React.FC<StudioSliderProps> = ({
   readOnly = false,
   onChange,
 }) => {
+  const { t } = useI18n();
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
   const hasZeroCenter = min < 0 && max > 0;
   const zeroPct = hasZeroCenter ? ((0 - min) / (max - min)) * 100 : 0;
@@ -42,7 +44,7 @@ export const StudioSlider: React.FC<StudioSliderProps> = ({
           onChange(defaultValue);
         }
       }}
-      title={readOnly ? '物理引擎实时解算输出' : '双击重置为默认值'}
+      title={readOnly ? t.sliderPhysicsTip : t.sliderResetTip}
     >
       <div className="flex items-baseline justify-between gap-2 mb-1">
         <div className="flex items-baseline gap-1.5 min-w-0">
@@ -114,7 +116,7 @@ export const StudioSlider: React.FC<StudioSliderProps> = ({
 
         <input
           type="range"
-          className="studio-slider relative z-10"
+          className="studio-slider studio-slider--overlay relative z-10"
           min={min}
           max={max}
           step={step}

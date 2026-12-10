@@ -3,25 +3,26 @@ body:
   - type: markdown
     attributes:
       value: |
-        Share a remake, a patch, or a fork of this pipeline. Include the parts that broke.
+        Show us what you built! Characters rigged with the studio or the Agent Skill, forks, VTuber setups, experiments…
+        晒出你的作品：用本项目或 Agent Skill 制作的角色、二创、VTuber 方案等。请只分享你拥有权利的素材。
   - type: textarea
     id: what
     attributes:
-      label: What you built
-      description: Character, layer count, whether you used nb3-live2d-studio as-is, and which engine files you touched.
+      label: What did you make? / 作品介绍
     validations:
       required: true
   - type: textarea
-    id: breakage
+    id: media
     attributes:
-      label: What broke
-      description: Pixel alignment, stencil eyes, neck FK, physics overshoot, MediaPipe WASM paths, mobile gestures, etc.
+      label: Images / GIF / video · 图片或视频
     validations:
-      required: false
+      required: true
   - type: input
     id: link
     attributes:
-      label: Repo or demo URL
-      placeholder: https://
-    validations:
-      required: false
+      label: Link (demo / repo / post) · 链接
+  - type: textarea
+    id: notes
+    attributes:
+      label: Workflow notes / 制作心得
+      description: Prompts, part counts, tweaks to the pipeline — helps others learn. 提示词、拆分层数、流程调整等。

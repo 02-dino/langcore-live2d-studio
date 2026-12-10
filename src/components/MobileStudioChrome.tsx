@@ -22,6 +22,7 @@ import {
   Sun,
   Video,
   VideoOff,
+  Volume2,
   Wind,
   X,
   AlertCircle,
@@ -47,6 +48,7 @@ import {
   type VowelPreset,
 } from '../types/live2d';
 import { StudioSlider } from './StudioSlider';
+import { SpeechPanel, useSpeechDict } from './SpeechPanel';
 import { useI18n } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import {
@@ -60,7 +62,14 @@ import {
 } from './BrandLinkWithGuide';
 import { PartPreviewModal } from './PartPreviewModal';
 
-export type MobileSheetId = 'expr' | 'tracking' | 'params' | 'parts' | 'physics' | null;
+export type MobileSheetId =
+  | 'expr'
+  | 'tracking'
+  | 'speech'
+  | 'params'
+  | 'parts'
+  | 'physics'
+  | null;
 type PartFilter = 'all' | 'face' | 'hair' | 'body' | 'accessory';
 
 interface MobileStudioChromeProps {
@@ -139,6 +148,7 @@ const PART_FILTERS: Array<{ id: PartFilter; label: string }> = [
 const DOCK_TABS: Array<{ id: Exclude<MobileSheetId, null>; label: string; icon: React.ReactNode }> = [
   { id: 'expr', label: '表情', icon: <Smile className="w-[18px] h-[18px]" /> },
   { id: 'tracking', label: '面捕', icon: <Video className="w-[18px] h-[18px]" /> },
+  { id: 'speech', label: '说话', icon: <Volume2 className="w-[18px] h-[18px]" /> },
   { id: 'params', label: '参数', icon: <Sliders className="w-[18px] h-[18px]" /> },
   { id: 'parts', label: '图层', icon: <Layers className="w-[18px] h-[18px]" /> },
   { id: 'physics', label: '物理', icon: <Wind className="w-[18px] h-[18px]" /> },
@@ -187,6 +197,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
   onExportRigJson,
 }) => {
   const { t, getModeLabel, getPartLabel } = useI18n();
+  const speechDict = useSpeechDict();
   const [paramGroup, setParamGroup] = useState<ParamGroupId>('head');
   const [partFilter, setPartFilter] = useState<PartFilter>('all');
   const [previewPartId, setPreviewPartId] = useState<string | null>(null);
@@ -415,7 +426,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
             <VideoOff className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface-variant)] opacity-70" />
             <span className="text-[9.5px] text-[var(--md-sys-color-on-surface-variant)]">
-              未开启
+              {t.cameraOffShort}
             </span>
           </div>
         )}
@@ -430,7 +441,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           <div
             className="flex items-center p-1 rounded-full hig-material gap-0.5"
             role="tablist"
-            aria-label="追踪模式"
+            aria-label={t.trackingMode}
           >
             {MODE_ITEMS.map((item) => {
               const active = trackingMode === item.id;
@@ -469,7 +480,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
       {/* 4. Non-Blocking Translucent Bottom Sheet (Character stays visible above!) */}
       {activeSheet && (
         <section
-          aria-label="控制面板"
+          aria-label={t.controlPanel}
           className="fixed left-2.5 right-2.5 z-25 rounded-[22px] hig-material-elevated mobile-sheet-enter flex flex-col overflow-hidden"
           style={{
             bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 66px)',
@@ -489,6 +500,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                 <h2 className="text-[13px] font-semibold">
                   {activeSheet === 'expr' && t.expressionsTitle}
                   {activeSheet === 'tracking' && t.liveTracking}
+                  {activeSheet === 'speech' && speechDict.title}
                   {activeSheet === 'params' && t.tabParams}
                   {activeSheet === 'parts' && `${t.layersCount} (${sortedParts.length})`}
                   {activeSheet === 'physics' && t.physicsEngine}
@@ -549,7 +561,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeSheet(null)}
-                  aria-label="收起面板"
+                  aria-label={t.closePanel}
                   className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
                   style={{
                     background: 'var(--md-sys-color-surface-container-high)',
@@ -797,6 +809,9 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                 </div>
               </div>
             )}
+
+            {/* TAB: Speech (TTS 朗读 + 口型同步) */}
+            {activeSheet === 'speech' && <SpeechPanel />}
 
             {/* TAB: Parameters (Categorized horizontal pills for fast thumb navigation) */}
             {activeSheet === 'params' && (
@@ -1071,8 +1086,8 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
 
       {/* 5. MD3 Floating Bottom Navigation Dock */}
       <nav
-        aria-label="移动端工具栏"
-        className="fixed left-2.5 right-2.5 z-30 h-[56px] px-1.5 rounded-[20px] hig-material grid grid-cols-5 items-center"
+        aria-label={t.mobileToolbar}
+        className="fixed left-2.5 right-2.5 z-30 h-[56px] px-1.5 rounded-[20px] hig-material grid grid-cols-6 items-center"
         style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }}
       >
         {DOCK_TABS.map((tabItem) => {
@@ -1082,11 +1097,13 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
               ? t.expressions
               : tabItem.id === 'tracking'
                 ? t.tracking
-                : tabItem.id === 'params'
-                  ? t.tabParams
-                  : tabItem.id === 'parts'
-                    ? t.tabParts
-                    : t.tabPhysics;
+                : tabItem.id === 'speech'
+                  ? speechDict.tab
+                  : tabItem.id === 'params'
+                    ? t.tabParams
+                    : tabItem.id === 'parts'
+                      ? t.tabParts
+                      : t.tabPhysics;
           return (
             <button
               key={tabItem.id}

@@ -77,6 +77,9 @@ void main() {
   }
 
   if (c.a <= 0.002) discard;
+  // Texels are uploaded premultiplied so filtering never blends in the RGB of
+  // fully transparent texels; recover the straight colour for the passes below.
+  c.rgb /= c.a;
 
   // Dynamic anime bangs cast shadow (soft cool-violet skin tint)
   if (u_mode == 3) {
@@ -242,7 +245,7 @@ export class Live2DWebGLRenderer {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       gl.generateMipmap(gl.TEXTURE_2D);
 
