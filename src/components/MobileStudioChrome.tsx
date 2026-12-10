@@ -49,7 +49,15 @@ import {
 import { StudioSlider } from './StudioSlider';
 import { useI18n } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { BrandLinkWithGuide, GitHubLogoIcon, GITHUB_REPO_URL, XLogoIcon, X_POST_URL } from './BrandLinkWithGuide';
+import {
+  BrandLinkWithGuide,
+  BilibiliLogoIcon,
+  BILIBILI_URL,
+  GitHubLogoIcon,
+  GITHUB_REPO_URL,
+  XLogoIcon,
+  X_POST_URL,
+} from './BrandLinkWithGuide';
 import { PartPreviewModal } from './PartPreviewModal';
 
 export type MobileSheetId = 'expr' | 'tracking' | 'params' | 'parts' | 'physics' | null;
@@ -295,6 +303,21 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
             }}
           >
             <GitHubLogoIcon className="w-4 h-4" />
+          </a>
+
+          <a
+            href={BILIBILI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.biliTooltip}
+            title={t.biliTooltip}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+            }}
+          >
+            <BilibiliLogoIcon className="w-4 h-4" />
           </a>
 
           <a

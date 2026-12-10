@@ -17,6 +17,7 @@
   <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/讨论区-欢迎参与-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="讨论区" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" /></a>
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-已内置-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
+  <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-演示视频-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili 演示" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-展示推文-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
 </p>
 
@@ -31,6 +32,7 @@
 基于 **Nano Banana 3** 精细拆件与零官方 SDK 自研 **WebGL2** 引擎打造的纯浏览器端 Live2D 互动工作台，将一张角色设定图拆解为 **47 组像素级对齐的 RGBA 图层**，支持多段耦合摆锤物理与纯本地 ARKit 52 实时面捕。
 
 - **在线体验（桌面 & 移动端）**：https://langcore-live2d-studio.togetherconsider.workers.dev
+- **Bilibili 演示视频**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka) 了解背后的 AI 产品生态。
 
@@ -116,6 +118,7 @@ npx wrangler deploy
 - **Noumi（海外站）**：https://noumi.ai/?s=misaka
 - **在线体验**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **讨论区**：https://github.com/Misakago/langcore-live2d-studio/discussions
+- **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
 
 如果这个项目或 Agent Skill 对你有启发，欢迎点个 **Star** ⭐ 支持一下！

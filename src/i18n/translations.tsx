@@ -137,6 +137,8 @@ export interface TranslationDict {
   guideDismiss: string;
   xPostLabel: string;
   xPostTooltip: string;
+  biliLabel: string;
+  biliTooltip: string;
   githubTooltip: string;
   previewLayer: string;
   previewBackdrop: string;
@@ -238,6 +240,8 @@ const ZH_CN: TranslationDict = {
   guideDismiss: '关闭引导',
   xPostLabel: '推文',
   xPostTooltip: '前往 X (Twitter) 查看讨论',
+  biliLabel: 'B站',
+  biliTooltip: '前往 Bilibili 观看演示视频',
   githubTooltip: '查看 GitHub 开源仓库',
   previewLayer: '放大预览图层',
   previewBackdrop: '切换底色',
@@ -396,6 +400,8 @@ const ZH_TW: TranslationDict = {
   guideDismiss: '關閉引導',
   xPostLabel: '貼文',
   xPostTooltip: '前往 X (Twitter) 查看討論',
+  biliLabel: 'B站',
+  biliTooltip: '前往 Bilibili 觀看演示影片',
   githubTooltip: '查看 GitHub 開源倉庫',
   previewLayer: '放大預覽圖層',
   previewBackdrop: '切換底色',
@@ -554,6 +560,8 @@ const EN: TranslationDict = {
   guideDismiss: 'Dismiss',
   xPostLabel: 'X Post',
   xPostTooltip: 'View post on X (Twitter)',
+  biliLabel: 'Bili',
+  biliTooltip: 'Watch the demo on Bilibili',
   githubTooltip: 'View GitHub Repository',
   previewLayer: 'Inspect Layer',
   previewBackdrop: 'Backdrop',
@@ -712,6 +720,8 @@ const JA: TranslationDict = {
   guideDismiss: '閉じる',
   xPostLabel: 'X 投稿',
   xPostTooltip: 'X (Twitter) で投稿を見る',
+  biliLabel: 'Bili',
+  biliTooltip: 'Bilibili でデモ動画を見る',
   githubTooltip: 'GitHub リポジトリを見る',
   previewLayer: 'レイヤー拡大プレビュー',
   previewBackdrop: '背景切替',
@@ -870,6 +880,8 @@ const KO: TranslationDict = {
   guideDismiss: '닫기',
   xPostLabel: 'X 게시물',
   xPostTooltip: 'X (Twitter) 게시물 보기',
+  biliLabel: 'Bili',
+  biliTooltip: 'Bilibili에서 데모 영상 보기',
   githubTooltip: 'GitHub 저장소 보기',
   previewLayer: '레이어 확대 미리보기',
   previewBackdrop: '배경 전환',
