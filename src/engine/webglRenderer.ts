@@ -7,6 +7,7 @@ import {
   type RenderOptions,
   type RigManifest,
 } from '../types/live2d';
+import { resolveCanvasPixelCoords } from '../types/petBridge';
 import { evalBezierPath1D, evalCubicWarpDeltaInto } from './bezierWarp';
 
 const enum PartRole {
@@ -696,6 +697,7 @@ export class Live2DWebGLRenderer {
   private tmpY = 0;
   private lastParams = new Float32Array(PARAM_KEYS.length);
   private lastParamsValid = false;
+  private hitPixel = new Uint8Array(4);
 
   // Hoisted frame-constant kinematics (computed ONCE per frame — zero closures!)
   private fAx = 0;
@@ -2550,6 +2552,34 @@ export class Live2DWebGLRenderer {
     // Leave no dangling VAO bound after frame completion
     gl.bindVertexArray(null);
     this.cachedVao = null;
+  }
+
+  public isOpaqueAtClientPoint(
+    clientX: number,
+    clientY: number,
+    alphaThreshold = 12
+  ): boolean {
+    if (this.disposed || this.gl.isContextLost()) return false;
+    const rect = this.canvas.getBoundingClientRect();
+    const coords = resolveCanvasPixelCoords(
+      clientX,
+      clientY,
+      rect,
+      this.canvas.width,
+      this.canvas.height
+    );
+    if (!coords) return false;
+    this.hitPixel[3] = 0;
+    this.gl.readPixels(
+      coords.glX,
+      coords.glY,
+      1,
+      1,
+      this.gl.RGBA,
+      this.gl.UNSIGNED_BYTE,
+      this.hitPixel
+    );
+    return this.hitPixel[3] >= alphaThreshold;
   }
 
   public captureSnapshot(): string {

@@ -1,12 +1,17 @@
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import type { FaceTrackingConfig, ParamId, ParamValues, TrackingTelemetry } from '../types/live2d';
 import { OneEuroFilter } from './bezierWarp';
+import { computeEyeAndGazeParams } from './petFaceCompensation';
 
 interface CalibrationOffsets {
   yaw: number;
   pitch: number;
   roll: number;
   mouthOpen: number;
+  gazeX?: number;
+  gazeY?: number;
+  blinkL?: number;
+  blinkR?: number;
 }
 
 const WASM_LOCAL = './mediapipe/wasm';
@@ -61,7 +66,16 @@ export class WebcamFaceTracker {
   private currentFps = 0;
 
   private calibration: CalibrationOffsets = { yaw: 0, pitch: 0, roll: 0, mouthOpen: 0 };
-  private lastRawPose = { yaw: 0, pitch: 0, roll: 0, mouthOpen: 0 };
+  private lastRawPose: {
+    yaw: number;
+    pitch: number;
+    roll: number;
+    mouthOpen: number;
+    gazeX: number;
+    gazeY: number;
+    blinkL: number;
+    blinkR: number;
+  } = { yaw: 0, pitch: 0, roll: 0, mouthOpen: 0, gazeX: 0, gazeY: 0, blinkL: 0, blinkR: 0 };
   private filters = new Map<ParamId, OneEuroFilter>();
   private smoothed: Partial<ParamValues> = {};
   private latestLandmarks: Array<{ x: number; y: number; z: number }> = [];
@@ -184,7 +198,8 @@ export class WebcamFaceTracker {
   }
 
   public step(
-    config: FaceTrackingConfig
+    config: FaceTrackingConfig,
+    options?: { petEyeCompensation?: boolean }
   ): { params: Partial<ParamValues> | null; telemetry: TrackingTelemetry } {
     if (!this.running || !this.video || !this.landmarker || this.video.readyState < 2) {
       return {
@@ -275,7 +290,6 @@ export class WebcamFaceTracker {
     }
 
     const rawJaw = bs.jawOpen ?? 0;
-    this.lastRawPose = { yaw: rawYaw, pitch: rawPitch, roll: rawRoll, mouthOpen: rawJaw };
 
     const mirrorSign = config.mirror ? -1 : 1;
     const headSens = config.headSensitivity;
@@ -286,32 +300,62 @@ export class WebcamFaceTracker {
     const pitchDeg = clamp(-(rawPitch - this.calibration.pitch) * 1.28 * headSens, -30, 30);
     const rollDeg = clamp((rawRoll - this.calibration.roll) * 1.08 * headSens * mirrorSign, -30, 30);
 
-    // Eyes
+    // Eyes & Gaze (optional pet-mode downward-gaze anti-squint & centering compensation)
     const blinkL = bs.eyeBlinkLeft ?? 0;
     const blinkR = bs.eyeBlinkRight ?? 0;
     const wideL = bs.eyeWideLeft ?? 0;
     const wideR = bs.eyeWideRight ?? 0;
     const squintL = bs.eyeSquintLeft ?? 0;
     const squintR = bs.eyeSquintRight ?? 0;
-
-    const rawEyeOpenL = clamp(1 - blinkL * 1.38 * eyeSens + wideL * 0.42, 0, 1.25);
-    const rawEyeOpenR = clamp(1 - blinkR * 1.38 * eyeSens + wideR * 0.42, 0, 1.25);
-    const mappedEyeLOpen = config.mirror ? rawEyeOpenR : rawEyeOpenL;
-    const mappedEyeROpen = config.mirror ? rawEyeOpenL : rawEyeOpenR;
-
-    const smileScoreL = clamp((bs.mouthSmileLeft ?? 0) * 0.72 + squintL * 0.65, 0, 1);
-    const smileScoreR = clamp((bs.mouthSmileRight ?? 0) * 0.72 + squintR * 0.65, 0, 1);
-
-    // Gaze
     const lookOutL = bs.eyeLookOutLeft ?? 0;
     const lookInL = bs.eyeLookInLeft ?? 0;
     const lookOutR = bs.eyeLookOutRight ?? 0;
     const lookInR = bs.eyeLookInRight ?? 0;
-    const gazeX = clamp(((lookOutR - lookInR) + (lookInL - lookOutL)) * 0.95 * eyeSens * mirrorSign, -1, 1);
-
     const lookUp = ((bs.eyeLookUpLeft ?? 0) + (bs.eyeLookUpRight ?? 0)) * 0.5;
-    const lookDown = ((bs.eyeLookDownLeft ?? 0) + (bs.eyeLookDownRight ?? 0)) * 0.5;
-    const gazeY = clamp((lookUp - lookDown) * 1.35 * eyeSens, -1, 1);
+    const lookDownL = bs.eyeLookDownLeft ?? 0;
+    const lookDownR = bs.eyeLookDownRight ?? 0;
+    const lookDown = (lookDownL + lookDownR) * 0.5;
+
+    const eyeGaze = computeEyeAndGazeParams({
+      blinkL,
+      blinkR,
+      wideL,
+      wideR,
+      lookOutL,
+      lookInL,
+      lookOutR,
+      lookInR,
+      lookUp,
+      lookDown,
+      lookDownL,
+      lookDownR,
+      eyeSensitivity: eyeSens,
+      mirror: config.mirror,
+      petMode: Boolean(options?.petEyeCompensation),
+      calibrationGazeX: this.calibration.gazeX,
+      calibrationGazeY: this.calibration.gazeY,
+      calibrationBlinkL: this.calibration.blinkL,
+      calibrationBlinkR: this.calibration.blinkR,
+    });
+
+    this.lastRawPose = {
+      yaw: rawYaw,
+      pitch: rawPitch,
+      roll: rawRoll,
+      mouthOpen: rawJaw,
+      gazeX: eyeGaze.rawGazeX,
+      gazeY: eyeGaze.rawGazeY,
+      blinkL,
+      blinkR,
+    };
+
+    const mappedEyeLOpen = eyeGaze.eyeLOpen;
+    const mappedEyeROpen = eyeGaze.eyeROpen;
+    const gazeX = eyeGaze.gazeX;
+    const gazeY = eyeGaze.gazeY;
+
+    const smileScoreL = clamp((bs.mouthSmileLeft ?? 0) * 0.72 + squintL * 0.65, 0, 1);
+    const smileScoreR = clamp((bs.mouthSmileRight ?? 0) * 0.72 + squintR * 0.65, 0, 1);
 
     // Eyebrows (Y + Angle + Form)
     const browUpInner = bs.browInnerUp ?? 0;
@@ -409,10 +453,17 @@ export class AudioLipSyncAnalyzer {
   private stream: MediaStream | null = null;
   private data: Uint8Array<ArrayBuffer> | null = null;
   private smoothVol = 0;
+  private sessionSeq = 0;
 
   public async start(): Promise<void> {
     this.stop();
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    const seq = ++this.sessionSeq;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    if (seq !== this.sessionSeq) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    this.stream = stream;
     this.ctx = new AudioContext();
     const src = this.ctx.createMediaStreamSource(this.stream);
     this.analyser = this.ctx.createAnalyser();
@@ -421,7 +472,12 @@ export class AudioLipSyncAnalyzer {
     this.data = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
   }
 
+  public isRunning(): boolean {
+    return this.stream !== null && this.analyser !== null;
+  }
+
   public stop(): void {
+    this.sessionSeq++;
     if (this.stream) {
       this.stream.getTracks().forEach((t) => t.stop());
       this.stream = null;

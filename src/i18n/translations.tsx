@@ -197,6 +197,26 @@ export interface TranslationDict {
   contextHintDemo: string;
   contextHintWebcam: string;
   contextHintCharacter: string;
+  // Desktop Pet mode
+  petMode: string;
+  petRunning: string;
+  petStageTitle: string;
+  petStageDesc: string;
+  petRecall: string;
+  petShow: string;
+  petHide: string;
+  petLock: string;
+  petUnlock: string;
+  petResetSize: string;
+  petSwitchChar: string;
+  petResizeHint: string;
+  petTrackingActive: string;
+  petLockedBadge: string;
+  petHiddenBadge: string;
+  toastPetOpened: string;
+  toastPetClosed: string;
+  toastPetFailed: string;
+  toastPetElectronMissing: string;
   // Param groups
   paramGroups: Record<ParamGroupId, string>;
   // Expressions
@@ -347,6 +367,25 @@ const ZH_CN: TranslationDict = {
   contextHintDemo: '正在自动演示呼吸、视线游移与微表情',
   contextHintWebcam: '纯本地面捕与音捕，视频流仅在浏览器内处理',
   contextHintCharacter: '支持实时热切换角色并自动匹配专属物理效果',
+  petMode: '桌宠',
+  petRunning: '桌宠运行中',
+  petStageTitle: '桌宠正在桌面运行',
+  petStageDesc: '左侧面捕、表情、语音和右侧参数面板仍可实时遥控桌宠，主画布已暂停以节省显卡占用。',
+  petRecall: '召回主舞台',
+  petShow: '显示桌宠',
+  petHide: '隐藏桌宠',
+  petLock: '锁定鼠标穿透',
+  petUnlock: '解锁穿透',
+  petResetSize: '重置位置与大小',
+  petSwitchChar: '切换角色',
+  petResizeHint: '拖动等比调整大小（也可滚轮缩放）',
+  petTrackingActive: '桌宠端面捕中',
+  petLockedBadge: '已锁定穿透',
+  petHiddenBadge: '已隐藏',
+  toastPetOpened: '桌宠已弹出到桌面',
+  toastPetClosed: '桌宠已召回主舞台',
+  toastPetFailed: '桌宠启动失败',
+  toastPetElectronMissing: '未检测到本地 Electron 运行时，请先执行 npm install',
   paramGroups: {
     head: '头部',
     eyes: '眼部',
@@ -554,6 +593,25 @@ const ZH_TW: TranslationDict = {
   contextHintDemo: '正在自動展示呼吸、視線游移與微表情',
   contextHintWebcam: '純本機面捕與音捕，視訊串流僅在瀏覽器內處理',
   contextHintCharacter: '支援即時熱切換角色並自動匹配專屬物理效果',
+  petMode: '桌寵',
+  petRunning: '桌寵執行中',
+  petStageTitle: '桌寵正在桌面執行',
+  petStageDesc: '左側表情、面捕、語音與右側參數面板仍可即時遙控桌寵，主畫布已暫停以節省顯示卡資源。',
+  petRecall: '召回主舞台',
+  petShow: '顯示桌寵',
+  petHide: '隱藏桌寵',
+  petLock: '鎖定滑鼠穿透',
+  petUnlock: '解鎖穿透',
+  petResetSize: '重設位置與大小',
+  petSwitchChar: '切換角色',
+  petResizeHint: '拖曳等比縮放（亦支援滾輪縮放）',
+  petTrackingActive: '桌寵端面捕中',
+  petLockedBadge: '已鎖定穿透',
+  petHiddenBadge: '已隱藏',
+  toastPetOpened: '桌寵已彈出至桌面',
+  toastPetClosed: '桌寵已召回主舞台',
+  toastPetFailed: '桌寵啟動失敗',
+  toastPetElectronMissing: '未偵測到本機 Electron 執行環境，請先執行 npm install',
   paramGroups: {
     head: '頭部',
     eyes: '眼部',
@@ -761,6 +819,25 @@ const EN: TranslationDict = {
   contextHintDemo: 'Auto-playing idle breathing, gaze drift & subtle expressions',
   contextHintWebcam: 'Local face & audio tracking — video never leaves your browser',
   contextHintCharacter: 'Hot-swap characters with tailored physics rigs',
+  petMode: 'Desktop Pet',
+  petRunning: 'Pet Active',
+  petStageTitle: 'Desktop Pet Is Running',
+  petStageDesc: 'Studio rendering is paused to save GPU. Expressions, tracking, speech, and sliders still control the floating pet live.',
+  petRecall: 'Recall to Studio',
+  petShow: 'Show Pet',
+  petHide: 'Hide Pet',
+  petLock: 'Lock Click-Through',
+  petUnlock: 'Unlock Passthrough',
+  petResetSize: 'Reset Size & Position',
+  petSwitchChar: 'Switch Character',
+  petResizeHint: 'Drag to resize proportionally (or scroll wheel)',
+  petTrackingActive: 'Pet Face Tracking Active',
+  petLockedBadge: 'Click-Through Locked',
+  petHiddenBadge: 'Hidden',
+  toastPetOpened: 'Desktop Pet launched',
+  toastPetClosed: 'Desktop Pet recalled to Studio',
+  toastPetFailed: 'Failed to launch Desktop Pet',
+  toastPetElectronMissing: 'Local Electron runtime not found. Please run npm install.',
   paramGroups: {
     head: 'Head',
     eyes: 'Eyes',
@@ -968,6 +1045,25 @@ const JA: TranslationDict = {
   contextHintDemo: '呼吸・視線移動・自然な表情を自動再生中',
   contextHintWebcam: 'ローカル顔認識・音声リップシンク対応（映像は端末内で処理）',
   contextHintCharacter: 'キャラクターをリアルタイム切替＆専用物理を自動適用',
+  petMode: 'デスクトップ',
+  petRunning: 'ペット起動中',
+  petStageTitle: 'デスクトップペット実行中',
+  petStageDesc: 'GPU 負荷軽減のためメイン描画を一時停止しています。表情・トラッキング・音声・パラメータは引き続き同期されます。',
+  petRecall: 'スタジオに戻す',
+  petShow: 'ペットを表示',
+  petHide: 'ペットを隠す',
+  petLock: 'クリックスルー固定',
+  petUnlock: '固定解除',
+  petResetSize: '位置とサイズをリセット',
+  petSwitchChar: 'キャラ切替',
+  petResizeHint: 'ドラッグで比率固定リサイズ（ホイールでも拡大縮小）',
+  petTrackingActive: 'ペット側トラッキング中',
+  petLockedBadge: '透過ロック中',
+  petHiddenBadge: '非表示',
+  toastPetOpened: 'デスクトップペットを起動しました',
+  toastPetClosed: 'スタジオに戻しました',
+  toastPetFailed: 'デスクトップペットの起動に失敗しました',
+  toastPetElectronMissing: 'ローカル Electron が見つかりません。npm install を実行してください。',
   paramGroups: {
     head: '頭部',
     eyes: '目',
@@ -1175,6 +1271,25 @@ const KO: TranslationDict = {
   contextHintDemo: '대기 호흡, 시선 이동 및 자연스러운 표정을 자동 재생 중입니다',
   contextHintWebcam: '로컬 페이스 및 오디오 트래킹 — 영상은 브라우저 내에서만 처리됩니다',
   contextHintCharacter: '캐릭터를 실시간 전환하고 전용 물리 효과를 자동 적용합니다',
+  petMode: '데스크톱 펫',
+  petRunning: '펫 실행 중',
+  petStageTitle: '데스크톱 펫이 실행 중입니다',
+  petStageDesc: 'GPU 절약을 위해 메인 캔버스가 일시 중지되었습니다. 표정·트래킹·음성·슬라이더로 펫을 실시간 제어할 수 있습니다.',
+  petRecall: '스튜디오로 복귀',
+  petShow: '펫 표시',
+  petHide: '펫 숨기기',
+  petLock: '클릭 투과 잠금',
+  petUnlock: '잠금 해제',
+  petResetSize: '위치 및 크기 초기화',
+  petSwitchChar: '캐릭터 전환',
+  petResizeHint: '드래그하여 비율 유지 크기 조절 (마우스 휠 지원)',
+  petTrackingActive: '펫 트래킹 활성',
+  petLockedBadge: '투과 잠금',
+  petHiddenBadge: '숨김',
+  toastPetOpened: '데스크톱 펫을 띄웠습니다',
+  toastPetClosed: '데스크톱 펫을 스튜디오로 복귀했습니다',
+  toastPetFailed: '데스크톱 펫 실행 실패',
+  toastPetElectronMissing: '로컬 Electron 런타임이 없습니다. npm install을 실행하세요.',
   paramGroups: {
     head: '머리',
     eyes: '눈',
