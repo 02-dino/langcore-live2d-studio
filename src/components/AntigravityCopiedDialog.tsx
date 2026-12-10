@@ -18,12 +18,15 @@ export const AntigravityCopiedDialog: React.FC<AntigravityCopiedDialogProps> = (
   const copy = variant === 'workshop' ? WORKSHOP_DIALOG[locale] : SLOT_COPY[locale];
   if (!open) return null;
 
+  const host = document.getElementById('root') ?? document.body;
+  const bleed = document.documentElement.classList.contains('safari-bleed');
+
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="antigravity-copied-title"
-      className="fixed inset-0 z-[80] flex items-center justify-center"
+      className={`${bleed ? 'absolute' : 'fixed'} inset-0 z-[80] flex items-center justify-center`}
       style={{
         background: 'rgba(10, 15, 28, 0.44)',
         backdropFilter: 'blur(6px)',
@@ -60,6 +63,6 @@ export const AntigravityCopiedDialog: React.FC<AntigravityCopiedDialogProps> = (
         </div>
       </div>
     </div>,
-    document.body,
+    host,
   );
 };

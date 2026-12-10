@@ -61,6 +61,7 @@ import { filterParamDefinitionsForCapabilities } from './components/studioPanelM
 import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
 import { useOnlineCount } from './components/BrandLinkWithGuide';
+import { useSafariBleed } from './hooks/useSafariBleed';
 import { PetBridgeSocket, fetchPetStatus, requestClosePet, requestOpenPet, requestPetCommand, UNAVAILABLE_PET_STATUS } from './bridge/petBridgeClient';
 import type { PetBridgeMessage, PetCommandAction, PetRuntimeStatus, PetSyncState } from './types/petBridge';
 
@@ -172,7 +173,7 @@ function getIsMobileViewport(): boolean {
 }
 
 const DESKTOP_STAGE = { zoom: 0.88, panY: -0.06 };
-const MOBILE_STAGE = { zoom: 1.68, panY: 0.07 };
+const MOBILE_STAGE = { zoom: 1.92, panY: 0.04 };
 
 function isLocalBridgeHost(): boolean {
   if (typeof window === 'undefined') return false;
@@ -272,6 +273,7 @@ export function App() {
   const [contextRestoreTick, setContextRestoreTick] = useState(0);
 
   const [isMobile, setIsMobile] = useState<boolean>(getIsMobileViewport);
+  const safariBleed = useSafariBleed(isMobile && !isObsMode);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetId>(null);
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('params');
@@ -1952,6 +1954,13 @@ export function App() {
   }, [isObsMode, isMobile, musicPromptOpen]);
 
   useEffect(() => {
+    if (!safariBleed.active || musicPromptOpen) return;
+    window.scrollTo(0, safariBleed.padTop + 1);
+    const id = window.requestAnimationFrame(() => window.scrollTo(0, safariBleed.padTop));
+    return () => window.cancelAnimationFrame(id);
+  }, [musicPromptOpen, safariBleed.active, safariBleed.padTop]);
+
+  useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
@@ -2210,7 +2219,14 @@ export function App() {
   ]);
 
   return (
-    <div className="fixed inset-0 overflow-hidden select-none">
+    <div
+      className={
+        safariBleed.active
+          ? 'relative w-full select-none'
+          : 'fixed inset-0 overflow-hidden select-none'
+      }
+      style={safariBleed.active ? { height: safariBleed.bandH } : undefined}
+    >
       {/* Hidden video element for headless OBS webcam mode */}
       {isObsMode && (
         <video
@@ -2305,6 +2321,18 @@ export function App() {
 
       {/* Mobile & Compact Tablet Chrome (< 1024px) */}
       {!isObsMode && isMobile && (
+        <div
+          className={safariBleed.active ? 'absolute left-0 right-0 z-20 pointer-events-none' : 'contents'}
+          style={
+            safariBleed.active
+              ? {
+                  top: safariBleed.padTop,
+                  height: safariBleed.visualH,
+                  transform: 'translateZ(0)',
+                }
+              : undefined
+          }
+        >
         <MobileStudioChrome
           activeCharacterId={targetCharacterId}
           onSelectCharacter={handleSelectCharacter}
@@ -2354,13 +2382,14 @@ export function App() {
           onChangePhysics={handleChangePhysics}
           onExportRigJson={handleExportRigJson}
         />
+        </div>
       )}
 
       {/* Full-Bleed Live2D WebGL2 Stage (Mouse + Multi-Touch Pinch/Pan/Follow) */}
       <main
         data-tour="stage"
         ref={stageRef}
-        className={`fixed inset-0 flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
+        className={`${safariBleed.active ? 'absolute inset-0' : 'fixed inset-0'} flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
         style={stageBgStyle}
         onMouseDown={handleStageMouseDown}
         onMouseMove={handleStageMouseMove}
@@ -2713,7 +2742,7 @@ export function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="music-prompt-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className={`${safariBleed.active ? 'absolute' : 'fixed'} inset-0 z-50 flex items-center justify-center p-4`}
           style={{ background: 'rgba(10, 15, 28, 0.44)', backdropFilter: 'blur(6px)' }}
           onClick={(e) => {
             if (e.target !== e.currentTarget) return;
@@ -2776,11 +2805,15 @@ export function App() {
       {/* Adaptive Toast Notification with optional Undo button */}
       {toast && (
         <div
-          className="fixed left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full hig-material-elevated flex items-center gap-2 text-[12px] font-medium whitespace-nowrap"
+          className={`${safariBleed.active ? 'absolute' : 'fixed'} left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full hig-material-elevated flex items-center gap-2 text-[12px] font-medium whitespace-nowrap`}
           style={{
             color: 'var(--md-sys-color-on-surface)',
             ...(isMobile
-              ? { top: 'calc(max(8px, env(safe-area-inset-top)) + 58px)' }
+              ? {
+                  top: safariBleed.active
+                    ? safariBleed.padTop + 58
+                    : 'calc(max(8px, env(safe-area-inset-top)) + 58px)',
+                }
               : { bottom: '64px' }),
           }}
         >
