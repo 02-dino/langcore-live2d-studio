@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Images, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import yoloester114 from '../../docs/workshop/yoloester114.jpg';
 import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
 import bei351009016 from '../../docs/workshop/bei351009016.jpg';
@@ -122,25 +122,53 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
 
   const position =
     placement === 'desktop'
-      ? 'fixed bottom-4 left-[292px] z-20'
-      : 'fixed left-2.5 right-2.5 z-20';
+      ? 'fixed bottom-4 left-[292px] z-30'
+      : 'fixed left-2.5 right-2.5 z-30';
   const mobileBottom = open
     ? 'calc(max(10px, env(safe-area-inset-bottom)) + 68px)'
-    : 'calc(max(10px, env(safe-area-inset-bottom)) + 120px)';
+    : 'calc(max(10px, env(safe-area-inset-bottom)) + 124px)';
 
   if (!open) {
     return (
-      <div className={position} style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}>
+      <div
+        className={placement === 'desktop' ? position : 'fixed left-1/2 -translate-x-1/2 z-30'}
+        style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
+      >
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={false}
-          aria-label={copy.title}
-          className="md3-interactive h-10 px-3 rounded-full hig-material flex items-center gap-1.5 cursor-pointer text-[12.5px] font-semibold"
-          style={{ color: 'var(--md-sys-color-on-surface)' }}
+          aria-label={`${copy.title}. ${copy.hint}`}
+          className={`md3-interactive rounded-full flex items-center cursor-pointer max-w-[calc(100vw-20px)] ${
+            placement === 'mobile' ? 'h-11 pl-1 pr-3.5 gap-2' : 'h-12 pl-1.5 pr-4 gap-2.5'
+          }`}
+          style={{
+            background: 'var(--md-sys-color-primary)',
+            color: 'var(--md-sys-color-on-primary)',
+            boxShadow: '0 10px 28px color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent)',
+          }}
         >
-          <Images className="w-3.5 h-3.5" style={{ color: 'var(--md-sys-color-primary)' }} />
-          {copy.title}
+          <span className="flex items-center shrink-0">
+            {PIECES.map((piece, index) => (
+              <img
+                key={piece.href}
+                src={piece.src}
+                alt=""
+                className={`rounded-full object-cover ${placement === 'mobile' ? 'w-7 h-7' : 'w-8 h-8'}`}
+                style={{
+                  marginLeft: index === 0 ? 0 : placement === 'mobile' ? -8 : -10,
+                  boxShadow: '0 0 0 2px var(--md-sys-color-primary)',
+                }}
+                draggable={false}
+              />
+            ))}
+          </span>
+          <span className="text-left leading-tight min-w-0">
+            <span className="block text-[13px] font-semibold tracking-[-0.01em] truncate">{copy.title}</span>
+            {placement === 'desktop' && (
+              <span className="block text-[10.5px] font-medium opacity-80 truncate">{copy.hint}</span>
+            )}
+          </span>
         </button>
       </div>
     );
@@ -150,9 +178,12 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
     <section
       aria-label={copy.title}
       className={`${position} hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
-        placement === 'desktop' ? 'w-[min(520px,calc(100vw-640px))]' : ''
+        placement === 'desktop' ? 'w-[min(560px,calc(100vw-640px))]' : ''
       }`}
-      style={placement === 'mobile' ? { bottom: mobileBottom, maxHeight: '38dvh' } : undefined}
+      style={{
+        ...(placement === 'mobile' ? { bottom: mobileBottom, maxHeight: '38dvh' } : {}),
+        border: '1px solid var(--md-sys-color-primary)',
+      }}
     >
       <div className="flex items-start justify-between gap-2 shrink-0">
         <div className="min-w-0">
