@@ -392,10 +392,14 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
       {modeTip && (
         <div
           role="status"
-          className="fixed bottom-4 left-[300px] z-30 h-10 px-3.5 rounded-full hig-material flex items-center text-[12.5px] font-medium pointer-events-none"
-          style={{ color: 'var(--md-sys-color-on-surface)' }}
+          className="fixed bottom-4 z-30 h-10 px-3.5 rounded-full hig-material flex items-center text-[12.5px] font-medium pointer-events-none"
+          style={{
+            left: 'calc(var(--workshop-pill-right, 328px) + 12px)',
+            maxWidth: 'calc(50vw - var(--workshop-pill-right, 328px) - 202px)',
+            color: 'var(--md-sys-color-on-surface)',
+          }}
         >
-          {modeTip}
+          <span className="truncate">{modeTip}</span>
         </div>
       )}
       </>

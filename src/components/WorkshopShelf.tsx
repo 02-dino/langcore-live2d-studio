@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import yoloester114 from '../../docs/workshop/yoloester114.jpg';
 import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
@@ -147,16 +147,38 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   const { locale } = useI18n();
   const copy = COPY[locale];
   const [open, setOpen] = useState(false);
+  const pillRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
+
+  useLayoutEffect(() => {
+    if (placement !== 'desktop' || open) return;
+    const el = pillRef.current;
+    if (!el) return;
+    const write = () => {
+      document.documentElement.style.setProperty(
+        '--workshop-pill-right',
+        `${Math.ceil(el.getBoundingClientRect().right)}px`,
+      );
+    };
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(el);
+    window.addEventListener('resize', write);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', write);
+    };
+  }, [placement, open, locale, copy.hint, copy.title]);
 
   const mobileBottom = 'calc(max(10px, env(safe-area-inset-bottom)) + 124px)';
 
   if (!open) {
     return (
       <div
+        ref={pillRef}
         className={placement === 'desktop' ? 'fixed bottom-4 left-3 z-30' : 'fixed left-2.5 z-30'}
         style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
       >
