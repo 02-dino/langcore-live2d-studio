@@ -392,7 +392,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
             <VideoOff className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface-variant)] opacity-70" />
             <span className="text-[9.5px] text-[var(--md-sys-color-on-surface-variant)]">
-              未开启
+              {t.cameraOffShort}
             </span>
           </div>
         )}
@@ -407,7 +407,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
           <div
             className="flex items-center p-1 rounded-full hig-material gap-0.5"
             role="tablist"
-            aria-label="追踪模式"
+            aria-label={t.trackingMode}
           >
             {MODE_ITEMS.map((item) => {
               const active = trackingMode === item.id;
@@ -446,7 +446,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
       {/* 4. Non-Blocking Translucent Bottom Sheet (Character stays visible above!) */}
       {activeSheet && (
         <section
-          aria-label="控制面板"
+          aria-label={t.controlPanel}
           className="fixed left-2.5 right-2.5 z-25 rounded-[22px] hig-material-elevated mobile-sheet-enter flex flex-col overflow-hidden"
           style={{
             bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 66px)',
@@ -526,7 +526,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeSheet(null)}
-                  aria-label="收起面板"
+                  aria-label={t.closePanel}
                   className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
                   style={{
                     background: 'var(--md-sys-color-surface-container-high)',
@@ -1048,7 +1048,7 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = ({
 
       {/* 5. MD3 Floating Bottom Navigation Dock */}
       <nav
-        aria-label="移动端工具栏"
+        aria-label={t.mobileToolbar}
         className="fixed left-2.5 right-2.5 z-30 h-[56px] px-1.5 rounded-[20px] hig-material grid grid-cols-5 items-center"
         style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }}
       >
