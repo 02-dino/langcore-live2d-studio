@@ -133,3 +133,38 @@ npx wrangler deploy
 - **源代码（`src/`、`scripts/`、`.agents/` 与工程配置）**：采用 **[GNU AGPL-3.0](./LICENSE)**。任何基于本项目改造并对外提供托管 SaaS 服务的行为，均须开源对应修改代码；如需闭源商业集成或私有 SaaS 授权，请联系维护者获取商业授权。
 - **角色立绘、拆分层模型与演示素材（`public/model/`、`docs/` 演示图及后续 `presets/`）**：独立采用 **[CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)**（仅限个人学习与非商业演示，未经书面许可禁止用于任何商业产品、收费 SaaS 或二次分发）。
 - **第三方依赖资产（`public/mediapipe/`）**：沿用上游 Apache-2.0 协议。
+
+---
+
+## 关于 Studio 界面被仿制
+
+本仓库 Studio 的信息架构、交互和文案是语核原创，不是行业套件。权威界面：[在线体验](https://langcore-live2d-studio.togetherconsider.workers.dev)。中文原文案是「双击滑块重置单项」，英文是 `Double-click slider to reset`（`src/i18n/translations.tsx`）。
+
+<table>
+<tr>
+<th>本项目</th>
+<th><a href="https://github.com/lobehub/lobehub-live2d-studio">LobeHub</a></th>
+</tr>
+<tr>
+<td><img src="./docs/studio-desktop.png" alt="语核 Live2D Studio 原版界面" /></td>
+<td><img src="./docs/compare-studio-lobehub.jpg" alt="lobehub/lobehub-live2d-studio 复用同一套 Studio 界面" /></td>
+</tr>
+<tr>
+<th>PixTV（商用）</th>
+<th>Mixel（商用）</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV 商用页复用同一套 Studio 界面" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel 商用页复用同一套 Studio 界面" /></td>
+</tr>
+</table>
+
+[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio)（[live2d.lobehub.com](https://live2d.lobehub.com/)）是暗色三栏那套：表情 / 动作芯片、参数 / 图层 / 物理、**「双击滑块可重置」**、60 FPS。
+
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) 带 **Pricing**，卖的是同一套三栏 Studio：表情芯片、视口工具条、Parameters / Layers / Physics、Head / Eyes / Brows 滑条，以及几乎逐字的 **「Double-click a slider to reset it」**。默认值也搬走了：smoothing **0.35**、head gain **1.15**、expression gain **1.15**。
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d) 同样是商用（**Mixel Credits / Sign in for AI Credits**）。导播栏就是本仓库的 Follow / Demo / Track / Manual：**Auto Show · Cursor · Face Track · Manual**，再加上 **60 FPS / 层数** HUD 和表情芯片。打 **Open Core MIT** 再卖点数，不等于原创。
+
+这里说的是 **UI / UX / 文案**，不是法庭对 `src/` 逐行抄袭的判决。若实际拿本仓库代码做托管服务，[AGPL-3.0](./LICENSE) 要求公开对应源码。角色立绘是 [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md)，**禁止**商业 SaaS。
+
+自己做引擎可以。把这套界面和文案搬过去再假装原创，不行。

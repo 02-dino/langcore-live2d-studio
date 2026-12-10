@@ -102,3 +102,36 @@ npx wrangler deploy
 - **Discussions**：https://github.com/Misakago/langcore-live2d-studio/discussions
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
+
+---
+
+## Studio UI — 偶然ではない
+
+このリポジトリの Studio の情報設計・操作・文言は LangCore のオリジナルです。正規 UI：[デモ](https://langcore-live2d-studio.togetherconsider.workers.dev)。英文コピーは `Double-click slider to reset`。
+
+<table>
+<tr>
+<th>本プロジェクト</th>
+<th><a href="https://github.com/lobehub/lobehub-live2d-studio">LobeHub</a></th>
+</tr>
+<tr>
+<td><img src="./docs/studio-desktop.png" alt="LangCore Live2D Studio 原版 UI" /></td>
+<td><img src="./docs/compare-studio-lobehub.jpg" alt="lobehub/lobehub-live2d-studio" /></td>
+</tr>
+<tr>
+<th>PixTV（商用）</th>
+<th>Mixel（商用）</th>
+</tr>
+<tr>
+<td><img src="./docs/compare-studio-pixtv.jpg" alt="PixTV 商用ページ" /></td>
+<td><img src="./docs/compare-studio-mixel.jpg" alt="Mixel 商用ページ" /></td>
+</tr>
+</table>
+
+[lobehub/lobehub-live2d-studio](https://github.com/lobehub/lobehub-live2d-studio) が暗色三欄（パラメータ / レイヤー / 物理、双击滑块可重置）。
+
+[PixTV — AI Live 2D](https://www.pixtv.ai/ai-live-2d) は **Pricing** 付き商用。三欄レイアウト、表情チップ、Parameters / Layers / Physics、**「Double-click a slider to reset it」**、smoothing **0.35** / gain **1.15**。
+
+[Mixel Live2D Studio](https://mixel.games/tools/live2d) も商用（**Mixel Credits / AI Credits**）。Follow / Demo / Track / Manual を **Auto Show · Cursor · Face Track · Manual** にし、**60 FPS / レイヤー数** を載せている。MIT バッジを貼っても別 Studio ではない。
+
+これは UI / UX / コピーの話である。このコードをネットワーク提供するなら [AGPL-3.0](./LICENSE)。キャラクター絵は [CC BY-NC-ND 4.0](./ASSETS_LICENSE.md) で商用 SaaS 不可。この Studio をラベルだけ変えて出すな。
