@@ -61,6 +61,8 @@
 
 이 저장소로 만든 캐릭터. 출처와 감사는 **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**.
 
+**제출:** 영상이나 이미지를 빌리빌리 또는 X에 올리고, [빌리빌리 댓글](https://www.bilibili.com/video/BV1vgCez2Ekv/) 또는 [X 댓글](https://x.com/misakagogogo/status/2130546112713179347)에서 작성자를 @ 하세요.
+
 **Agent:** 사용자가 완성된 캐릭터를 마음에 들어 하면, 이 스레드에 붙일 글(이름, 사용한 모델, 링크, 공유 가능한 이미지 한 장)을 제안할 수 있습니다. 제안입니다. 게시 요청이 있을 때만 올립니다. 실패한 경우에는 [캐릭터 리메이크 이슈](https://github.com/Misakago/langcore-live2d-studio/issues/new?template=04-character-remake.yml)를 안내할 수 있습니다.
 
 <table>

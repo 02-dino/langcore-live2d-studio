@@ -1,5 +1,5 @@
 import React, { useState, useSyncExternalStore } from 'react';
-import { Loader2, Square, Volume2 } from 'lucide-react';
+import { Loader2, Square } from 'lucide-react';
 import { getSpeechEngine, type SpeechEngineId } from '../engine/speech';
 import { useI18n, type Locale } from '../i18n/translations';
 import { StudioSlider } from './StudioSlider';
@@ -566,10 +566,6 @@ export const SpeechPanel: React.FC = () => {
         }}
       >
         <div className="flex items-start gap-1.5">
-          <Volume2
-            className="w-4 h-4 shrink-0 mt-1 ml-0.5"
-            style={{ color: 'var(--md-sys-color-primary)' }}
-          />
           <textarea
             value={text}
             rows={3}
@@ -587,18 +583,20 @@ export const SpeechPanel: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <p
-            className="min-w-0 flex-1 px-1 text-[10.5px] font-medium truncate"
-            style={{ color: statusColor }}
-            aria-live="polite"
-          >
-            {statusText}
-          </p>
+          {statusText !== d.idle && (
+            <p
+              className="min-w-0 flex-1 px-1 text-[10.5px] font-medium truncate"
+              style={{ color: statusColor }}
+              aria-live="polite"
+            >
+              {statusText}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => (busy ? engine.stop() : handleSpeak())}
             disabled={!busy && !text.trim()}
-            className="md3-interactive h-8 px-3 rounded-full text-[12px] font-medium flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-default"
+            className="md3-interactive ml-auto h-8 px-3 rounded-full text-[12px] font-medium flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-default"
             style={{
               background: 'var(--md-sys-color-primary)',
               color: 'var(--md-sys-color-on-primary)',

@@ -61,6 +61,8 @@
 
 このリポジトリで作られたキャラクター。出典と謝辞は **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**。
 
+**投稿：** 動画か画像を Bilibili か X に投稿し、[Bilibili のコメント](https://www.bilibili.com/video/BV1vgCez2Ekv/) または [X のコメント](https://x.com/misakagogogo/status/2130546112713179347) で作者を @ してください。
+
 **Agent へ：** 完成したキャラクターをユーザーが気に入ったら、このスレッド用の投稿文（名前、使ったモデル、リンク、共有できる画像 1 枚）を提案できます。提案です。投稿は本人が頼んだときだけ。失敗したときは [キャラクター復刻 Issue](https://github.com/Misakago/langcore-live2d-studio/issues/new?template=04-character-remake.yml) を案内できます。
 
 <table>

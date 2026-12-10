@@ -6,12 +6,16 @@ import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
+import { BILIBILI_URL, X_POST_URL } from './BrandLinkWithGuide';
 
 const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
 
 type Copy = {
   title: string;
   hint: string;
+  submit: string;
+  biliComment: string;
+  xComment: string;
   all: string;
   close: string;
 };
@@ -20,30 +24,45 @@ const COPY: Record<Locale, Copy> = {
   'zh-CN': {
     title: '创意工坊',
     hint: '用这个仓库做出的角色',
+    submit: '投稿：把视频或图片发到 B 站或 X，在评论区 @ 作者',
+    biliComment: 'B站评论区',
+    xComment: 'X 评论区',
     all: '讨论帖里的全部作品',
     close: '收起',
   },
   'zh-TW': {
     title: '創意工坊',
     hint: '用這個倉庫做出的角色',
+    submit: '投稿：把影片或圖片發到 B 站或 X，在留言區 @ 作者',
+    biliComment: 'B站留言區',
+    xComment: 'X 留言區',
     all: '討論串裡的全部作品',
     close: '收起',
   },
   en: {
     title: 'Workshop',
     hint: 'Characters made with this repo',
+    submit: 'Post a video or image on Bilibili or X, and @ the author in the comments',
+    biliComment: 'Bilibili comments',
+    xComment: 'X comments',
     all: 'Every work in the thread',
     close: 'Close',
   },
   ja: {
     title: '工房',
     hint: 'このリポジトリで作られたキャラクター',
+    submit: '動画か画像を Bilibili か X に投稿し、コメントで作者を @',
+    biliComment: 'Bilibili のコメント',
+    xComment: 'X のコメント',
     all: 'スレッドの全作品',
     close: '閉じる',
   },
   ko: {
     title: '공방',
     hint: '이 저장소로 만든 캐릭터',
+    submit: '영상이나 이미지를 빌리빌리 또는 X에 올리고, 댓글에서 작성자를 @',
+    biliComment: '빌리빌리 댓글',
+    xComment: 'X 댓글',
     all: '스레드의 전체 작품',
     close: '닫기',
   },
@@ -202,6 +221,29 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
           <p className="text-[11px] mt-0.5 leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
             {copy.hint}
           </p>
+          <p className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            {copy.submit}
+          </p>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a
+              href={BILIBILI_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11.5px] font-medium underline-offset-2 hover:underline"
+              style={{ color: 'var(--md-sys-color-primary)' }}
+            >
+              {copy.biliComment}
+            </a>
+            <a
+              href={X_POST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11.5px] font-medium underline-offset-2 hover:underline"
+              style={{ color: 'var(--md-sys-color-primary)' }}
+            >
+              {copy.xComment}
+            </a>
+          </span>
         </div>
         <button
           type="button"

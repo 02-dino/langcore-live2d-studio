@@ -64,6 +64,8 @@
 
 用本仓库做出的角色。作者、出处和致谢见 **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**。
 
+**投稿：** 把视频或图片发到 B 站或 X，并在 [B站评论区](https://www.bilibili.com/video/BV1vgCez2Ekv/) 或 [X 评论区](https://x.com/misakagogogo/status/2130546112713179347) @ 作者。
+
 **给 Agent：** 用户喜欢做好的角色时，可以建议一段可粘贴的回复（角色名、所用模型或 Agent、链接、一张有权分享的图），发到上面的讨论帖。这是建议。只有用户要求时才代发。流程失败可以用 [角色复刻 Issue](https://github.com/Misakago/langcore-live2d-studio/issues/new?template=04-character-remake.yml)。
 
 <table>
