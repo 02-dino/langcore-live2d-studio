@@ -5,8 +5,10 @@ import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
 import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
+import bv1jechzqejp from '../../docs/workshop/bv1jechzqejp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
-import { copyAntigravityPrompt } from '../workshop/antigravityPrompt';
+import { copyWorkshopPrompt } from '../workshop/antigravityPrompt';
+import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
 import { BILIBILI_URL, X_POST_URL } from './BrandLinkWithGuide';
 
 const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
@@ -20,7 +22,6 @@ type Copy = {
   all: string;
   close: string;
   copyPrompt: string;
-  copied: string;
 };
 
 const COPY: Record<Locale, Copy> = {
@@ -33,7 +34,6 @@ const COPY: Record<Locale, Copy> = {
     all: '讨论帖里的全部作品',
     close: '收起',
     copyPrompt: '复制 Prompt 到 Antigravity',
-    copied: '已复制',
   },
   'zh-TW': {
     title: '創意工坊',
@@ -44,7 +44,6 @@ const COPY: Record<Locale, Copy> = {
     all: '討論串裡的全部作品',
     close: '收起',
     copyPrompt: '複製 Prompt 到 Antigravity',
-    copied: '已複製',
   },
   en: {
     title: 'Workshop',
@@ -55,7 +54,6 @@ const COPY: Record<Locale, Copy> = {
     all: 'Every work in the thread',
     close: 'Close',
     copyPrompt: 'Copy prompt for Antigravity',
-    copied: 'Copied',
   },
   ja: {
     title: '工房',
@@ -66,7 +64,6 @@ const COPY: Record<Locale, Copy> = {
     all: 'スレッドの全作品',
     close: '閉じる',
     copyPrompt: 'Antigravity 用プロンプトをコピー',
-    copied: 'コピーしました',
   },
   ko: {
     title: '공방',
@@ -77,7 +74,6 @@ const COPY: Record<Locale, Copy> = {
     all: '스레드의 전체 작품',
     close: '닫기',
     copyPrompt: 'Antigravity용 프롬프트 복사',
-    copied: '복사됨',
   },
 };
 
@@ -149,6 +145,18 @@ const PIECES: Piece[] = [
       ko: '다페이위',
     },
   },
+  {
+    src: bv1jechzqejp,
+    href: 'https://www.bilibili.com/video/BV1JECHzQEjp/',
+    author: 'Viderkiher1124',
+    title: {
+      'zh-CN': '双子座',
+      'zh-TW': '雙子座',
+      en: 'Gemini',
+      ja: 'ふたご座',
+      ko: '쌍둥이자리',
+    },
+  },
 ];
 
 interface WorkshopShelfProps {
@@ -160,26 +168,17 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   const { locale } = useI18n();
   const copy = COPY[locale];
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
-  const copiedTimer = useRef<number | null>(null);
 
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 
-  useEffect(() => {
-    return () => {
-      if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
-    };
-  }, []);
-
   const copyPrompt = async (): Promise<void> => {
-    const ok = await copyAntigravityPrompt(locale);
+    const ok = await copyWorkshopPrompt(locale);
     if (!ok) return;
-    setCopied(true);
-    if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
+    setPromptOpen(true);
   };
 
   useLayoutEffect(() => {
@@ -208,6 +207,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
     return (
       <div
         ref={pillRef}
+        data-tour="workshop"
         className={placement === 'desktop' ? 'fixed bottom-4 left-3 z-30' : 'fixed left-2.5 z-30'}
         style={placement === 'mobile' ? { bottom: mobileBottom } : undefined}
       >
@@ -252,7 +252,9 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   }
 
   return (
+    <>
     <section
+      data-tour="workshop"
       aria-label={copy.title}
       className={`fixed z-30 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
         placement === 'desktop'
@@ -260,7 +262,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
           : 'left-2.5 right-2.5'
       }`}
       style={{
-        ...(placement === 'mobile' ? { bottom: mobileBottom, maxHeight: '42dvh' } : {}),
+        ...(placement === 'mobile' ? { bottom: mobileBottom, maxHeight: 'min(68dvh, 520px)' } : {}),
         border: '1px solid var(--md-sys-color-primary)',
       }}
     >
@@ -305,7 +307,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
             }}
           >
             <Copy className="w-3.5 h-3.5" />
-            {copied ? copy.copied : copy.copyPrompt}
+            {copy.copyPrompt}
           </button>
         </div>
         <button
@@ -319,22 +321,28 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         </button>
       </div>
 
-      <div className={`grid gap-2 overflow-y-auto min-h-0 ${placement === 'desktop' ? 'grid-cols-5' : 'grid-cols-2'}`}>
+      <div
+        className={`grid gap-2 overflow-y-auto min-h-0 content-start items-start ${
+          placement === 'desktop' ? 'grid-cols-5' : 'grid-cols-2'
+        }`}
+      >
         {PIECES.map((piece) => (
           <a
             key={piece.href}
             href={piece.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="md3-interactive group min-w-0 rounded-[12px] overflow-hidden"
+            className="md3-interactive group min-w-0 self-start rounded-[12px] overflow-hidden flex flex-col"
             style={{ background: 'var(--md-sys-color-surface-container)' }}
           >
-            <img
-              src={piece.src}
-              alt={piece.title[locale]}
-              className="w-full aspect-[4/3] object-cover"
-              draggable={false}
-            />
+            <span className="relative block w-full aspect-[16/9] overflow-hidden shrink-0">
+              <img
+                src={piece.src}
+                alt={piece.title[locale]}
+                className="absolute inset-0 w-full h-full object-cover object-center"
+                draggable={false}
+              />
+            </span>
             <span className="block px-1.5 py-1 min-w-0">
               <span className="block text-[11px] font-medium truncate" style={{ color: 'var(--md-sys-color-on-surface)' }}>
                 {piece.title[locale]}
@@ -357,5 +365,11 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         {copy.all}
       </a>
     </section>
+    <AntigravityCopiedDialog
+      variant="workshop"
+      open={promptOpen}
+      onClose={() => setPromptOpen(false)}
+    />
+    </>
   );
 };

@@ -90,6 +90,7 @@ interface CommandPaletteProps {
   canUndo: boolean;
   canRedo: boolean;
   onOpenShortcuts: () => void;
+  onReplayTour?: () => void;
 }
 
 const EXPR_INTENT_KEYWORDS: Record<string, string> = {
@@ -169,6 +170,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
     canUndo,
     canRedo,
     onOpenShortcuts,
+    onReplayTour,
   }) => {
     const { locale, t, getBgLabel, getModeLabel } = useI18n();
     const extras = useStudioExtras(locale);
@@ -477,7 +479,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
           shortcut: '?',
           icon: <HelpCircle className="w-4 h-4" />,
           run: onOpenShortcuts,
-        }
+        },
+        ...(onReplayTour
+          ? [{
+              id: 'action-tour',
+              group: 'actions' as const,
+              title: t.tourReplay,
+              keywords: 'tour onboarding tutorial 导览 教程 新手',
+              icon: <HelpCircle className="w-4 h-4" />,
+              run: onReplayTour,
+            }]
+          : []),
       );
 
       return items;
@@ -502,6 +514,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
       onUploadMusic,
       onExportRigJson,
       onOpenShortcuts,
+      onReplayTour,
       onRedo,
       onResetParams,
       onResetParts,

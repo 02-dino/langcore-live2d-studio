@@ -65,6 +65,7 @@ import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudi
 import { WorkshopShelf } from './components/WorkshopShelf';
 import { CommandPalette } from './components/CommandPalette';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
+import { StudioTour, TOUR_DONE_KEY } from './components/StudioTour';
 import { filterParamDefinitionsForCapabilities } from './components/studioPanelModel';
 import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
@@ -179,6 +180,9 @@ function getIsMobileViewport(): boolean {
   return window.innerWidth < 1024;
 }
 
+const DESKTOP_STAGE = { zoom: 0.88, panY: -0.06 };
+const MOBILE_STAGE = { zoom: 1.68, panY: 0.07 };
+
 function isLocalBridgeHost(): boolean {
   if (typeof window === 'undefined') return false;
   const host = window.location.hostname;
@@ -261,6 +265,7 @@ export function App() {
   const [musicPromptOpen, setMusicPromptOpen] = useState(
     !isObsMode && initialMusicConsent.current == null,
   );
+  const [tourOpen, setTourOpen] = useState(false);
   const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
   const musicChoiceRef = useRef<MusicChoice>(initialMusicConsent.current === 'on' ? 'default' : 'off');
   const musicFileRef = useRef<HTMLInputElement>(null);
@@ -317,9 +322,9 @@ export function App() {
     backgroundStyle: initialQueryRef.current.obsMode
       ? 'transparent'
       : initialQueryRef.current.backgroundStyle ?? 'studio',
-    zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? 1.18 : 0.88),
+    zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? MOBILE_STAGE.zoom : DESKTOP_STAGE.zoom),
     panX: initialQueryRef.current.panX ?? 0,
-    panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? -0.02 : -0.06),
+    panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY),
   }));
 
   const [physicsConfig, setPhysicsConfig] = useState<PhysicsConfig>(() => ({
@@ -673,9 +678,9 @@ export function App() {
       setIsMobile(e.matches);
       setRenderOptions((p) => ({
         ...p,
-        zoom: e.matches ? 1.18 : 0.88,
+        zoom: e.matches ? MOBILE_STAGE.zoom : DESKTOP_STAGE.zoom,
         panX: 0,
-        panY: e.matches ? -0.02 : -0.06,
+        panY: e.matches ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY,
       }));
     };
     mq.addEventListener('change', onChange);
@@ -684,6 +689,11 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+    const color = theme === 'dark' ? '#0e131f' : '#f4f6fb';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', color);
+    });
     if (pipWindow && !pipWindow.closed) {
       syncMiniStageTheme(pipWindow, theme, document.documentElement.lang);
     }
@@ -1496,9 +1506,9 @@ export function App() {
   const handleResetView = useCallback(() => {
     setRenderOptions((p) => ({
       ...p,
-      zoom: isMobileRef.current ? 1.18 : 0.88,
+      zoom: isMobileRef.current ? MOBILE_STAGE.zoom : DESKTOP_STAGE.zoom,
       panX: 0,
-      panY: isMobileRef.current ? -0.02 : -0.06,
+      panY: isMobileRef.current ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY,
     }));
   }, []);
 
@@ -2050,6 +2060,27 @@ export function App() {
   const handleCloseCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
   const handleOpenShortcuts = useCallback(() => setShortcutsOpen(true), []);
   const handleCloseShortcuts = useCallback(() => setShortcutsOpen(false), []);
+  const handleReplayTour = useCallback(() => setTourOpen(true), []);
+  const handleCloseTour = useCallback((markDone: boolean) => {
+    setTourOpen(false);
+    if (!markDone) return;
+    try {
+      window.localStorage.setItem(TOUR_DONE_KEY, '1');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isObsMode || isMobile || musicPromptOpen) return;
+    try {
+      if (window.localStorage.getItem(TOUR_DONE_KEY) === '1') return;
+    } catch {
+      return;
+    }
+    const id = window.setTimeout(() => setTourOpen(true), 500);
+    return () => window.clearTimeout(id);
+  }, [isObsMode, isMobile, musicPromptOpen]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -2317,7 +2348,7 @@ export function App() {
   ]);
 
   return (
-    <div className="relative w-screen h-[100dvh] overflow-hidden select-none">
+    <div className="fixed inset-0 overflow-hidden select-none">
       {/* Hidden video element for headless OBS webcam mode */}
       {isObsMode && (
         <video
@@ -2357,6 +2388,7 @@ export function App() {
             miniStageOpen={miniStageOpen}
             miniStageBusy={miniStageBusy}
             onToggleMiniStage={() => void handleToggleMiniStage()}
+            onReplayTour={handleReplayTour}
           />
 
           <TrackingDock
@@ -2468,8 +2500,9 @@ export function App() {
 
       {/* Full-Bleed Live2D WebGL2 Stage (Mouse + Multi-Touch Pinch/Pan/Follow) */}
       <main
+        data-tour="stage"
         ref={stageRef}
-        className={`relative w-full h-full flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
+        className={`fixed inset-0 flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
         style={stageBgStyle}
         onMouseDown={handleStageMouseDown}
         onMouseMove={handleStageMouseMove}
@@ -2730,7 +2763,7 @@ export function App() {
 
         {/* Desktop Floating Bottom Stage HUD Pill */}
         {!isObsMode && !isMobile && (
-          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+          <div data-tour="hud" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
           <DesktopModeCapsule
             trackingMode={trackingMode}
             onChangeMode={handleChangeMode}
@@ -2880,11 +2913,15 @@ export function App() {
           canUndo={historyMeta.canUndo}
           canRedo={historyMeta.canRedo}
           onOpenShortcuts={handleOpenShortcuts}
+          onReplayTour={handleReplayTour}
         />
       )}
 
       {/* Keyboard Shortcuts Reference Modal (?) */}
       {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
+      {!isObsMode && !isMobile && (
+        <StudioTour open={tourOpen} isMobile={false} onClose={handleCloseTour} />
+      )}
 
       {musicPromptOpen && (
         <div

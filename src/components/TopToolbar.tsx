@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Camera,
+  CircleHelp,
   Grid3X3,
   Link2,
   Layers,
@@ -57,6 +58,7 @@ interface TopToolbarProps {
   miniStageOpen?: boolean;
   miniStageBusy?: boolean;
   onToggleMiniStage?: () => void;
+  onReplayTour?: () => void;
 }
 
 const MODE_ITEMS: Array<{ id: TrackingMode; icon: React.ReactNode }> = [
@@ -142,6 +144,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     miniStageOpen = false,
     miniStageBusy = false,
     onToggleMiniStage,
+    onReplayTour,
   }) => {
     const { t, getBgLabel } = useI18n();
     const backgroundItems = [
@@ -193,7 +196,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
       },
     ];
     return (
-      <header className="fixed top-3 left-3 right-3 z-30 h-13 px-3 rounded-[18px] hig-material flex items-center justify-between gap-2">
+      <header
+        data-tour="header"
+        className="fixed top-3 left-3 right-3 z-30 h-13 px-3 rounded-[18px] hig-material flex items-center justify-between gap-2"
+      >
         {/* Left: Brand Link + Character Switcher Capsule */}
         <div className="flex items-center gap-2 shrink-0 pl-1">
           <BrandLinkWithGuide />
@@ -405,6 +411,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
           </a>
 
           <LanguageSwitcher />
+
+          {onReplayTour && (
+            <button
+              type="button"
+              onClick={onReplayTour}
+              aria-label={t.tourReplay}
+              title={t.tourReplay}
+              className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+              style={{
+                background: 'var(--md-sys-color-surface-container)',
+                color: 'var(--md-sys-color-on-surface)',
+                border: '1px solid var(--md-sys-color-outline-variant)',
+              }}
+            >
+              <CircleHelp className="w-4 h-4" />
+            </button>
+          )}
 
           <button
             type="button"

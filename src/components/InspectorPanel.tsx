@@ -285,7 +285,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
 
     if (!open) {
       return (
-        <aside className="fixed top-[76px] right-3 z-20 w-[312px] max-w-[calc(100vw-1.5rem)] rounded-[16px] hig-material overflow-hidden">
+        <aside
+          data-tour="inspector"
+          className="fixed top-[76px] right-3 z-20 w-[312px] max-w-[calc(100vw-1.5rem)] rounded-[16px] hig-material overflow-hidden"
+        >
           <button
             type="button"
             onClick={onToggleOpen}
@@ -307,7 +310,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
 
     return (
       <>
-        <aside className="fixed top-[76px] bottom-3 right-3 z-20 w-[312px] max-w-[calc(100vw-1.5rem)] rounded-[20px] hig-material flex flex-col overflow-hidden">
+        <aside
+          data-tour="inspector"
+          className="fixed top-[76px] bottom-3 right-3 z-20 w-[312px] max-w-[calc(100vw-1.5rem)] rounded-[20px] hig-material flex flex-col overflow-hidden"
+        >
           {/* Segmented Inspector Tabs + Collapse Button */}
           <div
             className="p-2 border-b flex items-center gap-1"

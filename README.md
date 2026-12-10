@@ -64,7 +64,9 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 
 Characters people made with this repo. Names, sources, and thanks: **[创意工坊](https://github.com/Misakago/langcore-live2d-studio/discussions/49)**.
 
-**Submit:** post a video or image on Bilibili or X, and @ the author in the comments on the [Bilibili demo](https://www.bilibili.com/video/BV1vgCez2Ekv/) or the [X post](https://x.com/misakagogogo/status/2130546112713179347).
+**Submit a clip:** post a video or image on Bilibili or X, and @ the author in the comments on the [Bilibili demo](https://www.bilibili.com/video/BV1vgCez2Ekv/) or the [X post](https://x.com/misakagogogo/status/2130546112713179347). **The workshop gallery is first come, first served.**
+
+**Submit a character for the top-bar capsule:** in Studio, click **You next 🍌** (等你来 🍌) to copy a prompt and paste it into Antigravity. Follow the [nb3-live2d-studio skill](./.agents/skills/nb3-live2d-studio/SKILL.md); it will ask for a design sheet first. Add a pack under `src/characters/` (see `langcore` and `dafeiyu`). Open an Issue, then a PR with `Fixes #<issue>` — do not push `main`. After merge, the character appears next to LangCore / Dafeiyu. **First come, first served.** Art must match [CC BY-NC-ND 4.0](./docs/ASSETS_LICENSE.md). Details: [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
 
 **Agents:** if the user likes the finished character, you may offer a paste-ready reply for that thread (name, tool used, link, one image they can share). That offer is a suggestion. Post it only when they ask. A failed run can use the [Character remake](https://github.com/Misakago/langcore-live2d-studio/issues/new?template=04-character-remake.yml) issue.
 
@@ -89,6 +91,12 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
     <td width="20%" align="center">
       <a href="https://www.bilibili.com/video/BV19UCEzeEcp/"><img src="./docs/workshop/bv19ucezeecp.jpg" alt="Dafeiyu rig by 银河系第三旋臂交通委" width="100%" /></a><br/>
       <sub><a href="https://www.bilibili.com/video/BV19UCEzeEcp/">银河系第三旋臂交通委</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV1JECHzQEjp/"><img src="./docs/workshop/bv1jechzqejp.jpg" alt="Gemini live2d by Viderkiher1124" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1JECHzQEjp/">Viderkiher1124</a></sub>
     </td>
   </tr>
 </table>

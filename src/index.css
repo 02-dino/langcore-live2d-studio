@@ -117,21 +117,30 @@
 }
 
 html,
-body,
-#root {
+body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  background-color: var(--stage-radial-b);
+  color: var(--md-sys-color-on-surface);
   overscroll-behavior: none;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
-  background-color: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--stage-radial-b);
+  color: var(--md-sys-color-on-surface);
 }
 
 .font-mono-num {
@@ -375,6 +384,37 @@ input[type="range"].studio-slider:active::-moz-range-thumb {
 
 .palette-enter {
   animation: paletteEnter 160ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes slotBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 48%, transparent);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 10px 3px color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+    filter: brightness(1.12);
+  }
+}
+
+.slot-breathe {
+  animation: slotBreathe 2.1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.slot-breathe:hover,
+.slot-breathe:focus-visible {
+  animation-play-state: paused;
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-breathe {
+    animation: none;
+  }
 }
 
 /* Character Hot-Swap Spatial Continuity Transition */

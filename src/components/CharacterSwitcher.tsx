@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CHARACTER_PACKS,
   resolvePackCopy,
@@ -6,6 +6,7 @@ import {
 import type { CharacterId } from '../characters/types';
 import { useI18n } from '../i18n/translations';
 import { SLOT_COPY, copyAntigravityPrompt } from '../workshop/antigravityPrompt';
+import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
 
 interface CharacterSwitcherProps {
   activeCharacterId: CharacterId;
@@ -18,26 +19,18 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
   ({ activeCharacterId, onSelectCharacter, compact = false, loading = false }) => {
     const { locale, t } = useI18n();
     const slot = SLOT_COPY[locale];
-    const [copied, setCopied] = useState(false);
-    const copiedTimer = useRef<number | null>(null);
-
-    useEffect(() => {
-      return () => {
-        if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
-      };
-    }, []);
+    const [promptOpen, setPromptOpen] = useState(false);
 
     const handleCopySlot = async (): Promise<void> => {
       const ok = await copyAntigravityPrompt(locale);
       if (!ok) return;
-      setCopied(true);
-      if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
+      setPromptOpen(true);
     };
 
     const chip = compact ? 'h-7 px-2.5 gap-1 text-[11px]' : 'h-7.5 px-2.5 gap-1.5 text-[11.5px]';
 
     return (
+      <>
       <div
         role="radiogroup"
         aria-label={t.switchCharacter}
@@ -85,16 +78,17 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
           onClick={() => void handleCopySlot()}
           title={slot.title}
           aria-label={slot.title}
-          className={`md3-interactive relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
+          className={`md3-interactive slot-breathe relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
           style={{
-            background: 'transparent',
-            color: 'var(--md-sys-color-on-surface-variant)',
-            boxShadow: 'inset 0 0 0 1px var(--md-sys-color-outline-variant)',
+            background: 'var(--md-sys-color-primary)',
+            color: 'var(--md-sys-color-on-primary)',
           }}
         >
-          <span className="font-semibold">{copied ? slot.copied : slot.label}</span>
+          <span className="font-semibold">{slot.label}</span>
         </button>
       </div>
+      <AntigravityCopiedDialog open={promptOpen} onClose={() => setPromptOpen(false)} />
+      </>
     );
   }
 );
