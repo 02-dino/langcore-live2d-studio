@@ -5,19 +5,23 @@ import {
   EXPRESSION_PRESETS,
   STUDIO_CHARACTERS,
   type FaceTrackingConfig,
+  type IPhoneBridgeStatus,
   type ParamId,
   type ParamValues,
   type PhysicsConfig,
   type RenderOptions,
   type RigManifest,
+  type SharedStudioControl,
   type StudioCharacter,
   type TrackingMode,
+  type TrackingSource,
   type TrackingTelemetry,
   type VowelPreset,
 } from './types/live2d';
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
+import { IPhoneVtsTracker } from './engine/iphoneTracker';
 import { getSpeechEngine, type MouthShape } from './engine/speech';
 import { TopToolbar } from './components/TopToolbar';
 import { TrackingDock } from './components/TrackingDock';
@@ -38,6 +42,20 @@ const IDLE_TELEMETRY: TrackingTelemetry = {
   eyeBlinkR: 0,
 };
 
+const INITIAL_IPHONE_STATUS: IPhoneBridgeStatus = {
+  connected: false,
+  receiving: false,
+  iphoneIp: '',
+  iphonePort: 21412,
+  listenPort: 11125,
+  pps: 0,
+  pcIps: [],
+  lastError: null,
+};
+
+const IPHONE_IP_STORAGE_KEY = 'live2d-studio-iphone-ip';
+const TRACKING_SOURCE_STORAGE_KEY = 'live2d-studio-tracking-source';
+
 const speechEngine = getSpeechEngine();
 const speechMouth: MouthShape = { open: 0, form: 0.25, funnel: 0, pucker: 0 };
 
@@ -50,9 +68,67 @@ function getIsMobileViewport(): boolean {
   return window.innerWidth < 1024;
 }
 
+function isLocalBridgeHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host.startsWith('192.168.') ||
+    host.startsWith('10.') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  );
+}
+
+function parseInitialQuery() {
+  const defaultChar = STUDIO_CHARACTERS[0].id;
+  if (typeof window === 'undefined') {
+    return {
+      obsMode: false,
+      charId: defaultChar as StudioCharacter['id'],
+      mode: 'cursor' as TrackingMode,
+      source: null as TrackingSource | null,
+      zoom: null as number | null,
+      panX: null as number | null,
+      panY: null as number | null,
+    };
+  }
+  const sp = new URLSearchParams(window.location.search);
+  const obsMode = sp.get('obs') === '1' || sp.get('obs') === 'true';
+  const charRaw = sp.get('char');
+  const matchedChar = STUDIO_CHARACTERS.find((c) => c.id === charRaw)?.id ?? defaultChar;
+  const modeRaw = sp.get('mode');
+  const mode: TrackingMode =
+    modeRaw === 'demo' || modeRaw === 'webcam' || modeRaw === 'manual' || modeRaw === 'cursor'
+      ? modeRaw
+      : obsMode
+        ? 'webcam'
+        : 'cursor';
+  const sourceRaw = sp.get('source');
+  const source: TrackingSource | null =
+    sourceRaw === 'webcam' ? 'webcam' : sourceRaw === 'iphone' ? 'iphone' : null;
+  const z = parseFloat(sp.get('zoom') ?? '');
+  const px = parseFloat(sp.get('panX') ?? '');
+  const py = parseFloat(sp.get('panY') ?? '');
+  return {
+    obsMode,
+    charId: matchedChar,
+    mode,
+    source,
+    zoom: Number.isFinite(z) ? Math.max(0.55, Math.min(2.6, z)) : null,
+    panX: Number.isFinite(px) ? Math.max(-0.8, Math.min(0.8, px)) : null,
+    panY: Number.isFinite(py) ? Math.max(-0.8, Math.min(0.8, py)) : null,
+  };
+}
+
 export function App() {
   const { t } = useI18n();
-  const [activeCharacterId, setActiveCharacterId] = useState<StudioCharacter['id']>('langcore');
+  const initialQueryRef = useRef(parseInitialQuery());
+  const isObsMode = initialQueryRef.current.obsMode;
+  const [activeCharacterId, setActiveCharacterId] = useState<StudioCharacter['id']>(
+    initialQueryRef.current.charId
+  );
   const [isMobile, setIsMobile] = useState<boolean>(getIsMobileViewport);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetId>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -60,17 +136,39 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [trackingMode, setTrackingMode] = useState<TrackingMode>('cursor');
+  const [trackingMode, setTrackingMode] = useState<TrackingMode>(initialQueryRef.current.mode);
+  const [trackingSource, setTrackingSource] = useState<TrackingSource>(() => {
+    if (initialQueryRef.current.source) return initialQueryRef.current.source;
+    if (initialQueryRef.current.obsMode) return 'iphone';
+    try {
+      const saved = window.localStorage.getItem(TRACKING_SOURCE_STORAGE_KEY);
+      if (saved === 'webcam' || saved === 'iphone') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'webcam';
+  });
+  const [iphoneBridgeAvailable, setIphoneBridgeAvailable] = useState<boolean | null>(null);
+  const [iphoneStatus, setIphoneStatus] = useState<IPhoneBridgeStatus>(INITIAL_IPHONE_STATUS);
+  const [iphoneIpInput, setIphoneIpInput] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(IPHONE_IP_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [iphonePortInput, setIphonePortInput] = useState<string>('21412');
+  const [iphoneConnecting, setIphoneConnecting] = useState<boolean>(false);
   const [activeExpressionId, setActiveExpressionId] = useState<string>('default');
   const [activeVowelId, setActiveVowelId] = useState<VowelPreset['id'] | null>('REST');
   const [renderOptions, setRenderOptions] = useState<RenderOptions>(() => ({
     showMeshWireframe: false,
     showPivots: false,
     showBounds: false,
-    backgroundStyle: 'studio',
-    zoom: getIsMobileViewport() ? 1.18 : 0.88,
-    panX: 0,
-    panY: getIsMobileViewport() ? -0.02 : -0.06,
+    backgroundStyle: initialQueryRef.current.obsMode ? 'transparent' : 'studio',
+    zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? 1.18 : 0.88),
+    panX: initialQueryRef.current.panX ?? 0,
+    panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? -0.02 : -0.06),
   }));
 
   const [physicsConfig, setPhysicsConfig] = useState<PhysicsConfig>({
@@ -117,6 +215,9 @@ export function App() {
   const rendererRef = useRef<Live2DWebGLRenderer | null>(null);
   const physicsRef = useRef<Live2DPhysicsEngine>(new Live2DPhysicsEngine());
   const trackerRef = useRef<WebcamFaceTracker>(new WebcamFaceTracker());
+  const iphoneTrackerRef = useRef<IPhoneVtsTracker>(new IPhoneVtsTracker());
+  const syncedControlRef = useRef<SharedStudioControl | null>(null);
+  const lastAppliedCalibrateSeqRef = useRef<number>(0);
   const cameraStartRef = useRef<Promise<void> | null>(null);
   const audioRef = useRef<AudioLipSyncAnalyzer>(new AudioLipSyncAnalyzer());
 
@@ -161,6 +262,10 @@ export function App() {
   mobileSheetRef.current = mobileSheet;
   const trackingModeRef = useRef(trackingMode);
   trackingModeRef.current = trackingMode;
+  const trackingSourceRef = useRef(trackingSource);
+  trackingSourceRef.current = trackingSource;
+  const iphoneStatusRef = useRef(iphoneStatus);
+  iphoneStatusRef.current = iphoneStatus;
   const physicsConfigRef = useRef(physicsConfig);
   physicsConfigRef.current = physicsConfig;
   const trackingConfigRef = useRef(trackingConfig);
@@ -196,6 +301,15 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Pure native Alpha transparent background when opened inside OBS Browser Source (?obs=1)
+  useEffect(() => {
+    if (!isObsMode) return;
+    document.documentElement.style.background = 'transparent';
+    document.body.style.background = 'transparent';
+    const root = document.getElementById('root');
+    if (root) root.style.background = 'transparent';
+  }, [isObsMode]);
 
   // Initialize persistent WebGL2 renderer once
   useEffect(() => {
@@ -240,6 +354,13 @@ export function App() {
         const initialParts: Record<string, { visible: boolean; opacity: number }> = {};
         for (const p of data.parts) {
           initialParts[p.id] = { visible: p.visible, opacity: p.opacity };
+        }
+        if (isObsMode && syncedControlRef.current?.partVisibility) {
+          for (const [partId, visible] of Object.entries(syncedControlRef.current.partVisibility)) {
+            if (initialParts[partId]) {
+              initialParts[partId] = { ...initialParts[partId], visible };
+            }
+          }
         }
         setPartStates(initialParts);
         physicsRef.current.reset();
@@ -479,12 +600,32 @@ export function App() {
       }
 
       let latestTelemetry: TrackingTelemetry | null = null;
+      const useIphoneNow =
+        iphoneTrackerRef.current.isReceiving() &&
+        (isObsMode || (mode === 'webcam' && trackingSourceRef.current === 'iphone'));
+      const iphoneWaiting =
+        !isObsMode &&
+        mode === 'webcam' &&
+        trackingSourceRef.current === 'iphone' &&
+        iphoneStatusRef.current.connected;
+
       if (mode === 'webcam' && mockTrackingRef.current?.enabled) {
         const mock = mockTrackingRef.current;
         latestTelemetry = mock.telemetry;
         allowAutoBlink = false;
         Object.assign(working, mock.params);
         drawLandmarksOverlay(mock.landmarks, trackingConfigRef.current.privacyMode);
+      } else if (useIphoneNow || iphoneWaiting) {
+        const { params: tracked, telemetry: tel } = iphoneTrackerRef.current.step(
+          trackingConfigRef.current
+        );
+        latestTelemetry = tel;
+        if (tracked && tel.faceDetected) {
+          allowAutoBlink = false;
+          const baseCheek = working.ParamCheek;
+          Object.assign(working, tracked);
+          working.ParamCheek = Math.max(baseCheek, tracked.ParamCheek ?? 0);
+        }
       } else if (mode === 'webcam' && trackerRef.current.isRunning()) {
         const { params: tracked, telemetry: tel } = trackerRef.current.step(
           trackingConfigRef.current
@@ -627,6 +768,66 @@ export function App() {
     }
   }, [startWebcam, stopWebcam]);
 
+  const pushSharedControl = useCallback(
+    (patch: Partial<SharedStudioControl>) => {
+      if (isObsMode) return;
+      void iphoneTrackerRef.current.pushControl(patch);
+    },
+    [isObsMode]
+  );
+
+  const handleSelectCharacter = useCallback(
+    (id: StudioCharacter['id']) => {
+      setActiveCharacterId(id);
+      pushSharedControl({ characterId: id });
+    },
+    [pushSharedControl]
+  );
+
+  const handleChangeTrackingConfig = useCallback(
+    (patch: Partial<FaceTrackingConfig>) => {
+      setTrackingConfig((c) => {
+        const next = { ...c, ...patch };
+        pushSharedControl({ trackingConfig: next });
+        return next;
+      });
+    },
+    [pushSharedControl]
+  );
+
+  const handleChangePartState = useCallback(
+    (id: string, patch: { visible?: boolean; opacity?: number }) => {
+      setPartStates((prev) => {
+        const nextPart = { ...(prev[id] ?? { visible: true, opacity: 1 }), ...patch };
+        if (typeof patch.visible === 'boolean') {
+          pushSharedControl({ partVisibility: { [id]: nextPart.visible } });
+        }
+        return { ...prev, [id]: nextPart };
+      });
+    },
+    [pushSharedControl]
+  );
+
+  const handleChangeTrackingSource = useCallback(
+    (src: TrackingSource) => {
+      setTrackingSource(src);
+      try {
+        window.localStorage.setItem(TRACKING_SOURCE_STORAGE_KEY, src);
+      } catch {
+        // ignore storage errors
+      }
+      if (src === 'iphone') {
+        if (trackerRef.current.isRunning() || cameraStartRef.current) {
+          clearCamera();
+        }
+        if (!iphoneStatusRef.current.connected) {
+          setTelemetry(IDLE_TELEMETRY);
+        }
+      }
+    },
+    [clearCamera]
+  );
+
   const handleChangeMode = useCallback(
     (mode: TrackingMode) => {
       if (mode !== 'webcam' && (trackerRef.current.isRunning() || cameraStartRef.current)) {
@@ -634,7 +835,7 @@ export function App() {
         return;
       }
       setTrackingMode(mode);
-      if (mode === 'webcam' && !trackerRef.current.isRunning()) {
+      if (mode === 'webcam' && trackingSourceRef.current === 'webcam' && !trackerRef.current.isRunning()) {
         if (isMobileRef.current) {
           setMobileSheet('tracking');
         }
@@ -644,14 +845,18 @@ export function App() {
     [startWebcam, stopWebcam]
   );
 
-  const handleSelectExpression = useCallback((id: string) => {
-    setActiveExpressionId(id);
-    setActiveVowelId(null);
-    const preset = EXPRESSION_PRESETS.find((e) => e.id === id);
-    if (preset) {
-      targetExprRef.current = { ...preset.params };
-    }
-  }, []);
+  const handleSelectExpression = useCallback(
+    (id: string) => {
+      setActiveExpressionId(id);
+      setActiveVowelId(null);
+      const preset = EXPRESSION_PRESETS.find((e) => e.id === id);
+      if (preset) {
+        targetExprRef.current = { ...preset.params };
+      }
+      pushSharedControl({ expressionId: id });
+    },
+    [pushSharedControl]
+  );
 
   const handleSelectVowel = useCallback((vowel: VowelPreset) => {
     setActiveVowelId(vowel.id);
@@ -711,8 +916,201 @@ export function App() {
 
   const handleCalibrate = useCallback(() => {
     trackerRef.current.calibrateNeutral();
+    iphoneTrackerRef.current.calibrateNeutral();
+    pushSharedControl({ calibrateSeq: Date.now() });
     showToast(t.toastCalibrated);
-  }, [showToast, t.toastCalibrated]);
+  }, [pushSharedControl, showToast, t.toastCalibrated]);
+
+  const handleToggleIphoneConnect = useCallback(async () => {
+    if (iphoneStatusRef.current.connected) {
+      setIphoneConnecting(true);
+      try {
+        const st = await iphoneTrackerRef.current.disconnectPhone();
+        setIphoneStatus(st);
+        setTelemetry(IDLE_TELEMETRY);
+        showToast(t.toastIphoneDisconnected);
+      } finally {
+        setIphoneConnecting(false);
+      }
+      return;
+    }
+
+    const cleanIp = iphoneIpInput.trim();
+    if (!cleanIp) {
+      showToast(t.toastIphoneNeedIp);
+      return;
+    }
+    try {
+      window.localStorage.setItem(IPHONE_IP_STORAGE_KEY, cleanIp);
+    } catch {
+      // ignore storage errors
+    }
+
+    setIphoneConnecting(true);
+    setTelemetry((prev) => ({ ...prev, error: undefined }));
+    try {
+      clearCamera();
+      const portNum = Number(iphonePortInput.trim()) || 21412;
+      const st = await iphoneTrackerRef.current.connectPhone(cleanIp, portNum);
+      setIphoneBridgeAvailable(true);
+      setIphoneStatus(st);
+      setTrackingSource('iphone');
+      setTrackingMode('webcam');
+      const partVis: Record<string, boolean> = {};
+      for (const [id, ps] of Object.entries(partStates)) {
+        partVis[id] = ps.visible;
+      }
+      pushSharedControl({
+        characterId: activeCharacterId,
+        expressionId: activeExpressionId,
+        partVisibility: partVis,
+        trackingConfig: trackingConfigRef.current,
+      });
+      showToast(t.toastIphoneRequested);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      const msg =
+        code === 'INVALID_IPV4'
+          ? t.toastIphoneInvalidIp
+          : code === 'BRIDGE_UNAVAILABLE'
+            ? t.iphoneBridgeLocalOnly
+            : code && code !== 'CONNECT_FAILED'
+              ? code
+              : t.toastIphoneConnectFailed;
+      if (code === 'BRIDGE_UNAVAILABLE') {
+        setIphoneBridgeAvailable(false);
+      }
+      setTelemetry({ ...IDLE_TELEMETRY, error: msg });
+      showToast(msg);
+    } finally {
+      setIphoneConnecting(false);
+    }
+  }, [
+    activeCharacterId,
+    activeExpressionId,
+    clearCamera,
+    iphoneIpInput,
+    iphonePortInput,
+    partStates,
+    pushSharedControl,
+    showToast,
+    t.iphoneBridgeLocalOnly,
+    t.toastIphoneConnectFailed,
+    t.toastIphoneDisconnected,
+    t.toastIphoneInvalidIp,
+    t.toastIphoneNeedIp,
+    t.toastIphoneRequested,
+  ]);
+
+  const handleCopyObsUrl = useCallback(() => {
+    const basePath = `${window.location.origin}${window.location.pathname}`;
+    const obsUrl = `${basePath}?obs=1&zoom=1.25&panY=-0.18`;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      void navigator.clipboard.writeText(obsUrl).then(
+        () => showToast(t.toastObsUrlCopied),
+        () => showToast(obsUrl)
+      );
+    } else {
+      showToast(obsUrl);
+    }
+  }, [showToast, t.toastObsUrlCopied]);
+
+  // Probe & subscribe to the local Vite iPhone UDP -> SSE bridge (gracefully skipped on static hosts)
+  const shouldProbeBridge = isObsMode || trackingSource === 'iphone' || isLocalBridgeHost();
+  useEffect(() => {
+    if (!shouldProbeBridge) return;
+    let cancelled = false;
+    const tracker = iphoneTrackerRef.current;
+
+    async function initBridge() {
+      const probed = await tracker.probeBridge();
+      if (cancelled) return;
+      if (!probed) {
+        setIphoneBridgeAvailable(false);
+        return;
+      }
+      setIphoneBridgeAvailable(true);
+      setIphoneStatus(probed);
+      if (probed.iphoneIp) {
+        setIphoneIpInput((cur) => cur || probed.iphoneIp);
+      }
+
+      tracker.subscribe({
+        onStatus: (st) => {
+          setIphoneStatus(st);
+          if (st.iphoneIp) {
+            setIphoneIpInput((cur) => cur || st.iphoneIp);
+          }
+          if (
+            !isObsMode &&
+            st.receiving &&
+            trackingSourceRef.current === 'iphone' &&
+            trackingModeRef.current !== 'webcam'
+          ) {
+            setTrackingMode('webcam');
+          }
+          if (
+            !st.connected &&
+            trackingSourceRef.current === 'iphone' &&
+            !trackerRef.current.isRunning()
+          ) {
+            setTelemetry((prev) => (prev.error ? prev : IDLE_TELEMETRY));
+          }
+        },
+        onControl: (ctrl) => {
+          syncedControlRef.current = ctrl;
+          if (!isObsMode) return;
+          if (ctrl.characterId && STUDIO_CHARACTERS.some((c) => c.id === ctrl.characterId)) {
+            setActiveCharacterId(ctrl.characterId);
+          }
+          if (ctrl.expressionId) {
+            setActiveExpressionId(ctrl.expressionId);
+            setActiveVowelId(null);
+            const preset = EXPRESSION_PRESETS.find((e) => e.id === ctrl.expressionId);
+            if (preset) {
+              targetExprRef.current = { ...preset.params };
+            }
+          }
+          if (ctrl.partVisibility && typeof ctrl.partVisibility === 'object') {
+            const visPatch = ctrl.partVisibility;
+            setPartStates((prev) => {
+              const next = { ...prev };
+              for (const [partId, visible] of Object.entries(visPatch)) {
+                next[partId] = { ...(next[partId] ?? { visible: true, opacity: 1 }), visible };
+              }
+              return next;
+            });
+          }
+          if (ctrl.trackingConfig) {
+            setTrackingConfig((c) => ({ ...c, ...ctrl.trackingConfig }));
+          }
+          if (ctrl.calibrateSeq && ctrl.calibrateSeq > lastAppliedCalibrateSeqRef.current) {
+            lastAppliedCalibrateSeqRef.current = ctrl.calibrateSeq;
+            tracker.calibrateNeutral();
+          }
+        },
+        onHotkey: (hk) => {
+          if (hk >= 1 && hk <= EXPRESSION_PRESETS.length) {
+            const preset = EXPRESSION_PRESETS[hk - 1];
+            if (preset) {
+              setActiveExpressionId(preset.id);
+              setActiveVowelId(null);
+              targetExprRef.current = { ...preset.params };
+              if (!isObsMode) {
+                pushSharedControl({ expressionId: preset.id });
+              }
+            }
+          }
+        },
+      });
+    }
+
+    void initBridge();
+    return () => {
+      cancelled = true;
+      tracker.unsubscribe();
+    };
+  }, [isObsMode, pushSharedControl, shouldProbeBridge]);
 
   const handleSnapshot = useCallback(() => {
     const dataUrl = rendererRef.current?.captureSnapshot();
@@ -867,28 +1265,65 @@ export function App() {
     }
   };
 
-  const stageBgClass =
-    renderOptions.backgroundStyle === 'transparent'
+  const stageBgClass = isObsMode
+    ? ''
+    : renderOptions.backgroundStyle === 'transparent'
       ? 'checker-backdrop'
       : renderOptions.backgroundStyle === 'studio'
         ? 'studio-stage-grid'
         : '';
 
-  const stageBgStyle: React.CSSProperties =
-    renderOptions.backgroundStyle === 'dark'
+  const stageBgStyle: React.CSSProperties = isObsMode
+    ? { background: 'transparent' }
+    : renderOptions.backgroundStyle === 'dark'
       ? { background: 'radial-gradient(circle at 50% 40%, #17223a 0%, #090d16 100%)' }
       : renderOptions.backgroundStyle === 'chroma'
         ? { background: '#00b140' }
         : {};
 
+  // Auto-start webcam face tracking in OBS mode only when explicitly requested via ?obs=1&mode=webcam&source=webcam
+  useEffect(() => {
+    if (
+      isObsMode &&
+      initialQueryRef.current.mode === 'webcam' &&
+      initialQueryRef.current.source === 'webcam'
+    ) {
+      void startWebcam();
+    }
+  }, [isObsMode, startWebcam]);
+
+  // Quick expression hotkeys (1-8)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const idx = parseInt(e.key, 10);
+      if (idx >= 1 && idx <= EXPRESSION_PRESETS.length) {
+        handleSelectExpression(EXPRESSION_PRESETS[idx - 1].id);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleSelectExpression]);
+
   return (
     <div className="relative w-screen h-[100dvh] overflow-hidden select-none">
+      {/* Hidden video element for headless OBS webcam mode */}
+      {isObsMode && (
+        <video
+          ref={videoRef}
+          playsInline
+          autoPlay
+          muted
+          className="fixed w-px h-px opacity-0 pointer-events-none"
+        />
+      )}
+
       {/* Desktop Chrome (>= 1024px) */}
-      {!isMobile && (
+      {!isObsMode && !isMobile && (
         <>
           <TopToolbar
             activeCharacterId={activeCharacterId}
-            onSelectCharacter={setActiveCharacterId}
+            onSelectCharacter={handleSelectCharacter}
             trackingMode={trackingMode}
             onChangeMode={handleChangeMode}
             renderOptions={renderOptions}
@@ -905,7 +1340,7 @@ export function App() {
             activeVowelId={activeVowelId}
             onSelectVowel={handleSelectVowel}
             trackingConfig={trackingConfig}
-            onChangeTrackingConfig={(patch) => setTrackingConfig((c) => ({ ...c, ...patch }))}
+            onChangeTrackingConfig={handleChangeTrackingConfig}
             telemetry={telemetry}
             cameraStarting={cameraStarting}
             onToggleCamera={handleToggleCamera}
@@ -914,6 +1349,17 @@ export function App() {
             audioActive={audioActive}
             videoRef={videoRef}
             overlayCanvasRef={overlayCanvasRef}
+            trackingSource={trackingSource}
+            onChangeTrackingSource={handleChangeTrackingSource}
+            iphoneBridgeAvailable={iphoneBridgeAvailable}
+            iphoneStatus={iphoneStatus}
+            iphoneIpInput={iphoneIpInput}
+            onChangeIphoneIpInput={setIphoneIpInput}
+            iphonePortInput={iphonePortInput}
+            onChangeIphonePortInput={setIphonePortInput}
+            iphoneConnecting={iphoneConnecting}
+            onToggleIphoneConnect={() => void handleToggleIphoneConnect()}
+            onCopyObsUrl={handleCopyObsUrl}
           />
 
           <InspectorPanel
@@ -922,12 +1368,7 @@ export function App() {
             onResetParams={handleResetParams}
             manifest={manifest}
             partStates={partStates}
-            onChangePartState={(id, patch) =>
-              setPartStates((prev) => ({
-                ...prev,
-                [id]: { ...(prev[id] ?? { visible: true, opacity: 1 }), ...patch },
-              }))
-            }
+            onChangePartState={handleChangePartState}
             physicsConfig={physicsConfig}
             onChangePhysics={(patch) => setPhysicsConfig((p) => ({ ...p, ...patch }))}
             onExportRigJson={handleExportRigJson}
@@ -936,10 +1377,10 @@ export function App() {
       )}
 
       {/* Mobile & Compact Tablet Chrome (< 1024px) */}
-      {isMobile && (
+      {!isObsMode && isMobile && (
         <MobileStudioChrome
           activeCharacterId={activeCharacterId}
-          onSelectCharacter={setActiveCharacterId}
+          onSelectCharacter={handleSelectCharacter}
           activeSheet={mobileSheet}
           onChangeSheet={setMobileSheet}
           trackingMode={trackingMode}
@@ -956,7 +1397,7 @@ export function App() {
           activeVowelId={activeVowelId}
           onSelectVowel={handleSelectVowel}
           trackingConfig={trackingConfig}
-          onChangeTrackingConfig={(patch) => setTrackingConfig((c) => ({ ...c, ...patch }))}
+          onChangeTrackingConfig={handleChangeTrackingConfig}
           telemetry={telemetry}
           cameraStarting={cameraStarting}
           onToggleCamera={handleToggleCamera}
@@ -970,12 +1411,7 @@ export function App() {
           onResetParams={handleResetParams}
           manifest={manifest}
           partStates={partStates}
-          onChangePartState={(id, patch) =>
-            setPartStates((prev) => ({
-              ...prev,
-              [id]: { ...(prev[id] ?? { visible: true, opacity: 1 }), ...patch },
-            }))
-          }
+          onChangePartState={handleChangePartState}
           physicsConfig={physicsConfig}
           onChangePhysics={(patch) => setPhysicsConfig((p) => ({ ...p, ...patch }))}
           onExportRigJson={handleExportRigJson}
@@ -1021,7 +1457,7 @@ export function App() {
         )}
 
         {/* Desktop Floating Bottom Stage HUD Pill */}
-        {!isMobile && (
+        {!isObsMode && !isMobile && (
           <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 h-10 px-2 rounded-full hig-material flex items-center gap-1">
             <button
               type="button"
