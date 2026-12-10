@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Eye,
   EyeOff,
@@ -40,6 +41,13 @@ import {
   requestPetCommand,
   UNAVAILABLE_PET_STATUS,
 } from './bridge/petBridgeClient';
+import {
+  closeMiniStageWindow,
+  isDocumentPipSupported,
+  openMiniStageWindow,
+  shouldShowMiniStageButton,
+  syncMiniStageTheme,
+} from './bridge/miniStagePip';
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
@@ -47,6 +55,7 @@ import { getSpeechEngine, type MouthShape } from './engine/speech';
 import { TopToolbar } from './components/TopToolbar';
 import { TrackingDock } from './components/TrackingDock';
 import { InspectorPanel } from './components/InspectorPanel';
+import { MiniStagePipView } from './components/MiniStagePipView';
 import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudioChrome';
 import { useI18n } from './i18n/translations';
 
@@ -137,12 +146,24 @@ export function App() {
 
   const [telemetry, setTelemetry] = useState<TrackingTelemetry>(IDLE_TELEMETRY);
   const [petStatus, setPetStatus] = useState<PetRuntimeStatus>(UNAVAILABLE_PET_STATUS);
+  const [petBridgeChecked, setPetBridgeChecked] = useState(false);
   const [petBusy, setPetBusy] = useState(false);
+  const [pipSupported] = useState<boolean>(() => isDocumentPipSupported());
+  const [pipWindow, setPipWindow] = useState<Window | null>(null);
+  const [miniStageBusy, setMiniStageBusy] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const pipVideoRef = useRef<HTMLVideoElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pipWindowRef = useRef<Window | null>(null);
+  pipWindowRef.current = pipWindow;
+  const miniStageOpen = pipWindow !== null;
+  const miniStageOpenRef = useRef(miniStageOpen);
+  miniStageOpenRef.current = miniStageOpen;
+  const miniStageRenderRef = useRef<((params: ParamValues) => void) | null>(null);
+  const miniStageCleanupRef = useRef<(() => void) | null>(null);
 
   const rendererRef = useRef<Live2DWebGLRenderer | null>(null);
   const physicsRef = useRef<Live2DPhysicsEngine>(new Live2DPhysicsEngine());
@@ -290,6 +311,10 @@ export function App() {
         }
       });
       petSocketRef.current = sock;
+    }).finally(() => {
+      if (!cancelled) {
+        setPetBridgeChecked(true);
+      }
     });
 
     return () => {
@@ -369,7 +394,31 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    if (pipWindow && !pipWindow.closed) {
+      syncMiniStageTheme(pipWindow, theme, document.documentElement.lang);
+    }
+  }, [theme, pipWindow]);
+
+  // Keep browser document.title (and open Mini Stage title/lang) synced with active character & locale
+  useEffect(() => {
+    document.title = t.charNames[activeCharacterId].studioTitle;
+    if (pipWindow && !pipWindow.closed) {
+      pipWindow.document.title = `${t.charNames[activeCharacterId].studioTitle} · ${t.miniStageMode}`;
+      syncMiniStageTheme(pipWindow, theme, document.documentElement.lang);
+    }
+  }, [activeCharacterId, pipWindow, t, theme]);
+
+  // Ensure open Mini Stage is cleanly closed if main tab reloads or unmounts
+  useEffect(() => {
+    const onBeforeUnload = () => {
+      closeMiniStageWindow(pipWindowRef.current);
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      closeMiniStageWindow(pipWindowRef.current);
+    };
+  }, []);
 
   // Initialize persistent WebGL2 renderer once
   useEffect(() => {
@@ -390,11 +439,6 @@ export function App() {
       speechEngine.stop();
     };
   }, []);
-
-  // Keep browser document.title synced with active character & locale
-  useEffect(() => {
-    document.title = t.charNames[activeCharacterId].studioTitle;
-  }, [activeCharacterId, t]);
 
   // Load or hot-swap active Live2D character rig
   useEffect(() => {
@@ -575,16 +619,17 @@ export function App() {
   );
 
   useEffect(() => {
+    const activeWin = pipWindow && !pipWindow.closed ? pipWindow : window;
     let rafId = 0;
-    let lastTime = performance.now();
+    let lastTime = activeWin.performance.now();
     let uiSyncAccum = 0;
     let lastDetectedState = false;
     let fpsFrames = 0;
-    let fpsTimer = performance.now();
+    let fpsTimer = activeWin.performance.now();
 
     const frame = (now: number) => {
-      rafId = requestAnimationFrame(frame);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      rafId = activeWin.requestAnimationFrame(frame);
+      const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
       lastTime = now;
 
       fpsFrames++;
@@ -661,7 +706,8 @@ export function App() {
         drawLandmarksOverlay(mock.landmarks, trackingConfigRef.current.privacyMode);
       } else if (mode === 'webcam' && trackerRef.current.isRunning()) {
         const { params: tracked, telemetry: tel } = trackerRef.current.step(
-          trackingConfigRef.current
+          trackingConfigRef.current,
+          miniStageOpenRef.current ? { petEyeCompensation: true } : undefined
         );
         latestTelemetry = tel;
         if (tracked && tel.faceDetected) {
@@ -729,7 +775,11 @@ export function App() {
           }
         : baseOpts;
 
-      rendererRef.current?.render(finalParams, effectiveOpts);
+      if (miniStageOpenRef.current) {
+        miniStageRenderRef.current?.(finalParams);
+      } else {
+        rendererRef.current?.render(finalParams, effectiveOpts);
+      }
 
       uiSyncAccum += dt;
       const detectedChanged =
@@ -746,9 +796,15 @@ export function App() {
       }
     };
 
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
-  }, [drawLandmarksOverlay]);
+    rafId = activeWin.requestAnimationFrame(frame);
+    return () => {
+      try {
+        activeWin.cancelAnimationFrame(rafId);
+      } catch {
+        // Ignore if PiP window was already torn down
+      }
+    };
+  }, [drawLandmarksOverlay, pipWindow]);
 
   const clearCamera = useCallback(() => {
     cameraStartRef.current = null;
@@ -763,18 +819,23 @@ export function App() {
   }, [showToast, t.toastCameraFailed]);
 
   useEffect(() => {
-    const video = videoRef.current;
+    const video = miniStageOpen ? (pipVideoRef.current ?? videoRef.current) : videoRef.current;
     const tracker = trackerRef.current;
     if (!video || (!tracker.isRunning() && !cameraStartRef.current)) return;
     void tracker.attachVideo(video).catch((err: unknown) => {
-      if (videoRef.current !== video) return;
+      const currentTarget = miniStageOpenRef.current
+        ? (pipVideoRef.current ?? videoRef.current)
+        : videoRef.current;
+      if (currentTarget !== video) return;
       clearCamera();
       showCameraError(err);
     });
-  }, [isMobile, clearCamera, showCameraError]);
+  }, [isMobile, miniStageOpen, clearCamera, showCameraError]);
 
   const startWebcam = useCallback(async () => {
-    const video = videoRef.current;
+    const video = miniStageOpenRef.current
+      ? (pipVideoRef.current ?? videoRef.current)
+      : videoRef.current;
     if (!video || cameraStartRef.current) return;
     const tracker = trackerRef.current;
     const start = tracker.start(video, t.cameraUnsupported);
@@ -1035,6 +1096,76 @@ export function App() {
     }
   }, []);
 
+  const handleRecallMiniStage = useCallback(() => {
+    if (miniStageCleanupRef.current) {
+      miniStageCleanupRef.current();
+    } else if (pipWindowRef.current) {
+      closeMiniStageWindow(pipWindowRef.current);
+      setPipWindow(null);
+      showToast(t.toastMiniStageClosed);
+    }
+  }, [showToast, t.toastMiniStageClosed]);
+
+  const handleToggleMiniStage = useCallback(async () => {
+    if (miniStageBusy || petStatusRef.current.available) return;
+    if (pipWindowRef.current) {
+      handleRecallMiniStage();
+      return;
+    }
+    if (!isDocumentPipSupported(window)) return;
+
+    setMiniStageBusy(true);
+    try {
+      const win = await openMiniStageWindow({
+        title: `${t.charNames[activeCharacterIdRef.current].studioTitle} · ${t.miniStageMode}`,
+        theme,
+        lang: document.documentElement.lang,
+      });
+
+      let cleaned = false;
+      const finalizeClose = (notify: boolean) => {
+        if (cleaned) return;
+        cleaned = true;
+        win.removeEventListener('pagehide', onPageHide);
+        if (miniStageCleanupRef.current === closeAndNotify) {
+          miniStageCleanupRef.current = null;
+        }
+        setPipWindow((cur) => (cur === win ? null : cur));
+        if (notify) {
+          showToast(t.toastMiniStageClosed);
+        }
+      };
+      const onPageHide = () => finalizeClose(true);
+      const closeAndNotify = () => {
+        closeMiniStageWindow(win);
+        finalizeClose(true);
+      };
+
+      win.addEventListener('pagehide', onPageHide);
+      miniStageCleanupRef.current = closeAndNotify;
+      setPipWindow(win);
+      showToast(t.toastMiniStageOpened);
+    } catch {
+      showToast(t.toastMiniStageFailed);
+    } finally {
+      setMiniStageBusy(false);
+    }
+  }, [
+    handleRecallMiniStage,
+    miniStageBusy,
+    showToast,
+    t.charNames,
+    t.miniStageMode,
+    t.toastMiniStageClosed,
+    t.toastMiniStageFailed,
+    t.toastMiniStageOpened,
+    theme,
+  ]);
+
+  const handleMiniStageLookAt = useCallback((nx: number, ny: number) => {
+    cursorTargetRef.current = { x: nx, y: ny };
+  }, []);
+
   const handleSnapshot = useCallback(() => {
     const dataUrl = rendererRef.current?.captureSnapshot();
     if (!dataUrl) return;
@@ -1202,6 +1333,13 @@ export function App() {
         ? { background: '#00b140' }
         : {};
 
+  const miniStageAvailable = shouldShowMiniStageButton({
+    petBridgeAvailable: petStatus.available,
+    petBridgeChecked,
+    isMobile,
+    pipSupported,
+  });
+
   return (
     <div className="relative w-screen h-[100dvh] overflow-hidden select-none">
       {/* Desktop Chrome (>= 1024px) */}
@@ -1222,6 +1360,10 @@ export function App() {
             petOpen={petStatus.open}
             petBusy={petBusy}
             onTogglePet={() => void handleTogglePet()}
+            miniStageAvailable={miniStageAvailable}
+            miniStageOpen={miniStageOpen}
+            miniStageBusy={miniStageBusy}
+            onToggleMiniStage={() => void handleToggleMiniStage()}
           />
 
           <TrackingDock
@@ -1325,9 +1467,82 @@ export function App() {
         <canvas
           ref={canvasRef}
           className={`w-full h-full block relative z-10 transition-opacity duration-200 ${
-            petStatus.open ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            petStatus.open || miniStageOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         />
+
+        {!petStatus.open && miniStageOpen && (
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            onDoubleClick={(e) => e.stopPropagation()}
+            className="absolute z-20 w-[372px] max-w-[90vw] rounded-[24px] hig-material-elevated p-6 flex flex-col items-center text-center gap-4"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center"
+              style={{
+                background: 'var(--md-sys-color-primary-container)',
+                color: 'var(--md-sys-color-on-primary-container)',
+              }}
+            >
+              <PictureInPicture2 className="w-6 h-6" />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <h2 className="text-[16px] font-semibold text-[var(--md-sys-color-on-surface)]">
+                {t.miniStageStageTitle}
+              </h2>
+              <p className="text-[12.5px] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                {t.miniStageStageDesc}
+              </p>
+              <p
+                className="text-[11.5px] leading-relaxed rounded-xl px-3 py-2 mt-1"
+                style={{
+                  background: 'var(--md-sys-color-surface-container)',
+                  color: 'var(--md-sys-color-on-surface-variant)',
+                }}
+              >
+                {t.miniStageLimitNote}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <span
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                style={{
+                  background: 'var(--md-sys-color-secondary-container)',
+                  color: 'var(--md-sys-color-on-secondary-container)',
+                }}
+              >
+                {t.charNames[activeCharacterId]?.name ?? activeCharacterId}
+              </span>
+              {trackingMode === 'webcam' && telemetry.active && (
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                  style={{
+                    background: 'var(--md-sys-color-tertiary-container)',
+                    color: 'var(--md-sys-color-on-tertiary-container)',
+                  }}
+                >
+                  {t.liveTracking}
+                </span>
+              )}
+            </div>
+
+            <div className="w-full pt-1">
+              <button
+                type="button"
+                onClick={handleRecallMiniStage}
+                className="md3-interactive w-full h-9 rounded-full text-[13px] font-medium cursor-pointer"
+                style={{
+                  background: 'var(--md-sys-color-primary)',
+                  color: 'var(--md-sys-color-on-primary)',
+                }}
+              >
+                {t.miniStageRecall}
+              </button>
+            </div>
+          </div>
+        )}
 
         {petStatus.open && (
           <div
@@ -1556,6 +1771,27 @@ export function App() {
           <span>{toastMsg}</span>
         </div>
       )}
+      {/* Document Picture-in-Picture Mini Stage Portal */}
+      {pipWindow &&
+        !pipWindow.closed &&
+        createPortal(
+          <MiniStagePipView
+            pipWindow={pipWindow}
+            manifest={manifest}
+            partStates={partStates}
+            showMeshWireframe={renderOptions.showMeshWireframe}
+            webcamActive={trackingMode === 'webcam' && (telemetry.active || cameraStarting)}
+            cameraStarting={cameraStarting}
+            faceDetected={telemetry.faceDetected}
+            renderHookRef={miniStageRenderRef}
+            pipVideoRef={pipVideoRef}
+            onToggleCamera={handleToggleCamera}
+            onCalibrate={handleCalibrate}
+            onRecall={handleRecallMiniStage}
+            onPointerLookAt={handleMiniStageLookAt}
+          />,
+          pipWindow.document.body
+        )}
     </div>
   );
 }

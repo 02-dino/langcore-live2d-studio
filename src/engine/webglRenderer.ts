@@ -1048,7 +1048,7 @@ export class Live2DWebGLRenderer {
     const manifest = this.manifest;
     if (!manifest || this.parts.length === 0) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(this.canvas.ownerDocument.defaultView?.devicePixelRatio || window.devicePixelRatio || 1, 2);
     const displayW = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
     const displayH = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
     if (this.canvas.width !== displayW || this.canvas.height !== displayH) {

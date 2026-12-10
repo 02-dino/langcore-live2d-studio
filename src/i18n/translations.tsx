@@ -170,6 +170,21 @@ export interface TranslationDict {
   toastPetClosed: string;
   toastPetFailed: string;
   toastPetElectronMissing: string;
+  // Web Document PiP Mini Stage
+  miniStageMode: string;
+  miniStageRunning: string;
+  miniStageTooltip: string;
+  miniStageStageTitle: string;
+  miniStageStageDesc: string;
+  miniStageLimitNote: string;
+  miniStageRecall: string;
+  miniStageBgTheme: string;
+  miniStageBgDark: string;
+  miniStageBgChroma: string;
+  miniStageResetView: string;
+  toastMiniStageOpened: string;
+  toastMiniStageClosed: string;
+  toastMiniStageFailed: string;
   // Param groups
   paramGroups: Record<ParamGroupId, string>;
   // Expressions
@@ -298,6 +313,20 @@ const ZH_CN: TranslationDict = {
   toastPetClosed: '桌宠已召回主舞台',
   toastPetFailed: '桌宠启动失败',
   toastPetElectronMissing: '未检测到本地 Electron 运行时，请先执行 npm install',
+  miniStageMode: '置顶小窗',
+  miniStageRunning: '小窗运行中',
+  miniStageTooltip: '弹出浏览器置顶小窗（Chrome/Edge Document PiP，带系统标题栏且不透明）',
+  miniStageStageTitle: '置顶小窗正在运行',
+  miniStageStageDesc: '主画布已暂停渲染以节省显卡占用，左侧表情、面捕、语音和右侧参数面板仍可实时同步控制小窗。',
+  miniStageLimitNote: '浏览器置顶小窗带系统标题栏、矩形不透明，不支持鼠标穿透或预设屏幕坐标；关闭当前标签页会同时关闭小窗。',
+  miniStageRecall: '召回主舞台',
+  miniStageBgTheme: '随主题',
+  miniStageBgDark: '暗夜',
+  miniStageBgChroma: '绿幕',
+  miniStageResetView: '居中视角（双击画布）',
+  toastMiniStageOpened: '置顶小窗已弹出',
+  toastMiniStageClosed: '置顶小窗已召回主舞台',
+  toastMiniStageFailed: '无法打开置顶小窗',
   paramGroups: {
     head: '头部',
     eyes: '眼部',
@@ -483,6 +512,20 @@ const ZH_TW: TranslationDict = {
   toastPetClosed: '桌寵已召回主舞台',
   toastPetFailed: '桌寵啟動失敗',
   toastPetElectronMissing: '未偵測到本機 Electron 執行環境，請先執行 npm install',
+  miniStageMode: '置頂小窗',
+  miniStageRunning: '小窗執行中',
+  miniStageTooltip: '彈出瀏覽器置頂小窗（Chrome/Edge Document PiP，含系統標題列且不透明）',
+  miniStageStageTitle: '置頂小窗正在執行',
+  miniStageStageDesc: '主畫布已暫停算圖以節省顯示卡資源，左側表情、面捕、語音與右側參數面板仍可即時同步控制小窗。',
+  miniStageLimitNote: '瀏覽器置頂小窗帶有系統標題列、矩形不透明，不支援滑鼠穿透或指定螢幕座標；關閉目前分頁將同時關閉小窗。',
+  miniStageRecall: '召回主舞台',
+  miniStageBgTheme: '隨主題',
+  miniStageBgDark: '暗夜',
+  miniStageBgChroma: '綠幕',
+  miniStageResetView: '置中視角（連點畫布）',
+  toastMiniStageOpened: '置頂小窗已彈出',
+  toastMiniStageClosed: '置頂小窗已召回主舞台',
+  toastMiniStageFailed: '無法開啟置頂小窗',
   paramGroups: {
     head: '頭部',
     eyes: '眼部',
@@ -668,6 +711,20 @@ const EN: TranslationDict = {
   toastPetClosed: 'Desktop Pet recalled to Studio',
   toastPetFailed: 'Failed to launch Desktop Pet',
   toastPetElectronMissing: 'Local Electron runtime not found. Please run npm install.',
+  miniStageMode: 'Mini Stage',
+  miniStageRunning: 'Mini Active',
+  miniStageTooltip: 'Pop out an always-on-top Mini Stage (Chrome/Edge Document PiP with standard opaque window frame)',
+  miniStageStageTitle: 'Mini Stage Is Running',
+  miniStageStageDesc: 'Main stage rendering is paused to save GPU. Expressions, face tracking, speech, and sliders still sync to the Mini Stage live.',
+  miniStageLimitNote: 'Browser PiP windows use a standard opaque title bar and do not support click-through or preset screen coordinates. Closing this tab will also close the Mini Stage.',
+  miniStageRecall: 'Recall to Studio',
+  miniStageBgTheme: 'Theme',
+  miniStageBgDark: 'Dark',
+  miniStageBgChroma: 'Chroma',
+  miniStageResetView: 'Recenter view (double-click)',
+  toastMiniStageOpened: 'Mini Stage opened',
+  toastMiniStageClosed: 'Mini Stage recalled to Studio',
+  toastMiniStageFailed: 'Failed to open Mini Stage',
   paramGroups: {
     head: 'Head',
     eyes: 'Eyes',
@@ -853,6 +910,20 @@ const JA: TranslationDict = {
   toastPetClosed: 'スタジオに戻しました',
   toastPetFailed: 'デスクトップペットの起動に失敗しました',
   toastPetElectronMissing: 'ローカル Electron が見つかりません。npm install を実行してください。',
+  miniStageMode: 'ミニ小窓',
+  miniStageRunning: '小窓起動中',
+  miniStageTooltip: '常に手前に表示されるミニ小窓を開きます（Chrome/Edge Document PiP・標準タイトルバー付き）',
+  miniStageStageTitle: 'ミニ小窓を実行中',
+  miniStageStageDesc: 'GPU 負荷軽減のためメイン描画を一時停止しています。表情・トラッキング・音声・パラメータは小窓へリアルタイム同期されます。',
+  miniStageLimitNote: 'ブラウザ仕様により標準タイトルバー付きの不透明な矩形ウィンドウとなり、クリックスルーや座標指定には非対応です。このタブを閉じると小窓も閉じます。',
+  miniStageRecall: 'スタジオに戻す',
+  miniStageBgTheme: 'テーマ',
+  miniStageBgDark: 'ダーク',
+  miniStageBgChroma: 'クロマ',
+  miniStageResetView: '中央に戻す（ダブルクリック）',
+  toastMiniStageOpened: 'ミニ小窓を開きました',
+  toastMiniStageClosed: 'ミニ小窓をスタジオに戻しました',
+  toastMiniStageFailed: 'ミニ小窓を開けませんでした',
   paramGroups: {
     head: '頭部',
     eyes: '目',
@@ -1038,6 +1109,20 @@ const KO: TranslationDict = {
   toastPetClosed: '데스크톱 펫을 스튜디오로 복귀했습니다',
   toastPetFailed: '데스크톱 펫 실행 실패',
   toastPetElectronMissing: '로컬 Electron 런타임이 없습니다. npm install을 실행하세요.',
+  miniStageMode: '미니 소창',
+  miniStageRunning: '소창 실행 중',
+  miniStageTooltip: '항상 위 미니 소창 열기 (Chrome/Edge Document PiP, 기본 불투명 제목 표시줄 포함)',
+  miniStageStageTitle: '미니 소창이 실행 중입니다',
+  miniStageStageDesc: 'GPU 절약을 위해 메인 캔버스 렌더링이 일시 중지되었습니다. 표정·트래킹·음성·슬라이더가 소창에 실시간 동기화됩니다.',
+  miniStageLimitNote: '브라우저 PiP 창은 시스템 제목 표시줄이 있는 불투명 사각형이며 클릭 투과나 초기 좌표 지정이 불가합니다. 현재 탭을 닫으면 소창도 함께 닫힙니다.',
+  miniStageRecall: '스튜디오로 복귀',
+  miniStageBgTheme: '테마',
+  miniStageBgDark: '다크',
+  miniStageBgChroma: '크로마',
+  miniStageResetView: '중앙 정렬 (더블클릭)',
+  toastMiniStageOpened: '미니 소창이 열렸습니다',
+  toastMiniStageClosed: '미니 소창을 스튜디오로 복귀했습니다',
+  toastMiniStageFailed: '미니 소창을 열지 못했습니다',
   paramGroups: {
     head: '머리',
     eyes: '눈',
