@@ -24,6 +24,7 @@
     432.0,
     281.0
   ],
+  "bust": {"left": [481, 476], "right": [383, 476], "radius": [52, 58], "amount": 1.0},
   "parts": [
     {
       "id": "whale_tail",

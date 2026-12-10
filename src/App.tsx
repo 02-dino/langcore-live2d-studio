@@ -104,6 +104,7 @@ const EMPTY_CAPABILITIES: RigCapabilities = {
   headFins: false,
   catEars: false,
   starryEyes: false,
+  bust: false,
 };
 
 const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
@@ -113,6 +114,8 @@ const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
   eyeJellyIntensity: 1.15,
   clothIntensity: 1.15,
   earBounce: 1.1,
+  bustIntensity: 1.0,
+  bustSoftness: 1.0,
   breathEnabled: true,
   breathSpeed: 1.0,
   breathAmp: 1.0,

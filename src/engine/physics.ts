@@ -16,6 +16,7 @@ import { MultiPendulumChain } from './bezierWarp';
  * - 3-step Light Dangling Ribbon & Hip Pouch pendulum
  * - 3-step Aquatic Whale Tail coupled S-wave pendulum (Dafeiyu)
  * - Smooth Shoulder/Sleeve Arm follow-through
+ * - 2D under-damped Bust spring (drives the renderer's local chest mesh-deform field)
  */
 export class Live2DPhysicsEngine {
   private hairFrontChain = new MultiPendulumChain([
@@ -67,6 +68,14 @@ export class Live2DPhysicsEngine {
     { length: 1.65, reaction: 1.35, damping: 2.3, stiffness: 17, scale: 1.2 },
   ]);
 
+  // Bust 2D spring state (normalized offsets; +Y = sag down in canvas space)
+  private bustX = 0;
+  private bustVX = 0;
+  private bustY = 0;
+  private bustVY = 0;
+  private prevBodyY = 0;
+  private prevBreath = 0.5;
+
   private prevAngleX = 0;
   private prevAngleY = 0;
   private prevAngleZ = 0;
@@ -95,6 +104,10 @@ export class Live2DPhysicsEngine {
     this.skirtChain.reset();
     this.ribbonChain.reset();
     this.whaleTailChain.reset();
+    this.bustX = 0;
+    this.bustVX = 0;
+    this.bustY = 0;
+    this.bustVY = 0;
     this.prevInitialized = false;
     this.blinkPhase = -1;
     this.blinkTimer = 2.2;
@@ -161,6 +174,8 @@ export class Live2DPhysicsEngine {
         this.prevAngleZ = out.ParamAngleZ;
         this.prevBodyX = out.ParamBodyAngleX;
         this.prevBodyZ = out.ParamBodyAngleZ;
+        this.prevBodyY = out.ParamBodyAngleY;
+        this.prevBreath = out.ParamBreath;
         this.prevGazeX = out.ParamEyeBallX;
         this.prevGazeY = out.ParamEyeBallY;
         this.prevEyeOpen = avgEyeOpen;
@@ -296,6 +311,13 @@ export class Live2DPhysicsEngine {
         this.stageScratch
       );
       out.ParamTailSway = Math.max(-1.2, Math.min(1.2, this.stageScratch[2]));
+
+      this.stepBust(dt, out, config, vx, vy, vbx, vbz);
+    } else {
+      // Drop the spring state too, so re-enabling starts from rest instead of a frozen jolt.
+      this.bustX = this.bustVX = this.bustY = this.bustVY = 0;
+      out.ParamBustX = 0;
+      out.ParamBustY = 0;
     }
 
     this.prevAngleX = out.ParamAngleX;
@@ -303,10 +325,82 @@ export class Live2DPhysicsEngine {
     this.prevAngleZ = out.ParamAngleZ;
     this.prevBodyX = out.ParamBodyAngleX;
     this.prevBodyZ = out.ParamBodyAngleZ;
+    this.prevBodyY = out.ParamBodyAngleY;
+    this.prevBreath = out.ParamBreath;
     this.prevGazeX = out.ParamEyeBallX;
     this.prevGazeY = out.ParamEyeBallY;
     this.prevEyeOpen = (out.ParamEyeLOpen + out.ParamEyeROpen) * 0.5;
 
     return out;
+  }
+
+  /**
+   * Bust physics: an under-damped 2D mass-spring hung from the rib cage.
+   *
+   * The chest is the moving support; the soft tissue lags behind it. Body/breath velocity is
+   * fed in as a driving force (same convention as the hair chains), so steady motion yields a
+   * lag offset and stopping releases a decaying ~2 Hz jiggle. Outputs are normalized offsets in
+   * rest-pose canvas axes (+Y = down) consumed by the renderer's local mesh-deform field.
+   */
+  private stepBust(
+    dt: number,
+    out: ParamValues,
+    config: PhysicsConfig,
+    vx: number,
+    vy: number,
+    vbx: number,
+    vbz: number
+  ): void {
+    const intensity = Number.isFinite(config.bustIntensity) ? Math.max(0, config.bustIntensity) : 1;
+    if (intensity <= 0.0001) {
+      this.bustX = this.bustVX = this.bustY = this.bustVY = 0;
+      out.ParamBustX = 0;
+      out.ParamBustY = 0;
+      return;
+    }
+    const soft = Number.isFinite(config.bustSoftness)
+      ? Math.max(0.4, Math.min(2, config.bustSoftness))
+      : 1;
+    const vby = (out.ParamBodyAngleY - this.prevBodyY) / dt;
+    const vBreath = (out.ParamBreath - this.prevBreath) / dt;
+
+    const kY = 150 / (soft * soft);
+    const kX = 118 / (soft * soft);
+    const c = 5.2 / soft;
+
+    // Chest rises with BodyAngleY / inhale → tissue lags downward (+Y).
+    let fy = vby * 2.7 + vBreath * 13 + vy * 0.3;
+    // Chest swings toward +X with BodyAngleX / +roll → tissue lags toward −X.
+    let fx = -vbx * 1.45 - vbz * 1.8 - vx * 0.25;
+    // Clamp tracker spikes so a single noisy frame can't fling the mesh.
+    const fyMax = kY * 1.4;
+    const fxMax = kX * 1.4;
+    fy = fy > fyMax ? fyMax : fy < -fyMax ? -fyMax : fy;
+    fx = fx > fxMax ? fxMax : fx < -fxMax ? -fxMax : fx;
+
+    // Static gravity sag in the rolled body frame (local gravity gains a +X component).
+    const targetX = (out.ParamBodyAngleZ / 12) * 0.22;
+
+    const steps = dt > 0.025 ? 2 : 1;
+    const h = dt / steps;
+    const decay = Math.exp(-c * h);
+    for (let i = 0; i < steps; i++) {
+      this.bustVY += (fy - this.bustY * kY) * h;
+      this.bustVY *= decay;
+      this.bustY += this.bustVY * h;
+      this.bustVX += (fx + (targetX - this.bustX) * kX) * h;
+      this.bustVX *= decay;
+      this.bustX += this.bustVX * h;
+    }
+    const lim = 1.6;
+    if (this.bustY > lim) { this.bustY = lim; this.bustVY *= -0.3; }
+    else if (this.bustY < -lim) { this.bustY = -lim; this.bustVY *= -0.3; }
+    if (this.bustX > lim) { this.bustX = lim; this.bustVX *= -0.3; }
+    else if (this.bustX < -lim) { this.bustX = -lim; this.bustVX *= -0.3; }
+
+    // Pendulum arc: a sideways swing also lifts the tissue a little.
+    const yArc = this.bustY - 0.12 * this.bustX * this.bustX;
+    out.ParamBustX = Math.tanh(this.bustX * intensity);
+    out.ParamBustY = Math.tanh(yArc * intensity);
   }
 }

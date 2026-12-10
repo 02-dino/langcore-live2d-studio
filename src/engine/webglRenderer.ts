@@ -7,6 +7,7 @@ import {
   type RenderOptions,
   type RigManifest,
 } from '../types/live2d';
+import type { RigBustConfig } from '../characters/types';
 import { resolveCanvasPixelCoords } from '../types/petBridge';
 import { evalBezierPath1D, evalCubicWarpDeltaInto } from './bezierWarp';
 
@@ -128,9 +129,20 @@ interface UnifiedRigAnchors {
   headdressRootY: number;
 }
 
+const enum BustMode {
+  NONE = 0,
+  /** Soft cloth/skin: every vertex samples the shared bust field (zero-seam across layers). */
+  SOFT = 1,
+  /** Rigid trinket resting on the chest: translates as one piece by the field at its anchor. */
+  RIGID = 2,
+}
+
 interface LoadedPart {
   meta: Live2DPartMeta;
   role: PartRole;
+  bustMode: BustMode;
+  bustAnchorX: number;
+  bustAnchorY: number;
   sideSign: number; // +1 = L, -1 = R, 0 = neutral
   isExactId: boolean;
   isBowHead: boolean;
@@ -544,6 +556,60 @@ function classifyPartRole(meta: Live2DPartMeta): {
   return { role: PartRole.FALLBACK_BODY, sideSign, isExactId: false };
 }
 
+/** Which torso layers ride the bust field, and how. Arms, skirts and legs never do. */
+function classifyBustMode(role: PartRole, meta: Live2DPartMeta, bust: RigBustConfig | null): BustMode {
+  if (!bust || bust.amount <= 0) return BustMode.NONE;
+  const b = meta.bounds;
+  const x0 = Math.min(bust.left[0], bust.right[0]) - bust.radius[0];
+  const x1 = Math.max(bust.left[0], bust.right[0]) + bust.radius[0];
+  const y0 = Math.min(bust.left[1], bust.right[1]) - bust.radius[1];
+  const y1 = Math.max(bust.left[1], bust.right[1]) + bust.radius[1];
+  if (b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0) return BustMode.NONE;
+  switch (role) {
+    case PartRole.BODY_INNER:
+    case PartRole.BODY_GENERIC:
+    case PartRole.JACKET_TORSO:
+    case PartRole.STRAP:
+      return BustMode.SOFT;
+    case PartRole.CHEST_ACCESSORY: {
+      const id = meta.id;
+      return id.startsWith('bodice_') || id.startsWith('shoulder_lace_') ? BustMode.SOFT : BustMode.RIGID;
+    }
+    case PartRole.FALLBACK_BODY:
+      return meta.group === 'body' ? BustMode.SOFT : BustMode.RIGID;
+    default:
+      return BustMode.NONE;
+  }
+}
+
+/**
+ * Normalized mesh breakpoints along one axis: the authored uniform grid, with every coarse cell
+ * that overlaps [bandLo, bandHi] split down to ~fineStep. Keeps the original breakpoints, so
+ * vertices outside the chest band are exactly where they were.
+ */
+function buildAxisBreaks(
+  start: number,
+  len: number,
+  baseCount: number,
+  bandLo: number,
+  bandHi: number,
+  fineStep: number
+): number[] {
+  const out: number[] = [0];
+  const coarse = len / baseCount;
+  for (let i = 0; i < baseCount; i++) {
+    const a = start + i * coarse;
+    const bEnd = a + coarse;
+    const overlaps = fineStep > 0 && bEnd > bandLo && a < bandHi;
+    const subdiv = overlaps ? Math.max(1, Math.ceil(coarse / fineStep)) : 1;
+    for (let k = 1; k <= subdiv; k++) {
+      out.push((i + k / subdiv) / baseCount);
+    }
+  }
+  out[out.length - 1] = 1;
+  return out;
+}
+
 function computeUnifiedAnchors(
   manifest: RigManifest,
   parts: LoadedPart[],
@@ -745,6 +811,18 @@ export class Live2DWebGLRenderer {
   private fMouthShiftX = 0;
   private fTailTravelActive = false;
   private fTimeSec = 0;
+  private fBustActive = false;
+  private fBustDX = 0;
+  private fBustDY = 0;
+  private fBustSquash = 0;
+  private fBustLX = 0;
+  private fBustLY = 0;
+  private fBustRX = 0;
+  private fBustRY = 0;
+  private fBustInvRx = 1;
+  private fBustInvRy = 1;
+  private fBustRx = 1;
+  private fBustRy = 1;
 
   // Uniform locations
   private uCanvasSize: WebGLUniformLocation | null = null;
@@ -979,8 +1057,40 @@ export class Live2DWebGLRenderer {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
         gl.generateMipmap(gl.TEXTURE_2D);
 
-        const cols = Math.max(2, meta.meshCols);
-        const rows = Math.max(2, meta.meshRows);
+        const baseCols = Math.max(2, meta.meshCols);
+        const baseRows = Math.max(2, meta.meshRows);
+        const classified = classifyPartRole(meta);
+        const bustMode = classifyBustMode(classified.role, meta, manifest.bust);
+        let uBreaks: number[] | null = null;
+        let vBreaks: number[] | null = null;
+        if (bustMode === BustMode.SOFT && manifest.bust) {
+          // Local mesh refinement: the authored grid is too coarse for a ~50px soft-body bulge,
+          // so densify only the cells inside the chest band (~5 cells per radius).
+          const bc = manifest.bust;
+          const fine = Math.max(4, Math.min(bc.radius[0], bc.radius[1]) / 5);
+          const ub = buildAxisBreaks(
+            meta.bounds.x,
+            meta.bounds.w,
+            baseCols,
+            Math.min(bc.left[0], bc.right[0]) - bc.radius[0],
+            Math.max(bc.left[0], bc.right[0]) + bc.radius[0],
+            fine
+          );
+          const vb = buildAxisBreaks(
+            meta.bounds.y,
+            meta.bounds.h,
+            baseRows,
+            Math.min(bc.left[1], bc.right[1]) - bc.radius[1],
+            Math.max(bc.left[1], bc.right[1]) + bc.radius[1],
+            fine
+          );
+          if (ub.length * vb.length <= 65535) {
+            uBreaks = ub;
+            vBreaks = vb;
+          }
+        }
+        const cols = uBreaks ? uBreaks.length - 1 : baseCols;
+        const rows = vBreaks ? vBreaks.length - 1 : baseRows;
         const vertCount = (cols + 1) * (rows + 1);
         const basePositions = new Float32Array(vertCount * 2);
         const deformedPositions = new Float32Array(vertCount * 2);
@@ -988,10 +1098,10 @@ export class Live2DWebGLRenderer {
 
         let vi = 0;
         for (let r = 0; r <= rows; r++) {
-          const v = r / rows;
+          const v = vBreaks ? vBreaks[r] : r / rows;
           const py = meta.bounds.y + v * meta.bounds.h;
           for (let c = 0; c <= cols; c++) {
-            const u = c / cols;
+            const u = uBreaks ? uBreaks[c] : c / cols;
             const px = meta.bounds.x + u * meta.bounds.w;
             basePositions[vi] = px;
             basePositions[vi + 1] = py;
@@ -1076,12 +1186,14 @@ export class Live2DWebGLRenderer {
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireIndexBuffer);
         gl.bindVertexArray(null);
 
-        const classified = classifyPartRole(meta);
         const rootX = meta.pivot[0];
         const rootY = meta.pivot[1];
         const loaded: LoadedPart = {
           meta: { ...meta },
           role: classified.role,
+          bustMode,
+          bustAnchorX: meta.bounds.x + meta.bounds.w * 0.5,
+          bustAnchorY: meta.bounds.y + meta.bounds.h * 0.75,
           sideSign: classified.sideSign,
           isExactId: classified.isExactId,
           isBowHead: meta.id.startsWith('bow_head_'),
@@ -1219,6 +1331,45 @@ export class Live2DWebGLRenderer {
     const s = Math.sin(rad);
     this.tmpX = px + dx * c - dy * s;
     this.tmpY = py + dx * s + dy * c;
+  }
+
+  /**
+   * Local bust mesh-deformation field, evaluated in rest-pose canvas space.
+   *
+   * Two elliptical soft-body regions (L/R) with a C1 (1 − d²)² falloff that reaches exactly zero
+   * at the rim, so the deformed patch stays welded to the untouched torso. Each region:
+   *  - translates by the physics offset, weighted toward the lower curve (the upper slope is
+   *    tethered to the rib cage), and
+   *  - squashes/stretches about its centre with ~constant area (sag = taller & narrower).
+   * Every torso layer samples this same field, so shirt, jacket, straps and skin move as one.
+   */
+  private applyBustFieldInPlace(x: number, y: number): void {
+    let sdx = 0;
+    let sdy = 0;
+    let wsum = 0;
+    for (let side = 0; side < 2; side++) {
+      const cx = side === 0 ? this.fBustLX : this.fBustRX;
+      const cy = side === 0 ? this.fBustLY : this.fBustRY;
+      const lx = (x - cx) * this.fBustInvRx;
+      const ly = (y - cy) * this.fBustInvRy;
+      const d2 = lx * lx + ly * ly;
+      if (d2 >= 1) continue;
+      const f = 1 - d2;
+      const w = f * f;
+      const tRaw = (ly + 1) / 1.6;
+      const t = tRaw <= 0 ? 0 : tRaw >= 1 ? 1 : tRaw;
+      const hang = 0.35 + 0.65 * t * t * (3 - 2 * t);
+      const wh = w * hang;
+      sdx += this.fBustDX * wh - lx * this.fBustRx * this.fBustSquash * 0.5 * wh;
+      sdy += this.fBustDY * wh + ly * this.fBustRy * this.fBustSquash * wh;
+      wsum += w;
+    }
+    if (wsum > 1) {
+      sdx /= wsum;
+      sdy /= wsum;
+    }
+    this.tmpX = x + sdx;
+    this.tmpY = y + sdy;
   }
 
   private evalBodyPointInPlace(
@@ -1377,6 +1528,29 @@ export class Live2DWebGLRenderer {
       0.24 + this.fMouthOpen * 0.92 + this.fMouthFunnel * 0.24 - this.fMouthPucker * 0.16;
     this.fMouthShiftX = this.fMouthX * 7.5;
     this.fTailTravelActive = Math.abs(p.ParamTailSway) > 0.002;
+
+    // Bust field (amplitudes in px, scaled by the rig's own amount)
+    const bust = manifest.bust;
+    const bustX = p.ParamBustX || 0;
+    const bustY = p.ParamBustY || 0;
+    if (bust && bust.amount > 0 && Math.abs(bustX) + Math.abs(bustY) > 1e-4) {
+      // Capped so the displacement gradient stays < 1 (no triangle fold-over).
+      const amt = Math.min(1.5, bust.amount);
+      this.fBustActive = true;
+      this.fBustLX = bust.left[0];
+      this.fBustLY = bust.left[1];
+      this.fBustRX = bust.right[0];
+      this.fBustRY = bust.right[1];
+      this.fBustRx = bust.radius[0];
+      this.fBustRy = bust.radius[1];
+      this.fBustInvRx = 1 / bust.radius[0];
+      this.fBustInvRy = 1 / bust.radius[1];
+      this.fBustDX = bustX * bust.radius[0] * 0.2 * amt;
+      this.fBustDY = bustY * bust.radius[1] * 0.26 * amt;
+      this.fBustSquash = bustY * 0.09 * amt;
+    } else {
+      this.fBustActive = false;
+    }
 
     // 4. Shared 4x4 Bezier Warp Grids (computed once per deformed frame)
     this.faceWarpDx.fill(0);
@@ -1581,6 +1755,15 @@ export class Live2DWebGLRenderer {
     const hdRootX = !part.isBowHead && anchors.hasHeaddressBase ? anchors.headdressRootX : rootX;
     const hdRootY = !part.isBowHead && anchors.hasHeaddressBase ? anchors.headdressRootY : rootY;
 
+    const bustSoft = this.fBustActive && part.bustMode === BustMode.SOFT;
+    let bustRigidDx = 0;
+    let bustRigidDy = 0;
+    if (this.fBustActive && part.bustMode === BustMode.RIGID) {
+      this.applyBustFieldInPlace(part.bustAnchorX, part.bustAnchorY);
+      bustRigidDx = (this.tmpX - part.bustAnchorX) * 0.8;
+      bustRigidDy = (this.tmpY - part.bustAnchorY) * 0.8;
+    }
+
     for (let i = 0; i < base.length; i += 2) {
       const bx0 = base[i];
       const by0 = base[i + 1];
@@ -1589,6 +1772,14 @@ export class Live2DWebGLRenderer {
 
       let x = bx0;
       let y = by0;
+      if (bustSoft) {
+        this.applyBustFieldInPlace(bx0, by0);
+        x = this.tmpX;
+        y = this.tmpY;
+      } else {
+        x += bustRigidDx;
+        y += bustRigidDy;
+      }
 
       switch (role) {
         case PartRole.BODY_INNER: {
