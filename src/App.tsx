@@ -19,6 +19,7 @@ import {
   type CharacterId,
   type FaceTrackingConfig,
   type IPhoneBridgeStatus,
+  type ParamGroupId,
   type ParamId,
   type ParamValues,
   type PhysicsConfig,
@@ -54,6 +55,7 @@ import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudi
 import { WorkshopShelf } from './components/WorkshopShelf';
 import { CommandPalette } from './components/CommandPalette';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
+import { filterParamDefinitionsForCapabilities } from './components/studioPanelModel';
 import { useStudioExtras } from './components/studioI18nExtras';
 import { useI18n } from './i18n/translations';
 import { useOnlineCount } from './components/BrandLinkWithGuide';
@@ -1363,6 +1365,26 @@ export function App() {
     }
   }, [handleChangeMode, manualParamsRef]);
 
+  const handleResetParamGroup = useCallback((groupId: ParamGroupId) => {
+    pushHistory(t.reset);
+    const defs = filterParamDefinitionsForCapabilities(groupId, capabilities);
+    for (const def of defs) {
+      manualParamsRef.current[def.id] = def.defaultValue;
+    }
+    if (targetExprRef.current) {
+      const target = { ...targetExprRef.current };
+      for (const def of defs) delete target[def.id];
+      targetExprRef.current = Object.keys(target).length > 0 ? target : null;
+    }
+    if (groupId === 'physics') physicsRef.current.reset();
+    setUiParams((prev) => {
+      const next = { ...prev };
+      for (const def of defs) next[def.id] = def.defaultValue;
+      return next;
+    });
+    showToast(t.toastParamsReset, { canUndo: true });
+  }, [capabilities, manualParamsRef, physicsRef, pushHistory, showToast, t.reset, t.toastParamsReset]);
+
   const handleResetParams = useCallback(() => {
     pushHistory(t.reset);
     const def = createDefaultParams();
@@ -2208,7 +2230,7 @@ export function App() {
             capabilities={capabilities}
             params={uiParams}
             onChangeParam={handleChangeParam}
-            onResetParams={handleResetParams}
+            onResetParamGroup={handleResetParamGroup}
             manifest={manifest}
             partStates={partStates}
             onChangePartState={handleChangePartState}

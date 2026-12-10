@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Camera,
   Grid3X3,
@@ -94,6 +94,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     onTogglePet,
   }) => {
     const { t, getBgLabel, getModeLabel } = useI18n();
+    const [modeTip, setModeTip] = useState<string | null>(null);
     const backgroundItems = [
       ...BG_CYCLE.map((id) => ({
         id,
@@ -143,6 +144,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
       },
     ];
     return (
+      <>
       <header className="fixed top-3 left-3 right-3 z-30 h-13 px-3 rounded-[18px] hig-material flex items-center justify-between gap-2">
         {/* Left: Brand Link + Character Switcher Capsule */}
         <div className="flex items-center gap-2 shrink-0 pl-1">
@@ -170,7 +172,11 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
                 key={item.id}
                 type="button"
                 onClick={() => onChangeMode(item.id)}
-                title={getModeLabel(item.id)}
+                aria-label={getModeLabel(item.id)}
+                onMouseEnter={() => setModeTip(getModeLabel(item.id))}
+                onMouseLeave={() => setModeTip(null)}
+                onFocus={() => setModeTip(getModeLabel(item.id))}
+                onBlur={() => setModeTip(null)}
                 className="md3-interactive relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium cursor-pointer whitespace-nowrap"
                 style={{
                   background: active ? 'var(--md-sys-color-primary)' : 'transparent',
@@ -383,6 +389,16 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
           </button>
         </div>
       </header>
+      {modeTip && (
+        <div
+          role="status"
+          className="fixed bottom-4 left-[300px] z-30 h-10 px-3.5 rounded-full hig-material flex items-center text-[12.5px] font-medium pointer-events-none"
+          style={{ color: 'var(--md-sys-color-on-surface)' }}
+        >
+          {modeTip}
+        </div>
+      )}
+      </>
     );
   }
 );

@@ -48,7 +48,7 @@ interface InspectorPanelProps {
   capabilities: RigCapabilities;
   params: ParamValues;
   onChangeParam: (id: ParamId, value: number) => void;
-  onResetParams: () => void;
+  onResetParamGroup: (groupId: ParamGroupId) => void;
   manifest: RigManifest | null;
   partStates: Record<string, { visible: boolean; opacity: number }>;
   onChangePartState: (id: string, patch: { visible?: boolean; opacity?: number }) => void;
@@ -204,7 +204,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
     capabilities,
     params,
     onChangeParam,
-    onResetParams,
+    onResetParamGroup,
     manifest,
     partStates,
     onChangePartState,
@@ -299,10 +299,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
             <span className="text-[11px] truncate" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
               {activeTab.label}
             </span>
-            <span className="ml-auto flex items-center gap-1.5 shrink-0">
-              <kbd className="studio-kbd">I</kbd>
-              <ChevronDown className="w-3.5 h-3.5" />
-            </span>
+            <ChevronDown className="w-3.5 h-3.5 ml-auto shrink-0" />
           </button>
         </aside>
       );
@@ -356,25 +353,6 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
           <div className="flex-1 overflow-y-auto studio-scroll p-3">
             {tab === 'params' && (
               <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between px-0.5">
-                  <span className="text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
-                    {t.doubleClickReset}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onResetParams}
-                    title={`${t.reset} (R)`}
-                    className="md3-interactive flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer shrink-0"
-                    style={{
-                      background: 'var(--md-sys-color-surface-container-high)',
-                      color: 'var(--md-sys-color-on-surface)',
-                    }}
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>{t.reset}</span>
-                  </button>
-                </div>
-
                 {PARAM_GROUP_ORDER.map((groupId) => {
                   const items = filterParamDefinitionsForCapabilities(groupId, capabilities);
                   const isCollapsed = !!collapsedParamGroups[groupId];
@@ -387,19 +365,44 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = React.memo(
                         border: '1px solid var(--md-sys-color-outline-variant)',
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => toggleParamGroup(groupId)}
-                        className="w-full px-3 py-2 flex items-center justify-between text-left cursor-pointer hover:opacity-90"
+                      <div
+                        className="w-full px-2.5 py-1.5 flex items-center gap-1.5"
                         style={{ background: 'var(--md-sys-color-surface-container)' }}
                       >
-                        <span className="text-[12px] font-semibold">{t.paramGroups[groupId]}</span>
-                        {isCollapsed ? (
-                          <ChevronRight className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleParamGroup(groupId)}
+                          className="flex-1 min-w-0 py-0.5 text-left cursor-pointer"
+                        >
+                          <span className="text-[12px] font-semibold">{t.paramGroups[groupId]}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onResetParamGroup(groupId)}
+                          title={t.reset}
+                          aria-label={`${t.reset} ${t.paramGroups[groupId]}`}
+                          className="md3-interactive flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium cursor-pointer shrink-0"
+                          style={{
+                            background: 'var(--md-sys-color-surface-container-high)',
+                            color: 'var(--md-sys-color-on-surface)',
+                          }}
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>{t.reset}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleParamGroup(groupId)}
+                          aria-label={isCollapsed ? t.paramGroups[groupId] : t.paramGroups[groupId]}
+                          className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+                        >
+                          {isCollapsed ? (
+                            <ChevronRight className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5 text-[var(--md-sys-color-on-surface-variant)]" />
+                          )}
+                        </button>
+                      </div>
 
                       {!isCollapsed && (
                         <div className="px-3 py-1.5 flex flex-col gap-0.5">
