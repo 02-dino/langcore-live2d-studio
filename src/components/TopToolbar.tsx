@@ -394,8 +394,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
           role="status"
           className="fixed bottom-4 z-30 h-10 px-3.5 rounded-full hig-material flex items-center text-[12.5px] font-medium pointer-events-none"
           style={{
-            right: 'calc(50% + 13rem)',
-            maxWidth: 'calc(50vw - var(--workshop-pill-right, 280px) - 13rem - 12px)',
+            left: 'calc(var(--workshop-pill-right, 280px) + 10px)',
+            maxWidth: 'calc(50vw - var(--workshop-pill-right, 280px) - 210px)',
             color: 'var(--md-sys-color-on-surface)',
           }}
         >
