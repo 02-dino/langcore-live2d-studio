@@ -7,6 +7,7 @@ import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
 import { copyAntigravityPrompt } from '../workshop/antigravityPrompt';
+import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
 import { BILIBILI_URL, X_POST_URL } from './BrandLinkWithGuide';
 
 const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
@@ -20,7 +21,6 @@ type Copy = {
   all: string;
   close: string;
   copyPrompt: string;
-  copied: string;
 };
 
 const COPY: Record<Locale, Copy> = {
@@ -33,7 +33,6 @@ const COPY: Record<Locale, Copy> = {
     all: '讨论帖里的全部作品',
     close: '收起',
     copyPrompt: '复制 Prompt 到 Antigravity',
-    copied: '已复制',
   },
   'zh-TW': {
     title: '創意工坊',
@@ -44,7 +43,6 @@ const COPY: Record<Locale, Copy> = {
     all: '討論串裡的全部作品',
     close: '收起',
     copyPrompt: '複製 Prompt 到 Antigravity',
-    copied: '已複製',
   },
   en: {
     title: 'Workshop',
@@ -55,7 +53,6 @@ const COPY: Record<Locale, Copy> = {
     all: 'Every work in the thread',
     close: 'Close',
     copyPrompt: 'Copy prompt for Antigravity',
-    copied: 'Copied',
   },
   ja: {
     title: '工房',
@@ -66,7 +63,6 @@ const COPY: Record<Locale, Copy> = {
     all: 'スレッドの全作品',
     close: '閉じる',
     copyPrompt: 'Antigravity 用プロンプトをコピー',
-    copied: 'コピーしました',
   },
   ko: {
     title: '공방',
@@ -77,7 +73,6 @@ const COPY: Record<Locale, Copy> = {
     all: '스레드의 전체 작품',
     close: '닫기',
     copyPrompt: 'Antigravity용 프롬프트 복사',
-    copied: '복사됨',
   },
 };
 
@@ -160,26 +155,17 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   const { locale } = useI18n();
   const copy = COPY[locale];
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
-  const copiedTimer = useRef<number | null>(null);
 
   useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 
-  useEffect(() => {
-    return () => {
-      if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
-    };
-  }, []);
-
   const copyPrompt = async (): Promise<void> => {
     const ok = await copyAntigravityPrompt(locale);
     if (!ok) return;
-    setCopied(true);
-    if (copiedTimer.current != null) window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
+    setPromptOpen(true);
   };
 
   useLayoutEffect(() => {
@@ -252,7 +238,8 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
   }
 
   return (
-    <section
+    <>
+    <section>
       aria-label={copy.title}
       className={`fixed z-30 hig-material-elevated rounded-[20px] p-3 flex flex-col gap-2.5 ${
         placement === 'desktop'
@@ -305,7 +292,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
             }}
           >
             <Copy className="w-3.5 h-3.5" />
-            {copied ? copy.copied : copy.copyPrompt}
+            {copy.copyPrompt}
           </button>
         </div>
         <button
@@ -357,5 +344,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         {copy.all}
       </a>
     </section>
+    <AntigravityCopiedDialog open={promptOpen} onClose={() => setPromptOpen(false)} />
+    </>
   );
 };

@@ -2,32 +2,42 @@ import type { Locale } from '../i18n/translations';
 
 export const SLOT_COPY: Record<
   Locale,
-  { label: string; title: string; copied: string }
+  { label: string; title: string; dialogTitle: string; dialogBody: string; dialogOk: string }
 > = {
   'zh-CN': {
     label: '等你来',
     title: '想把你的角色放进这个胶囊？点一下复制 Prompt',
-    copied: '已复制',
+    dialogTitle: '提示词已复制',
+    dialogBody: '打开 Antigravity，把这段提示词发给它。它会先向你要角色设定图。',
+    dialogOk: '好的',
   },
   'zh-TW': {
     label: '等你來',
     title: '想把你的角色放進這個膠囊？點一下複製 Prompt',
-    copied: '已複製',
+    dialogTitle: '提示詞已複製',
+    dialogBody: '打開 Antigravity，把這段提示詞發給它。它會先向你索取角色設定圖。',
+    dialogOk: '好的',
   },
   en: {
-    label: 'You next',
+    label: 'You next 🍌',
     title: 'Want your character in this capsule? Click to copy the prompt',
-    copied: 'Copied',
+    dialogTitle: 'Prompt copied',
+    dialogBody: 'Open Antigravity and paste this prompt. It will ask you for a character design sheet first.',
+    dialogOk: 'Got it',
   },
   ja: {
     label: '次はあなた',
     title: 'このカプセルにキャラを載せたい？クリックでプロンプトをコピー',
-    copied: 'コピーしました',
+    dialogTitle: 'プロンプトをコピーしました',
+    dialogBody: 'Antigravity を開いて、このプロンプトを送ってください。先にキャラクター設定画を求めます。',
+    dialogOk: 'OK',
   },
   ko: {
     label: '다음은 너',
     title: '이 캡슐에 캐릭터를 올리고 싶다면 클릭해서 프롬프트를 복사하세요',
-    copied: '복사됨',
+    dialogTitle: '프롬프트를 복사했습니다',
+    dialogBody: 'Antigravity를 열고 이 프롬프트를 붙여넣으세요. 먼저 캐릭터 설정 그림을 요청합니다.',
+    dialogOk: '확인',
   },
 };
 
