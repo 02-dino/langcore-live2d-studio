@@ -146,16 +146,33 @@ if (parsedPacks.length === 0) {
   throw new Error('No character packs found under src/characters/*/pack.json');
 }
 
+/** Vite inlines this at build time. Unset / any value other than true|1 hides Dafeiyu. */
+function envFlagEnabled(value: string | boolean | undefined): boolean {
+  return value === true || value === 'true' || value === '1';
+}
+
+function isPackEnabled(pack: CharacterPack): boolean {
+  if (pack.id === 'dafeiyu') {
+    return envFlagEnabled(import.meta.env.VITE_SHOW_DAFEIYU);
+  }
+  return true;
+}
+
+const visiblePacks = parsedPacks.filter(isPackEnabled);
+if (visiblePacks.length === 0) {
+  throw new Error('All character packs are disabled by environment flags');
+}
+
 const packById = new Map<CharacterId, CharacterPack>();
-for (const pack of parsedPacks) {
+for (const pack of visiblePacks) {
   if (packById.has(pack.id)) {
     throw new Error(`Duplicate character pack id "${pack.id}"`);
   }
   packById.set(pack.id, pack);
 }
 
-export const CHARACTER_PACKS: readonly CharacterPack[] = parsedPacks;
-export const DEFAULT_CHARACTER_ID: CharacterId = parsedPacks[0].id;
+export const CHARACTER_PACKS: readonly CharacterPack[] = visiblePacks;
+export const DEFAULT_CHARACTER_ID: CharacterId = visiblePacks[0].id;
 
 export function findCharacterPack(rawId: string | undefined): CharacterPack | undefined {
   if (!rawId) return undefined;
@@ -171,8 +188,8 @@ export function getCharacterPack(id: CharacterId): CharacterPack {
 }
 
 export function getNextCharacterId(current: CharacterId): CharacterId {
-  const idx = parsedPacks.findIndex((p) => p.id === current);
-  return parsedPacks[(idx + 1) % parsedPacks.length].id;
+  const idx = visiblePacks.findIndex((p) => p.id === current);
+  return visiblePacks[(idx + 1) % visiblePacks.length].id;
 }
 
 export function resolvePackCopy(pack: CharacterPack, locale: PackLocale): CharacterPackCopy {
