@@ -160,7 +160,7 @@ This project uses a **Code + Assets Dual-Scope License**:
 
 <a href="https://www.star-history.com/?type=date&amp;repos=Misakago%2Flangcore-live2d-studio">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date&amp;theme=dark" />
-    <img alt="GitHub Star History for LangCore Live2D Studio" src="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date&amp;theme=dark&amp;v=2026-12-10" />
+    <img alt="GitHub Star History for LangCore Live2D Studio" src="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date&amp;v=2026-12-10" />
   </picture>
 </a>
