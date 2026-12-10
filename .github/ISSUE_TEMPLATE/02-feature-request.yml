@@ -6,8 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        For open-ended ideas, consider starting in [Discussions › Ideas](https://github.com/Misakago/langcore-live2d-studio/discussions/categories/ideas) first.
-        还不成熟的想法建议先发到讨论区 Ideas 分类。
+        For open-ended ideas, start in [Discussions › Ideas](https://github.com/Misakago/langcore-live2d-studio/discussions/categories/ideas).
+        A PR for this feature **must** say `Fixes #<this issue>`.
+        还不成熟的想法请先发讨论区 Ideas。实现该功能的 PR 必须写 `Fixes #本issue`。
   - type: textarea
     id: problem
     attributes:
@@ -30,4 +31,4 @@ body:
     attributes:
       label: Contribution · 参与贡献
       options:
-        - label: I'm willing to open a PR for this. 我愿意提交 PR 实现。
+        - label: I will open a PR that says `Fixes #<this issue>`. 我会提交带 Fixes #本 issue 的 PR。

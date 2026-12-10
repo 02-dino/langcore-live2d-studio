@@ -12,7 +12,10 @@
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-今すぐ試す-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/subscription"><img src="https://img.shields.io/github/watchers/Misakago/langcore-live2d-studio?style=for-the-badge&color=64748b" alt="Watch" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/issues"><img src="https://img.shields.io/github/issues/Misakago/langcore-live2d-studio?style=for-the-badge" alt="Issues" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/Discussions-参加する-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="Discussions" /></a>
+  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/Contributing-Issue%20then%20PR-0e8a16?style=for-the-badge" alt="Contributing" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-AGPL--3.0-10b981?style=for-the-badge" alt="AGPL-3.0 License" /></a>
   <a href="./ASSETS_LICENSE.md"><img src="https://img.shields.io/badge/Assets-CC%20BY--NC--ND%204.0-f59e0b?style=for-the-badge" alt="Assets CC BY-NC-ND 4.0" /></a>
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-同梱-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
@@ -22,7 +25,7 @@
 
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
-    <img src="./docs/hero-banner.jpg" alt="LangCore Live2D Studio" width="100%" />
+    <img src="./docs/demo-preview.gif" alt="LangCore Live2D Studio デモ — Physics3 と ARKit 52 顔認識" width="100%" />
   </a>
 </p>
 
@@ -34,16 +37,6 @@
 - **Bilibili デモ動画**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）紹介ポスト**：https://x.com/misakagogogo/status/2130546112713179347
 - **LangCore Tech（語核科技）/ Noumi について**：本作のキャラクターは **語核科技（LangCore Tech）** のマスコット「語核ちゃん」をもとに制作されています。AI エコシステムの詳細は [langcore.cn](https://langcore.cn/?s=misaka)（中国向け）または [noumi.ai](https://noumi.ai/?s=misaka)（グローバル向け）をご覧ください。
-
----
-
-## デモ
-
-<p align="center">
-  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
-    <img src="./docs/demo-preview.gif" alt="LangCore Live2D Studio デモ — Physics3 と ARKit 52 顔認識" width="100%" />
-  </a>
-</p>
 
 ---
 
@@ -102,8 +95,10 @@ GitHub **Release** 公開時も `.github/workflows/deploy.yml` が自動デプ�
 - **Noumi（グローバル）**：https://noumi.ai/?s=misaka
 - **オンラインデモ**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Discussions**：https://github.com/Misakago/langcore-live2d-studio/discussions
+- **Issues**（PR の前に Issue が必要）：https://github.com/Misakago/langcore-live2d-studio/issues
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
+- **Contributing**：[CONTRIBUTING.md](./CONTRIBUTING.md) — `Fixes #N` のない PR は CI で失敗します。
 
 ---
 

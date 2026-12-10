@@ -14,7 +14,10 @@
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/在线体验-立即试玩-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="在线体验" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/subscription"><img src="https://img.shields.io/github/watchers/Misakago/langcore-live2d-studio?style=for-the-badge&color=64748b" alt="Watch" /></a>
+  <a href="https://github.com/Misakago/langcore-live2d-studio/issues"><img src="https://img.shields.io/github/issues/Misakago/langcore-live2d-studio?style=for-the-badge" alt="Issues" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/discussions"><img src="https://img.shields.io/badge/讨论区-欢迎参与-6366f1?style=for-the-badge&logo=github&logoColor=white" alt="讨论区" /></a>
+  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/贡献-先%20Issue%20后%20PR-0e8a16?style=for-the-badge" alt="贡献指南" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-AGPL--3.0-10b981?style=for-the-badge" alt="AGPL-3.0 License" /></a>
   <a href="./ASSETS_LICENSE.md"><img src="https://img.shields.io/badge/Assets-CC%20BY--NC--ND%204.0-f59e0b?style=for-the-badge" alt="Assets CC BY-NC-ND 4.0" /></a>
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-已内置-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
@@ -24,7 +27,7 @@
 
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
-    <img src="./docs/hero-banner.jpg" alt="语核酱 Live2D Studio — 一张图 47 层 Live2D" width="100%" />
+    <img src="./docs/demo-preview.gif" alt="语核酱 Live2D Studio 演示 — Physics3 与 ARKit 52 面捕" width="100%" />
   </a>
 </p>
 
@@ -36,16 +39,6 @@
 - **Bilibili 演示视频**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka) 了解背后的 AI 产品生态。
-
----
-
-## 演示
-
-<p align="center">
-  <a href="https://langcore-live2d-studio.togetherconsider.workers.dev">
-    <img src="./docs/demo-preview.gif" alt="语核酱 Live2D Studio 演示 — Physics3 与 ARKit 52 面捕" width="100%" />
-  </a>
-</p>
 
 ---
 
@@ -128,10 +121,15 @@ npx wrangler deploy
 - **Noumi（海外站）**：https://noumi.ai/?s=misaka
 - **在线体验**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **讨论区**：https://github.com/Misakago/langcore-live2d-studio/discussions
+- **Issues**（先开 Issue 再提 PR）：https://github.com/Misakago/langcore-live2d-studio/issues
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
 
-如果这个项目或 Agent Skill 对你有启发，欢迎点个 **Star** ⭐ 支持一下！
+---
+
+## 如何贡献
+
+**先 Issue，后 PR。** 没有 `Fixes #编号` 的 Pull Request 会被 CI 拒绝。详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。需要发版通知请 Watch，不必只为撑数字点 Star。
 
 ---
 
