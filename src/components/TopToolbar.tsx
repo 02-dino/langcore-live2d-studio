@@ -54,6 +54,10 @@ interface TopToolbarProps {
   petOpen?: boolean;
   petBusy?: boolean;
   onTogglePet?: () => void;
+  miniStageAvailable?: boolean;
+  miniStageOpen?: boolean;
+  miniStageBusy?: boolean;
+  onToggleMiniStage?: () => void;
   onReplayTour?: () => void;
 }
 
@@ -136,6 +140,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     petOpen = false,
     petBusy = false,
     onTogglePet,
+    miniStageAvailable = false,
+    miniStageOpen = false,
+    miniStageBusy = false,
+    onToggleMiniStage,
     onReplayTour,
   }) => {
     const { t, getBgLabel } = useI18n();
@@ -269,7 +277,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             <span className="hidden min-[1440px]:inline">{t.snapshot}</span>
           </button>
 
-          {petBridgeAvailable && onTogglePet && (
+          {petBridgeAvailable && onTogglePet ? (
             <button
               type="button"
               disabled={petBusy}
@@ -292,6 +300,34 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
                 <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#6EF24C' }} />
               )}
             </button>
+          ) : (
+            miniStageAvailable &&
+            onToggleMiniStage && (
+              <button
+                type="button"
+                disabled={miniStageBusy}
+                onClick={onToggleMiniStage}
+                className="md3-interactive flex items-center gap-1.5 h-8.5 px-3 rounded-full text-[12px] font-medium cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                style={{
+                  background: miniStageOpen
+                    ? 'var(--md-sys-color-primary)'
+                    : 'var(--md-sys-color-secondary-container)',
+                  color: miniStageOpen
+                    ? 'var(--md-sys-color-on-primary)'
+                    : 'var(--md-sys-color-on-secondary-container)',
+                  boxShadow: miniStageOpen ? 'var(--hig-shadow-sm)' : 'none',
+                }}
+                title={miniStageOpen ? t.miniStageRecall : t.miniStageTooltip}
+              >
+                <PictureInPicture2 className="w-3.5 h-3.5" />
+                <span className="hidden min-[1440px]:inline">
+                  {miniStageOpen ? t.miniStageRunning : t.miniStageMode}
+                </span>
+                {miniStageOpen && (
+                  <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#6EF24C' }} />
+                )}
+              </button>
+            )
           )}
 
           <a
