@@ -80,9 +80,9 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
           aria-label={slot.title}
           className={`md3-interactive relative flex items-center rounded-full font-medium cursor-pointer whitespace-nowrap shrink-0 ${chip}`}
           style={{
-            background: 'transparent',
-            color: 'var(--md-sys-color-on-surface-variant)',
-            boxShadow: 'inset 0 0 0 1px var(--md-sys-color-outline-variant)',
+            background: 'var(--md-sys-color-primary)',
+            color: 'var(--md-sys-color-on-primary)',
+            boxShadow: 'none',
           }}
         >
           <span className="font-semibold">{slot.label}</span>
