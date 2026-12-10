@@ -9,7 +9,13 @@
 
 # LangCore Live2D Studio
 
-**1 Character Sheet → 47-Part Live2D Rig with Nano Banana 3 · Zero-SDK WebGL2 · Local ARKit 52 Face Tracking**
+<p>
+  <a href="https://deepmind.google/models/nano-banana/nano-banana-3/">
+    <img src="./docs/nano-banana.svg" alt="Nano Banana 3" width="64" height="64" />
+  </a>
+</p>
+
+**1 Character Sheet → 47-Part Live2D Rig with Nano Banana 3 🍌 · Zero-SDK WebGL2 · Local ARKit 52 Face Tracking**
 
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-Try%20Now-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
@@ -39,6 +45,7 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 - **Live Demo (Desktop & Mobile)**: https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Demo on Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **Showcase on X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
+- **Technical walkthrough by zwil Pan**: https://x.com/myzwilpan/status/2130981360412291566
 - **About LangCore / Noumi**: Inspired by the mascot of **LangCore Tech (语核科技)** — visit [langcore.cn](https://langcore.cn/?s=misaka) (China) or [noumi.ai](https://noumi.ai/?s=misaka) (Global) to explore the AI ecosystem behind her.
 
 ---
@@ -66,6 +73,33 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
     <td width="25%" align="center">
       <a href="https://www.bilibili.com/video/BV1GNCzzsEnb/"><img src="./docs/workshop/bv1gnczzsenb.jpg" alt="Bilibili walkthrough BV1GNCzzsEnb" width="100%" /></a><br/>
       <sub><a href="https://www.bilibili.com/video/BV1GNCzzsEnb/">BV1GNCzzsEnb</a></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Technical walkthrough
+
+Thanks to **[zwil Pan (@myzwilpan)](https://x.com/myzwilpan)** for this walkthrough of the 47-layer rig and the zero-SDK WebGL2 engine. The film and the write-up are theirs. Source: **[我用 Nano Banana 3 拆的 47 层素材和 WebGL2 复刻了 Live2D 流程视频（附实测教程）](https://x.com/myzwilpan/status/2130981360412291566)**.
+
+The 21-second piece (1080×1440, procedural sound, Chinese voice, real lip sync) is built on the open 47-layer parts. Perception maps, semantic colors, the layer explode, draw order, and the hair flick are computed from the real pixels and this engine. No editor.
+
+The post walks through seven steps:
+
+1. How Nano Banana 3 splits one sheet into 47 layers
+2. Perception maps recomputed from the local pixels
+3. A draw-order graph from real overlap
+4. Zero-copy WebGL2 alignment
+5. Audio and 30 fps lip sync
+6. Capture and visual QA pitfalls
+7. How to reproduce it, and the license
+
+<table>
+  <tr>
+    <td width="38%" align="center">
+      <a href="./docs/walkthrough/myzwilpan.mp4"><img src="./docs/walkthrough/myzwilpan.jpg" alt="Walkthrough still by zwil Pan: perception maps and part segmentation" width="100%" /></a><br/>
+      <sub><a href="./docs/walkthrough/myzwilpan.mp4">Play the 21s video</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">Source on X</a></sub>
     </td>
   </tr>
 </table>

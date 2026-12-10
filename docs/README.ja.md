@@ -10,6 +10,12 @@
 # LangCore Live2D Studio（語核ちゃん）
 
 <p>
+  <a href="https://deepmind.google/models/nano-banana/nano-banana-3/">
+    <img src="./nano-banana.svg" alt="Nano Banana 3" width="64" height="64" />
+  </a>
+</p>
+
+<p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-今すぐ試す-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Live Demo" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/stargazers"><img src="https://img.shields.io/github/stars/Misakago/langcore-live2d-studio?style=for-the-badge&color=f59e0b" alt="GitHub Stars" /></a>
   <a href="https://github.com/Misakago/langcore-live2d-studio/subscription"><img src="https://img.shields.io/github/watchers/Misakago/langcore-live2d-studio?style=for-the-badge&color=64748b" alt="Watch" /></a>
@@ -64,6 +70,23 @@
     <td width="25%" align="center">
       <a href="https://www.bilibili.com/video/BV1GNCzzsEnb/"><img src="./workshop/bv1gnczzsenb.jpg" alt="BV1GNCzzsEnb" width="100%" /></a><br/>
       <sub><a href="https://www.bilibili.com/video/BV1GNCzzsEnb/">BV1GNCzzsEnb</a></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 技術解説
+
+**[zwil Pan（@myzwilpan）](https://x.com/myzwilpan)** による、47 レイヤーとゼロ SDK WebGL2 エンジンの解説に感謝します。映像と文章の権利は作者にあります。出典: **[我用 Nano Banana 3 拆的 47 层素材和 WebGL2 复刻了 Live2D 流程视频（附实测教程）](https://x.com/myzwilpan/status/2130981360412291566)**。
+
+21 秒（1080×1440、効果音、中国語ナレーション、口パク同期）。知覚マップ、レイヤー分解、描画順、髪の物理は、このリポジトリの実ピクセルとエンジンから計算されています。
+
+<table>
+  <tr>
+    <td width="38%" align="center">
+      <a href="./walkthrough/myzwilpan.mp4"><img src="./walkthrough/myzwilpan.jpg" alt="zwil Pan による技術解説" width="100%" /></a><br/>
+      <sub><a href="./walkthrough/myzwilpan.mp4">21 秒の動画</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">X の原文</a></sub>
     </td>
   </tr>
 </table>

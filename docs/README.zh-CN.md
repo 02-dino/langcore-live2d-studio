@@ -9,7 +9,13 @@
 
 # 语核酱 Live2D Studio
 
-**一张人设图 → 47 层 Live2D 拆件（Nano Banana 3）· 零 SDK WebGL2 · 本地 ARKit 52 隐私面捕**
+<p>
+  <a href="https://deepmind.google/models/nano-banana/nano-banana-3/">
+    <img src="./nano-banana.svg" alt="Nano Banana 3" width="64" height="64" />
+  </a>
+</p>
+
+**一张人设图 → 47 层 Live2D 拆件（Nano Banana 3 🍌）· 零 SDK WebGL2 · 本地 ARKit 52 隐私面捕**
 
 <p>
   <a href="https://langcore-live2d-studio.togetherconsider.workers.dev"><img src="https://img.shields.io/badge/在线体验-立即试玩-2557D6?style=for-the-badge&logo=cloudflare&logoColor=white" alt="在线体验" /></a>
@@ -39,6 +45,7 @@
 - **在线体验（桌面 & 移动端）**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Bilibili 演示视频**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
+- **zwil Pan 的技术解读**：https://x.com/myzwilpan/status/2130981360412291566
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka) 了解背后的 AI 产品生态。
 
 ---
@@ -66,6 +73,33 @@
     <td width="25%" align="center">
       <a href="https://www.bilibili.com/video/BV1GNCzzsEnb/"><img src="./workshop/bv1gnczzsenb.jpg" alt="B站 BV1GNCzzsEnb" width="100%" /></a><br/>
       <sub><a href="https://www.bilibili.com/video/BV1GNCzzsEnb/">BV1GNCzzsEnb</a></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 技术解读
+
+感谢 **[zwil Pan（@myzwilpan）](https://x.com/myzwilpan)** 用这套 47 层部件和零 SDK WebGL2 引擎做的流程解读。影片和文章都是作者的。出处：**[我用 Nano Banana 3 拆的 47 层素材和 WebGL2 复刻了 Live2D 流程视频（附实测教程）](https://x.com/myzwilpan/status/2130981360412291566)**。
+
+成片 21 秒，1080×1440，带程序化音效、中文配音和口型同步。感知图、语义色块、47 层爆炸拆件、前后排序和甩发物理，都从真实像素和本仓库引擎算出来，没有进剪辑软件。
+
+文中按七步写下来：
+
+1. Nano Banana 3 怎样把一张图拆成 47 层
+2. 用本地像素反推感知通道图
+3. 用真实重叠算绘制顺序
+4. 零拷贝接上 WebGL2，对齐到像素
+5. 音效和 30 帧口型同步
+6. 录屏和视觉检查里踩到的坑
+7. 本地复现命令和开源协议
+
+<table>
+  <tr>
+    <td width="38%" align="center">
+      <a href="./walkthrough/myzwilpan.mp4"><img src="./walkthrough/myzwilpan.jpg" alt="zwil Pan 技术解读静帧：感知图与部件分割" width="100%" /></a><br/>
+      <sub><a href="./walkthrough/myzwilpan.mp4">播放 21 秒视频</a> · <a href="https://x.com/myzwilpan/status/2130981360412291566">X 原文</a></sub>
     </td>
   </tr>
 </table>
