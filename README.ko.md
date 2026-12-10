@@ -92,6 +92,8 @@ Cloudflare Workers Static Assets 배포:
 npx wrangler deploy
 ```
 
+GitHub **Release** 게시 시 `.github/workflows/deploy.yml`이 자동 배포한다. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+
 ---
 
 ## 관련 링크

@@ -111,6 +111,8 @@ Deploy directly to Cloudflare Workers Static Assets:
 npx wrangler deploy
 ```
 
+Production deploys also run from GitHub Actions on a published **Release** (workflow: `.github/workflows/deploy.yml`). Set repository secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit) and `CLOUDFLARE_ACCOUNT_ID`, then `gh release create`. Manual runs: **Actions → Deploy Cloudflare Workers → Run workflow**.
+
 ---
 
 ## Project Structure
