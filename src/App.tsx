@@ -664,6 +664,11 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+    const color = theme === 'dark' ? '#0e131f' : '#f4f6fb';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', color);
+    });
   }, [theme]);
 
   // Pure native Alpha transparent background when opened inside OBS Browser Source (?obs=1)
@@ -2205,7 +2210,7 @@ export function App() {
   ]);
 
   return (
-    <div className="relative w-screen h-[100dvh] overflow-hidden select-none">
+    <div className="fixed inset-0 overflow-hidden select-none">
       {/* Hidden video element for headless OBS webcam mode */}
       {isObsMode && (
         <video
@@ -2355,7 +2360,7 @@ export function App() {
       <main
         data-tour="stage"
         ref={stageRef}
-        className={`relative w-full h-full flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
+        className={`fixed inset-0 flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${stageBgClass}`}
         style={stageBgStyle}
         onMouseDown={handleStageMouseDown}
         onMouseMove={handleStageMouseMove}
