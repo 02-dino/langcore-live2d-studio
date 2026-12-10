@@ -163,6 +163,8 @@ export interface TranslationDict {
   xPostTooltip: string;
   biliLabel: string;
   biliTooltip: string;
+  qqLabel: string;
+  qqTooltip: string;
   githubTooltip: string;
   previewLayer: string;
   previewBackdrop: string;
@@ -337,6 +339,8 @@ const ZH_CN: TranslationDict = {
   xPostTooltip: '前往 X (Twitter) 查看讨论',
   biliLabel: 'B站',
   biliTooltip: '前往 Bilibili 观看演示视频',
+  qqLabel: 'QQ群',
+  qqTooltip: '加入 langcore-live2d-studio 交流群',
   githubTooltip: '查看 GitHub 开源仓库',
   previewLayer: '放大预览图层',
   previewBackdrop: '切换底色',
@@ -563,6 +567,8 @@ const ZH_TW: TranslationDict = {
   xPostTooltip: '前往 X (Twitter) 查看討論',
   biliLabel: 'B站',
   biliTooltip: '前往 Bilibili 觀看演示影片',
+  qqLabel: 'QQ群',
+  qqTooltip: '加入 langcore-live2d-studio 交流群',
   githubTooltip: '查看 GitHub 開源倉庫',
   previewLayer: '放大預覽圖層',
   previewBackdrop: '切換底色',
@@ -789,6 +795,8 @@ const EN: TranslationDict = {
   xPostTooltip: 'View post on X (Twitter)',
   biliLabel: 'Bili',
   biliTooltip: 'Watch the demo on Bilibili',
+  qqLabel: 'QQ',
+  qqTooltip: 'Join the langcore-live2d-studio QQ group',
   githubTooltip: 'View GitHub Repository',
   previewLayer: 'Inspect Layer',
   previewBackdrop: 'Backdrop',
@@ -1015,6 +1023,8 @@ const JA: TranslationDict = {
   xPostTooltip: 'X (Twitter) で投稿を見る',
   biliLabel: 'Bili',
   biliTooltip: 'Bilibili でデモ動画を見る',
+  qqLabel: 'QQ',
+  qqTooltip: 'langcore-live2d-studio の QQ グループに参加',
   githubTooltip: 'GitHub リポジトリを見る',
   previewLayer: 'レイヤー拡大プレビュー',
   previewBackdrop: '背景切替',
@@ -1241,6 +1251,8 @@ const KO: TranslationDict = {
   xPostTooltip: 'X (Twitter) 게시물 보기',
   biliLabel: 'Bili',
   biliTooltip: 'Bilibili에서 데모 영상 보기',
+  qqLabel: 'QQ',
+  qqTooltip: 'langcore-live2d-studio QQ 그룹 참여',
   githubTooltip: 'GitHub 저장소 보기',
   previewLayer: '레이어 확대 미리보기',
   previewBackdrop: '배경 전환',

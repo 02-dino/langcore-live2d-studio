@@ -30,6 +30,7 @@
   <a href="./.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-Included-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-Demo-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili Demo" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-Showcase-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
+  <a href="https://qm.qq.com/q/y1q9qcWsQa"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1137322972-12B7F5?style=for-the-badge" alt="QQ group 1137322972" /></a>
 </p>
 
 <p>
@@ -45,8 +46,15 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 - **Live Demo (Desktop & Mobile)**: https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Demo on Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **Showcase on X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
+- **QQ group**: Join [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972).
 - **Technical walkthrough by zwil Pan**: https://x.com/myzwilpan/status/2130981360412291566
 - **About LangCore / Noumi**: Inspired by the mascot of **LangCore Tech (语核科技)** — visit [langcore.cn](https://langcore.cn/?s=misaka) (China) or [noumi.ai](https://noumi.ai/?s=misaka) (Global) to explore the AI ecosystem behind her.
+
+<p align="center">
+  <a href="https://qm.qq.com/q/y1q9qcWsQa">
+    <img src="./docs/qq-group.png" alt="QR code for QQ group langcore-live2d-studio交流群, 1137322972" width="280" />
+  </a>
+</p>
 
 ---
 
@@ -196,6 +204,7 @@ Production deploys also run from GitHub Actions on a published **Release** (work
 - **Issues** (bugs / remakes — required before a PR): https://github.com/Misakago/langcore-live2d-studio/issues
 - **Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
+- **QQ group** [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972)
 
 ---
 

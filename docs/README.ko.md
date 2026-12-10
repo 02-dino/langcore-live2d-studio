@@ -28,6 +28,7 @@
   <a href="../.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-포함-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-데모-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili Demo" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-소개-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
+  <a href="https://qm.qq.com/q/y1q9qcWsQa"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1137322972-12B7F5?style=for-the-badge" alt="QQ group 1137322972" /></a>
 </p>
 
 <p>
@@ -43,7 +44,14 @@
 - **라이브 데모 (데스크톱 & 모바일)**: https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Bilibili 데모 영상**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter) 소개 게시물**: https://x.com/misakagogogo/status/2130546112713179347
+- **QQ 그룹**: [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972)
 - **LangCore Tech (어핵과기) / Noumi 소개**: **어핵과기(LangCore Tech)** 마스코트 캐릭터를 기반으로 제작되었습니다. AI 제품 생태계는 [langcore.cn](https://langcore.cn/?s=misaka) (중국) 또는 [noumi.ai](https://noumi.ai/?s=misaka) (글로벌)에서 확인하실 수 있습니다.
+
+<p align="center">
+  <a href="https://qm.qq.com/q/y1q9qcWsQa">
+    <img src="./qq-group.png" alt="QQ 그룹 langcore-live2d-studio交流群 QR 코드, 1137322972" width="280" />
+  </a>
+</p>
 
 ---
 
@@ -146,6 +154,7 @@ GitHub **Release** 게시 시 `.github/workflows/deploy.yml`이 자동 배포한
 - **Issues** (PR 전에 Issue 필수): https://github.com/Misakago/langcore-live2d-studio/issues
 - **Bilibili**: https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
+- **QQ 그룹**: [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972)
 - **Contributing**: [CONTRIBUTING.md](../.github/CONTRIBUTING.md) — `Fixes #N` 없는 PR은 CI에서 실패합니다.
 
 ---

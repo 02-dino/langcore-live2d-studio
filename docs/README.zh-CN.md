@@ -30,6 +30,7 @@
   <a href="../.agents/skills/nb3-live2d-studio/SKILL.md"><img src="https://img.shields.io/badge/Agent%20Skill-已内置-7c3aed?style=for-the-badge" alt="Agent Skill" /></a>
   <a href="https://www.bilibili.com/video/BV1vgCez2Ekv/"><img src="https://img.shields.io/badge/Bilibili-演示视频-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili 演示" /></a>
   <a href="https://x.com/misakagogogo/status/2130546112713179347"><img src="https://img.shields.io/badge/X-展示推文-111827?style=for-the-badge&logo=x&logoColor=white" alt="X Showcase" /></a>
+  <a href="https://qm.qq.com/q/y1q9qcWsQa"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1137322972-12B7F5?style=for-the-badge" alt="QQ群 1137322972" /></a>
 </p>
 
 <p>
@@ -45,8 +46,15 @@
 - **在线体验（桌面 & 移动端）**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Bilibili 演示视频**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
+- **QQ 群**：点击链接加入群聊【langcore-live2d-studio交流群】：https://qm.qq.com/q/y1q9qcWsQa （群号 1137322972）
 - **zwil Pan 的技术解读**：https://x.com/myzwilpan/status/2130981360412291566
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka) 了解背后的 AI 产品生态。
+
+<p align="center">
+  <a href="https://qm.qq.com/q/y1q9qcWsQa">
+    <img src="./qq-group.png" alt="QQ群 langcore-live2d-studio交流群 二维码，群号 1137322972" width="280" />
+  </a>
+</p>
 
 ---
 
@@ -183,6 +191,7 @@ npm run deploy
 - **Issues**（先开 Issue 再提 PR）：https://github.com/Misakago/langcore-live2d-studio/issues
 - **Bilibili**：https://www.bilibili.com/video/BV1vgCez2Ekv/
 - **X（Twitter）**：https://x.com/misakagogogo/status/2130546112713179347
+- **QQ 群**：点击链接加入群聊【langcore-live2d-studio交流群】：https://qm.qq.com/q/y1q9qcWsQa （群号 1137322972）
 
 ---
 

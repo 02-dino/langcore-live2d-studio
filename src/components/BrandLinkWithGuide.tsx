@@ -6,6 +6,7 @@ export const LANGCORE_CN_URL = 'https://langcore.cn/?s=misaka';
 export const NOUMI_GLOBAL_URL = 'https://noumi.ai/?s=misaka';
 export const X_POST_URL = 'https://x.com/misakagogogo/status/2130546112713179347';
 export const BILIBILI_URL = 'https://www.bilibili.com/video/BV1vgCez2Ekv/';
+export const QQ_GROUP_URL = 'https://qm.qq.com/q/y1q9qcWsQa';
 export const GITHUB_REPO_URL = 'https://github.com/Misakago/langcore-live2d-studio';
 
 export const XLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -86,7 +87,7 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
         <div
           role="dialog"
           aria-label={t.guideTitle}
-          className="absolute left-0 top-full mt-3 z-50 w-[268px] p-3 rounded-[16px]"
+          className="absolute left-0 top-full mt-3 z-50 w-[292px] p-3 rounded-[16px]"
           style={{
             background: 'var(--md-sys-color-surface-container-lowest)',
             boxShadow: 'var(--hig-shadow-lg)',
@@ -129,7 +130,7 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
             {t.guideDesc}
           </p>
 
-          <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1 min-w-0">
               <a
                 href={BILIBILI_URL}
@@ -160,6 +161,20 @@ export const BrandLinkWithGuide: React.FC<BrandLinkWithGuideProps> = React.memo(
               >
                 <XLogoIcon className="w-3 h-3" />
                 <span>{t.xPostLabel}</span>
+              </a>
+              <a
+                href={QQ_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={dismiss}
+                className="md3-interactive inline-flex items-center h-7 px-2 rounded-full text-[11px] font-medium"
+                style={{
+                  background: 'var(--md-sys-color-surface-container-high)',
+                  color: 'var(--md-sys-color-on-surface)',
+                }}
+                title={t.qqTooltip}
+              >
+                <span>{t.qqLabel}</span>
               </a>
             </div>
 

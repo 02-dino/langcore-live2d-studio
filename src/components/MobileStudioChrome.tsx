@@ -61,6 +61,7 @@ import {
   BILIBILI_URL,
   GitHubLogoIcon,
   GITHUB_REPO_URL,
+  QQ_GROUP_URL,
   XLogoIcon,
   X_POST_URL,
 } from './BrandLinkWithGuide';
@@ -367,6 +368,21 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
             }}
           >
             <XLogoIcon className="w-3.5 h-3.5" />
+          </a>
+
+          <a
+            href={QQ_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.qqTooltip}
+            title={t.qqTooltip}
+            className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer text-[11px] font-bold tracking-tight"
+            style={{
+              background: 'var(--md-sys-color-surface-container)',
+              color: 'var(--md-sys-color-on-surface)',
+            }}
+          >
+            QQ
           </a>
 
           <LanguageSwitcher compact />
