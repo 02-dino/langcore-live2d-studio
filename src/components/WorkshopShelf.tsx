@@ -6,6 +6,9 @@ import bei351009016 from '../../docs/workshop/bei351009016.jpg';
 import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
 import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
 import bv1jechzqejp from '../../docs/workshop/bv1jechzqejp.jpg';
+import bv193cpzleaz from '../../docs/workshop/bv193cpzleaz.jpg';
+import bv1hmcjzdeyg from '../../docs/workshop/bv1hmcjzdeyg.jpg';
+import bv1z7chzpee9 from '../../docs/workshop/bv1z7chzpee9.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
 import { copyWorkshopPrompt } from '../workshop/antigravityPrompt';
 import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
@@ -157,6 +160,42 @@ const PIECES: Piece[] = [
       ko: '쌍둥이자리',
     },
   },
+  {
+    src: bv193cpzleaz,
+    href: 'https://www.bilibili.com/video/BV193CpzLEaZ/',
+    author: '刀鸽',
+    title: {
+      'zh-CN': '诗音 Sion',
+      'zh-TW': '詩音 Sion',
+      en: 'Sion (42-part)',
+      ja: '詩音 Sion',
+      ko: '시온 Sion',
+    },
+  },
+  {
+    src: bv1z7chzpee9,
+    href: 'https://www.bilibili.com/video/BV1z7CHzpEe9/',
+    author: '梦凛Estrella',
+    title: {
+      'zh-CN': '星月魔女',
+      'zh-TW': '星月魔女',
+      en: 'Starlight Witch',
+      ja: '星月魔女',
+      ko: '별달 마녀',
+    },
+  },
+  {
+    src: bv1hmcjzdeyg,
+    href: 'https://www.bilibili.com/video/BV1HMCJzDEyG/',
+    author: '奶茶味的香草',
+    title: {
+      'zh-CN': '大肥鱼 WebGL2',
+      'zh-TW': '大肥魚 WebGL2',
+      en: 'Dafeiyu WebGL2',
+      ja: '大肥魚 WebGL2',
+      ko: '다페이위 WebGL2',
+    },
+  },
 ];
 
 interface WorkshopShelfProps {
@@ -226,7 +265,7 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
           }}
         >
           <span className="flex items-center shrink-0">
-            {PIECES.map((piece, index) => (
+            {PIECES.slice(-6).map((piece, index) => (
               <img
                 key={piece.href}
                 src={piece.src}
