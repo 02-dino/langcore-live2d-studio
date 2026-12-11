@@ -26,6 +26,7 @@ import {
   type ParamId,
   type ParamValues,
   type PhysicsConfig,
+  type PhysicsExternalForce,
   type RenderOptions,
   type RigCapabilities,
   type RigManifest,
@@ -55,6 +56,7 @@ import {
 import { Live2DPhysicsEngine } from './engine/physics';
 import { Live2DWebGLRenderer } from './engine/webglRenderer';
 import { AudioLipSyncAnalyzer, WebcamFaceTracker } from './engine/faceTracker';
+import { DeviceGyroTracker } from './engine/gyroTracker';
 import { IPhoneVtsTracker } from './engine/iphoneTracker';
 import { getSpeechEngine, type MouthShape } from './engine/speech';
 import { DesktopModeCapsule, TopToolbar } from './components/TopToolbar';
@@ -430,6 +432,7 @@ export function App() {
   const [partStates, setPartStates] = useState<Record<string, { visible: boolean; opacity: number }>>({});
   const [uiParams, setUiParams] = useState<ParamValues>(() => createDefaultParams());
   const [cameraStarting, setCameraStarting] = useState(false);
+  const [gyroActive, setGyroActive] = useState(false);
   const [audioActive, setAudioActive] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [historyMeta, setHistoryMeta] = useState({ canUndo: false, canRedo: false });
@@ -461,6 +464,8 @@ export function App() {
   const [regionFeedbackCount, setRegionFeedbackCount] = useState(0);
   const physicsRef = useLazyRef(() => new Live2DPhysicsEngine());
   const trackerRef = useLazyRef(() => new WebcamFaceTracker());
+  const gyroTrackerRef = useLazyRef(() => new DeviceGyroTracker());
+  const gyroStartSeqRef = useRef(0);
   const iphoneTrackerRef = useLazyRef(() => new IPhoneVtsTracker());
   const syncedControlRef = useRef<SharedStudioControl | null>(null);
   const lastAppliedCalibrateSeqRef = useRef<number>(0);
@@ -841,10 +846,11 @@ export function App() {
       rendererRef.current = null;
       cameraStartRef.current = null;
       trackerRef.current.stop();
+      gyroTrackerRef.current.stop();
       audioRef.current.stop();
       speechEngine.stop();
     };
-  }, [audioRef, trackerRef]);
+  }, [audioRef, gyroTrackerRef, trackerRef]);
 
   // Load or hot-swap active Live2D character rig
   useEffect(() => {
@@ -1073,6 +1079,7 @@ export function App() {
       const working = workingParamsRef.current;
       Object.assign(working, manualParamsRef.current);
       let allowAutoBlink = true;
+      let externalForce: PhysicsExternalForce | undefined;
 
       if (mode === 'cursor') {
         const cAlpha = 1 - Math.exp(-8.5 * dt);
@@ -1091,6 +1098,13 @@ export function App() {
         working.ParamEyeBallY = cy * 0.75;
         working.ParamArmL = -cx * 0.14 + cy * 0.08;
         working.ParamArmR = cx * 0.14 + cy * 0.08;
+      } else if (mode === 'gyro' && gyroTrackerRef.current.isRunning()) {
+        const gyroSample = gyroTrackerRef.current.step(
+          dt,
+          trackingConfigRef.current.headSensitivity
+        );
+        Object.assign(working, gyroSample.params);
+        externalForce = gyroSample.externalForce;
       } else if (mode === 'demo') {
         const tSec = now / 1000;
         working.ParamAngleX = Math.sin(tSec * 0.92) * 16 + Math.sin(tSec * 0.37) * 4;
@@ -1183,7 +1197,8 @@ export function App() {
         dt,
         working,
         physicsConfigRef.current,
-        allowAutoBlink
+        allowAutoBlink,
+        externalForce
       );
       liveParamsRef.current = finalParams;
 
@@ -1235,7 +1250,7 @@ export function App() {
         // Ignore if PiP window was already torn down
       }
     };
-  }, [audioRef, drawLandmarksOverlay, iphoneTrackerRef, isObsMode, liveParamsRef, manualParamsRef, physicsRef, pipWindow, trackerRef, workingParamsRef]);
+  }, [audioRef, drawLandmarksOverlay, gyroTrackerRef, iphoneTrackerRef, isObsMode, liveParamsRef, manualParamsRef, physicsRef, pipWindow, trackerRef, workingParamsRef]);
 
   const clearCamera = useCallback(() => {
     cameraStartRef.current = null;
@@ -1470,17 +1485,81 @@ export function App() {
     [clearCamera, trackerRef]
   );
 
+  const stopGyro = useCallback(
+    (showNotice = false) => {
+      gyroStartSeqRef.current += 1;
+      const wasRunning = gyroTrackerRef.current.isRunning();
+      gyroTrackerRef.current.stop();
+      setGyroActive(false);
+      if (showNotice && wasRunning) {
+        showToast(t.toastGyroOff);
+      }
+    },
+    [gyroTrackerRef, showToast, t.toastGyroOff]
+  );
+
   const handleChangeMode = useCallback(
     (mode: TrackingMode) => {
       if (petOpenRef.current) {
-        setTrackingMode(mode);
-        if (mode === 'webcam' && !petStatusRef.current.webcamActive) {
+        const nextMode = mode === 'gyro' ? 'cursor' : mode;
+        setTrackingMode(nextMode);
+        if (nextMode === 'webcam' && !petStatusRef.current.webcamActive) {
           petSocketRef.current?.send({ type: 'tracking:command', action: 'start-webcam' });
-        } else if (mode !== 'webcam' && petStatusRef.current.webcamActive) {
+        } else if (nextMode !== 'webcam' && petStatusRef.current.webcamActive) {
           petSocketRef.current?.send({ type: 'tracking:command', action: 'stop-webcam' });
         }
         return;
       }
+
+      if (mode === 'gyro') {
+        if (trackingModeRef.current === 'gyro' && gyroTrackerRef.current.isRunning()) {
+          gyroTrackerRef.current.calibrateNeutral();
+          showToast(t.toastGyroCalibrated);
+          return;
+        }
+        if (trackerRef.current.isRunning() || cameraStartRef.current) {
+          clearCamera();
+          setTelemetry(IDLE_TELEMETRY);
+        }
+        const seq = ++gyroStartSeqRef.current;
+        void gyroTrackerRef.current
+          .start({
+            onUnavailable: () => {
+              if (gyroStartSeqRef.current !== seq) return;
+              setGyroActive(false);
+              if (trackingModeRef.current === 'gyro') {
+                setTrackingMode('cursor');
+              }
+              showToast(t.toastGyroUnsupported);
+            },
+          })
+          .then((res) => {
+            if (gyroStartSeqRef.current !== seq) {
+              if (res.ok) gyroTrackerRef.current.stop();
+              return;
+            }
+            if (!res.ok) {
+              setGyroActive(false);
+              if (res.reason === 'insecure_context') {
+                showToast(t.toastGyroHttpsRequired);
+              } else if (res.reason === 'denied') {
+                showToast(t.toastGyroDenied);
+              } else {
+                showToast(t.toastGyroUnsupported);
+              }
+              return;
+            }
+            setGyroActive(true);
+            setTrackingMode('gyro');
+            showToast(t.toastGyroOn);
+          });
+        return;
+      }
+
+      if (gyroTrackerRef.current.isRunning() || trackingModeRef.current === 'gyro') {
+        stopGyro(false);
+      }
+
       if (mode !== 'webcam' && (trackerRef.current.isRunning() || cameraStartRef.current)) {
         stopWebcam(mode);
         return;
@@ -1493,7 +1572,20 @@ export function App() {
         void startWebcam();
       }
     },
-    [startWebcam, stopWebcam, trackerRef]
+    [
+      clearCamera,
+      gyroTrackerRef,
+      showToast,
+      startWebcam,
+      stopGyro,
+      stopWebcam,
+      t.toastGyroCalibrated,
+      t.toastGyroDenied,
+      t.toastGyroHttpsRequired,
+      t.toastGyroOn,
+      t.toastGyroUnsupported,
+      trackerRef,
+    ]
   );
 
   const handleStartPrivacyTracking = useCallback(() => {
@@ -1547,7 +1639,9 @@ export function App() {
       });
     }
     if (
-      (trackingModeRef.current === 'cursor' || trackingModeRef.current === 'demo') &&
+      (trackingModeRef.current === 'cursor' ||
+        trackingModeRef.current === 'gyro' ||
+        trackingModeRef.current === 'demo') &&
       (id.startsWith('ParamAngle') ||
         id.startsWith('ParamBody') ||
         id.startsWith('ParamEyeBall') ||
@@ -1605,7 +1699,11 @@ export function App() {
       panX: 0,
       panY: isMobileRef.current ? MOBILE_STAGE.panY : DESKTOP_STAGE.panY,
     }));
-  }, []);
+    if (trackingModeRef.current === 'gyro' && gyroTrackerRef.current.isRunning()) {
+      gyroTrackerRef.current.calibrateNeutral();
+      showToast(t.toastGyroCalibrated);
+    }
+  }, [gyroTrackerRef, showToast, t.toastGyroCalibrated]);
 
   const handleToggleAudioLipSync = useCallback(async () => {
     if (petOpenRef.current) {
@@ -1638,10 +1736,11 @@ export function App() {
       return;
     }
     trackerRef.current.calibrateNeutral();
+    gyroTrackerRef.current.calibrateNeutral();
     iphoneTrackerRef.current.calibrateNeutral();
     pushSharedControl({ calibrateSeq: Date.now() });
     showToast(t.toastCalibrated);
-  }, [iphoneTrackerRef, pushSharedControl, showToast, t.toastCalibrated, trackerRef]);
+  }, [gyroTrackerRef, iphoneTrackerRef, pushSharedControl, showToast, t.toastCalibrated, trackerRef]);
 
   const handleTogglePet = useCallback(async () => {
     if (petBusy || !petStatusRef.current.available) return;
@@ -1657,6 +1756,9 @@ export function App() {
         const hadAudio = audioActiveRef.current;
         if (hadWebcam) {
           clearCamera();
+        }
+        if (gyroTrackerRef.current.isRunning()) {
+          stopGyro(false);
         }
         if (hadAudio) {
           audioRef.current.stop();
@@ -1692,6 +1794,8 @@ export function App() {
     t.toastPetElectronMissing,
     t.toastPetFailed,
     t.toastPetOpened,
+    gyroTrackerRef,
+    stopGyro,
     trackerRef,
   ]);
 
@@ -2604,6 +2708,7 @@ export function App() {
           onChangeSheet={setMobileSheet}
           trackingMode={trackingMode}
           onChangeMode={handleChangeMode}
+          gyroActive={gyroActive}
           renderOptions={renderOptions}
           onUploadBackground={handlePickBackground}
           onChangeRenderOptions={handleChangeRenderOptions}
@@ -2931,6 +3036,7 @@ export function App() {
             trackingMode={trackingMode}
             onChangeMode={handleChangeMode}
             faceDetected={telemetry.faceDetected}
+            gyroActive={gyroActive}
           />
           <div className="h-10 px-2 rounded-full hig-material flex items-center gap-1">
             <button
