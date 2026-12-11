@@ -111,7 +111,8 @@
       <sub><a href="https://www.bilibili.com/video/BV1HMCJzDEyG/">奶茶味的香草</a></sub>
     </td>
     <td width="20%" align="center">
-      <a href="https://github.com/Misakago/langcore-live2d-studio/discussions/49"><sub><strong>等你来 🍌</strong><br/>去创意工坊投稿</sub></a>
+      <a href="https://github.com/Molinzzj/langcore-live2d-studio"><img src="./workshop/molinzzj-sunconure.jpg" alt="Molinzzj 小太阳 47层 2K 原创精模" width="100%" /></a><br/>
+      <sub><a href="https://github.com/Molinzzj/langcore-live2d-studio">@Molinzzj</a></sub>
     </td>
   </tr>
 </table>

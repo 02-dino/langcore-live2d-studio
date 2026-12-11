@@ -9,6 +9,7 @@ import bv1jechzqejp from '../../docs/workshop/bv1jechzqejp.jpg';
 import bv193cpzleaz from '../../docs/workshop/bv193cpzleaz.jpg';
 import bv1hmcjzdeyg from '../../docs/workshop/bv1hmcjzdeyg.jpg';
 import bv1z7chzpee9 from '../../docs/workshop/bv1z7chzpee9.jpg';
+import molinzzjSunconure from '../../docs/workshop/molinzzj-sunconure.jpg';
 import { useI18n, type Locale } from '../i18n/translations';
 import { copyWorkshopPrompt } from '../workshop/antigravityPrompt';
 import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
@@ -194,6 +195,18 @@ const PIECES: Piece[] = [
       en: 'Dafeiyu WebGL2',
       ja: '大肥魚 WebGL2',
       ko: '다페이위 WebGL2',
+    },
+  },
+  {
+    src: molinzzjSunconure,
+    href: 'https://github.com/Molinzzj/langcore-live2d-studio',
+    author: '@Molinzzj',
+    title: {
+      'zh-CN': '小太阳 2K',
+      'zh-TW': '小太陽 2K',
+      en: 'Sun Conure 2K',
+      ja: 'サンコニュア 2K',
+      ko: '썬코뉴어 2K',
     },
   },
 ];

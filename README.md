@@ -111,7 +111,8 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
       <sub><a href="https://www.bilibili.com/video/BV1HMCJzDEyG/">奶茶味的香草</a></sub>
     </td>
     <td width="20%" align="center">
-      <a href="https://github.com/Misakago/langcore-live2d-studio/discussions/49"><sub><strong>You next 🍌</strong><br/>Submit in Workshop</sub></a>
+      <a href="https://github.com/Molinzzj/langcore-live2d-studio"><img src="./docs/workshop/molinzzj-sunconure.jpg" alt="Sun Conure 47-part 2K Live2D by Molinzzj" width="100%" /></a><br/>
+      <sub><a href="https://github.com/Molinzzj/langcore-live2d-studio">@Molinzzj</a></sub>
     </td>
   </tr>
 </table>
