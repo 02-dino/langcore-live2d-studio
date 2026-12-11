@@ -132,6 +132,17 @@
 
 ---
 
+## GitHub 拡張パッケージ & プラグイン（`?pkg=owner/repo`）
+
+任意の公開 GitHub リポジトリから **フル Live2D キャラクター・カスタムアクセサリー・宣言的プラグイン・サンドボックスウィジェット** を 100% クライアント側で読み込めます：
+
+- **公式 3-in-1 テンプレート**: **[Misakago/langcore-live2d-package-template](https://github.com/Misakago/langcore-live2d-package-template)**
+- **オンラインデモ**: https://langcore-live2d-studio.togetherconsider.workers.dev/?pkg=Misakago/langcore-live2d-package-template
+
+> サードパーティ GitHub リポジトリのコンテンツは各作者が管理しており、本プロジェクトは責任を負いません。サンドボックススクリプトはユーザーの明示的な承認後にのみ実行されます。
+
+---
+
 ## 技術解説
 
 **[zwil Pan（@myzwilpan）](https://x.com/myzwilpan)** による、47 レイヤーとゼロ SDK WebGL2 エンジンの解説に感謝します。映像と文章の権利は作者にあります。出典: **[我用 Nano Banana 3 拆的 47 层素材和 WebGL2 复刻了 Live2D 流程视频（附实测教程）](https://x.com/myzwilpan/status/2130981360412291566)**。

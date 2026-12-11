@@ -136,6 +136,23 @@
 
 ---
 
+## 去中心化 GitHub 扩展包与插件体系（`?pkg=owner/repo`）
+
+无需提 PR、无需 Fork 重新部署，任何公开 GitHub 仓库都可以作为纯前端扩展源，通过一条链接一键分享 **全量 Live2D 角色、自定义配饰、声明式表情/动作/背景主题包，以及沙箱交互小插件**：
+
+- **官方三合一模板仓库**：**[Misakago/langcore-live2d-package-template](https://github.com/Misakago/langcore-live2d-package-template)**（点击 **Use this template** 即可创建自己的仓库）
+- **线上直接体验**：https://langcore-live2d-studio.togetherconsider.workers.dev/?pkg=Misakago/langcore-live2d-package-template
+
+官方模板仓库开箱内置完整 `langcore.json`（schema v1）示例：
+1. **全量 Live2D 角色（`characters/`）**：47 层完整角色直接通过 jsDelivr / GitHub Raw 远程加载，支持切换为主角或加入多角色舞台。
+2. **自定义配饰挂件（`assets/octocat-headband.png`）**：512×320 透明 RGBA 章鱼猫头饰，同时向后兼容 `?accessories=owner/repo` 链接与本地 PNG 试戴。
+3. **声明式插件（`plugins/cyber-vibes/`）**：零代码扩展自定义表情、循环动作时间轴与舞台渐变背景主题（默认安全）。
+4. **沙箱脚本小插件（`plugins/pomodoro-buddy/`）**：专注番茄钟互动挂件，运行在禁止 `allow-same-origin` 且注入严格 CSP（`default-src 'none'`）的隔离 `iframe` 中，需用户显式点击「信任并运行」授权后通过受控 `postMessage` RPC 驱动角色。
+
+> **第三方内容免责声明**：第三方 GitHub 仓库的角色、配饰与插件均由各自作者托管与维护，本项目不对第三方仓库内容负责；沙箱脚本插件绝不随 URL 静默执行，必须经用户二次授权后运行。
+
+---
+
 ## 技术解读
 
 感谢 **[zwil Pan（@myzwilpan）](https://x.com/myzwilpan)** 用这套 47 层部件和零 SDK WebGL2 引擎做的流程解读。影片和文章都是作者的。出处：**[我用 Nano Banana 3 拆的 47 层素材和 WebGL2 复刻了 Live2D 流程视频（附实测教程）](https://x.com/myzwilpan/status/2130981360412291566)**。

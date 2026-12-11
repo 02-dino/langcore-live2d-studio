@@ -132,6 +132,17 @@
 
 ---
 
+## GitHub 확장 패키지 & 플러그인 (`?pkg=owner/repo`)
+
+공개 GitHub 저장소에서 **풀 Live2D 캐릭터, 커스텀 액세서리, 선언형 플러그인, 샌드박스 위젯 플러그인**을 100% 클라이언트 측에서 바로 불러올 수 있습니다:
+
+- **공식 3-in-1 템플릿 저장소**: **[Misakago/langcore-live2d-package-template](https://github.com/Misakago/langcore-live2d-package-template)**
+- **온라인 데모**: https://langcore-live2d-studio.togetherconsider.workers.dev/?pkg=Misakago/langcore-live2d-package-template
+
+> 서드파티 GitHub 저장소 콘텐츠는 각 작성자가 관리하며, 본 프로젝트는 책임을 지지 않습니다. 샌드박스 스크립트 플러그인은 사용자의 명시적 승인 후에만 실행됩니다.
+
+---
+
 ## 기술 해설
 
 47개 레이어와 Zero-SDK WebGL2 엔진을 풀어 쓴 **[zwil Pan(@myzwilpan)](https://x.com/myzwilpan)** 님께 감사합니다. 영상과 글의 권리는 작성자에게 있습니다. 출처: **[我用 Nano Banana 3 拆的 47 层素材和 WebGL2 复刻了 Live2D 流程视频（附实测教程）](https://x.com/myzwilpan/status/2130981360412291566)**.
