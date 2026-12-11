@@ -98,6 +98,21 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
       <a href="https://www.bilibili.com/video/BV1JECHzQEjp/"><img src="./docs/workshop/bv1jechzqejp.jpg" alt="Gemini live2d by Viderkiher1124" width="100%" /></a><br/>
       <sub><a href="https://www.bilibili.com/video/BV1JECHzQEjp/">Viderkiher1124</a></sub>
     </td>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV193CpzLEaZ/"><img src="./docs/workshop/bv193cpzleaz.jpg" alt="Sion 42-part Live2D by 刀鸽" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV193CpzLEaZ/">刀鸽</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV1z7CHzpEe9/"><img src="./docs/workshop/bv1z7chzpee9.jpg" alt="Starlight Witch Live2D by 梦凛Estrella" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1z7CHzpEe9/">梦凛Estrella</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV1HMCJzDEyG/"><img src="./docs/workshop/bv1hmcjzdeyg.jpg" alt="Dafeiyu WebGL2 Live2D by 奶茶味的香草" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1HMCJzDEyG/">奶茶味的香草</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://github.com/Misakago/langcore-live2d-studio/discussions/49"><sub><strong>You next 🍌</strong><br/>Submit in Workshop</sub></a>
+    </td>
   </tr>
 </table>
 
