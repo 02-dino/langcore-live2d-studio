@@ -113,6 +113,28 @@
       <sub><a href="https://github.com/Molinzzj/langcore-live2d-studio">@Molinzzj</a></sub>
     </td>
   </tr>
+  <tr>
+    <td width="20%" align="center">
+      <a href="https://x.com/yenfans/status/2131069529547739311"><img src="./workshop/yenfans.jpg" alt="교토 마스코트 by @yenfans" width="100%" /></a><br/>
+      <sub><a href="https://x.com/yenfans/status/2131069529547739311">@yenfans</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://x.com/rascal8023/status/2131203467033403740"><img src="./workshop/rascal8023.jpg" alt="세이라 360° by @rascal8023" width="100%" /></a><br/>
+      <sub><a href="https://x.com/rascal8023/status/2131203467033403740">@rascal8023</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://x.com/yukidaruma05329/status/2131211812389757137"><img src="./workshop/yukidaruma05329.jpg" alt="용뿔 수녀 by @yukidaruma05329" width="100%" /></a><br/>
+      <sub><a href="https://x.com/yukidaruma05329/status/2131211812389757137">@yukidaruma05329</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://x.com/similarmet26508/status/2130902669623754863"><img src="./workshop/similarmet26508.jpg" alt="AI-0327 by @similarmet26508" width="100%" /></a><br/>
+      <sub><a href="https://x.com/similarmet26508/status/2130902669623754863">@similarmet26508</a></sub>
+    </td>
+    <td width="20%" align="center">
+      <a href="https://x.com/Densitylucky/status/2130656963335745631"><img src="./workshop/densitylucky.jpg" alt="금발 물리 리그 by @Densitylucky" width="100%" /></a><br/>
+      <sub><a href="https://x.com/Densitylucky/status/2130656963335745631">@Densitylucky</a></sub>
+    </td>
+  </tr>
 </table>
 <!-- WORKSHOP_GRID_END -->
 

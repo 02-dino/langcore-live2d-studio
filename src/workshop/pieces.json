@@ -148,5 +148,80 @@
       "ja": "サンコニュア 2K",
       "ko": "썬코뉴어 2K"
     }
+  },
+  {
+    "id": "yenfans",
+    "platform": "x",
+    "cover": "yenfans.jpg",
+    "href": "https://x.com/yenfans/status/2131069529547739311",
+    "author": "@yenfans",
+    "date": "2026-12-11",
+    "title": {
+      "zh-CN": "京都和服吉祥物",
+      "zh-TW": "京都和服吉祥物",
+      "en": "Kyoto Mascot",
+      "ja": "京都和服マスコット",
+      "ko": "교토 마스코트"
+    }
+  },
+  {
+    "id": "rascal8023",
+    "platform": "x",
+    "cover": "rascal8023.jpg",
+    "href": "https://x.com/rascal8023/status/2131203467033403740",
+    "author": "@rascal8023",
+    "date": "2026-12-11",
+    "title": {
+      "zh-CN": "清原星罗 360°",
+      "zh-TW": "清原星羅 360°",
+      "en": "Seira 360° Rig",
+      "ja": "清原星羅 360°",
+      "ko": "세이라 360°"
+    }
+  },
+  {
+    "id": "yukidaruma05329",
+    "platform": "x",
+    "cover": "yukidaruma05329.jpg",
+    "href": "https://x.com/yukidaruma05329/status/2131211812389757137",
+    "author": "@yukidaruma05329",
+    "date": "2026-12-11",
+    "title": {
+      "zh-CN": "龙角修女（移动端）",
+      "zh-TW": "龍角修女（行動版）",
+      "en": "Dragon Horn Mobile",
+      "ja": "龍角シスター",
+      "ko": "용뿔 수녀"
+    }
+  },
+  {
+    "id": "similarmet26508",
+    "platform": "x",
+    "cover": "similarmet26508.jpg",
+    "href": "https://x.com/similarmet26508/status/2130902669623754863",
+    "author": "@similarmet26508",
+    "date": "2026-12-10",
+    "title": {
+      "zh-CN": "AI-0327 机械少女",
+      "zh-TW": "AI-0327 機械少女",
+      "en": "AI-0327 Android",
+      "ja": "AI-0327",
+      "ko": "AI-0327"
+    }
+  },
+  {
+    "id": "densitylucky",
+    "platform": "x",
+    "cover": "densitylucky.jpg",
+    "href": "https://x.com/Densitylucky/status/2130656963335745631",
+    "author": "@Densitylucky",
+    "date": "2026-12-09",
+    "title": {
+      "zh-CN": "金发物理绑定",
+      "zh-TW": "金髮物理綁定",
+      "en": "Twin-tail Physics",
+      "ja": "金髪物理リグ",
+      "ko": "금발 물리 리그"
+    }
   }
 ]
