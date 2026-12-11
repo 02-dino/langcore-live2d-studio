@@ -18,7 +18,9 @@ import {
 } from 'lucide-react';
 import {
   createDefaultParams,
+  createDefaultTrackingConfig,
   EXPRESSION_PRESETS,
+  mergeTrackingConfig,
   type CharacterId,
   type FaceTrackingConfig,
   type HoloCardSettings,
@@ -62,10 +64,15 @@ import { IPhoneVtsTracker } from './engine/iphoneTracker';
 import {
   evaluateIphoneStatusAutoMode,
   planTrackingSourceSwitch,
+  readPrivacyWarnDismissed,
   resolveEffectiveTrackingSource,
   resolveInitialTrackingSource,
   resolveWebcamUiActive,
+  restorePrivacyModeConfig,
+  shouldPromptBeforeDisablingPrivacy,
   shouldResetTelemetryOnModeChange,
+  shouldRestorePrivacyOnModeChange,
+  writePrivacyWarnDismissed,
 } from './engine/trackingSourceState';
 import { getSpeechEngine, type MouthShape } from './engine/speech';
 import { AgentDriverEngine } from './engine/agentDriver';
@@ -85,6 +92,7 @@ import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudi
 import { WorkshopShelf } from './components/WorkshopShelf';
 import { CommandPalette } from './components/CommandPalette';
 import { CubismExportDialog, type CubismExportSummary } from './components/CubismExportDialog';
+import { PrivacyConfirmDialog } from './components/PrivacyConfirmDialog';
 import { CUBISM_EXPORT_COPY } from './export/cubismPrompt';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
 import { REGION_FEEDBACK_COPY, RegionFeedback } from './components/RegionFeedback';
@@ -414,6 +422,7 @@ export function App() {
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('params');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
+  const [privacyConfirmOpen, setPrivacyConfirmOpen] = useState<boolean>(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [manifest, setManifest] = useState<RigManifest | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -464,17 +473,9 @@ export function App() {
     ...DEFAULT_PHYSICS_CONFIG,
   }));
 
-  const [trackingConfig, setTrackingConfig] = useState<FaceTrackingConfig>({
-    mode: 'cursor',
-    mirror: true,
-    privacyMode: false,
-    smoothing: 0.35,
-    headSensitivity: 1.15,
-    eyeSensitivity: 1.15,
-    mouthSensitivity: 1.15,
-    showLandmarks: true,
-    audioLipSync: false,
-  });
+  const [trackingConfig, setTrackingConfig] = useState<FaceTrackingConfig>(() =>
+    createDefaultTrackingConfig()
+  );
 
   const [partStates, setPartStates] = useState<Record<string, { visible: boolean; opacity: number }>>({});
   const [uiParams, setUiParams] = useState<ParamValues>(() => createDefaultParams());
@@ -692,6 +693,34 @@ export function App() {
     }, opts?.canUndo ? 4200 : 2400);
   }, []);
 
+  const pushSharedControl = useCallback(
+    (patch: Partial<SharedStudioControl>) => {
+      if (isObsMode) return;
+      void iphoneTrackerRef.current.pushControl(patch);
+    },
+    [iphoneTrackerRef, isObsMode]
+  );
+
+  const applyTrackingConfigPatch = useCallback(
+    (patch: Partial<FaceTrackingConfig>) => {
+      const next = mergeTrackingConfig(trackingConfigRef.current, patch);
+      trackingConfigRef.current = next;
+      setTrackingConfig(next);
+      pushSharedControl({ trackingConfig: next });
+    },
+    [pushSharedControl]
+  );
+
+  const restorePrivacyMode = useCallback(() => {
+    setPrivacyConfirmOpen(false);
+    const cur = trackingConfigRef.current;
+    const next = restorePrivacyModeConfig(cur);
+    if (next === cur) return;
+    trackingConfigRef.current = next;
+    setTrackingConfig(next);
+    pushSharedControl({ trackingConfig: next });
+  }, [pushSharedControl]);
+
   const syncHistoryMeta = useCallback(() => {
     setHistoryMeta({
       canUndo: undoStackRef.current.length > 0,
@@ -808,11 +837,13 @@ export function App() {
           setPetStatus(msg.status);
           if (prev.open && !msg.status.open) {
             setTelemetry(IDLE_TELEMETRY);
+            restorePrivacyMode();
           } else if (msg.status.open && prev.webcamActive !== msg.status.webcamActive) {
             if (msg.status.webcamActive) {
               setTrackingMode('webcam');
             } else {
               setTelemetry(IDLE_TELEMETRY);
+              restorePrivacyMode();
               if (trackingModeRef.current === 'webcam') {
                 setTrackingMode('cursor');
               }
@@ -842,7 +873,7 @@ export function App() {
       petSocketRef.current?.dispose();
       petSocketRef.current = null;
     };
-  }, [isObsMode]);
+  }, [isObsMode, restorePrivacyMode]);
 
   useEffect(() => {
     const wasOpen = prevPetOpenForSyncRef.current;
@@ -1103,7 +1134,12 @@ export function App() {
         setMockTrackingActive(true);
         trackingModeRef.current = 'webcam';
         setTrackingMode('webcam');
-        setTrackingConfig((c) => ({ ...c, privacyMode: true, showLandmarks: true }));
+        const nextMockCfg = mergeTrackingConfig(trackingConfigRef.current, {
+          privacyMode: true,
+          showLandmarks: true,
+        });
+        trackingConfigRef.current = nextMockCfg;
+        setTrackingConfig(nextMockCfg);
       },
       setRenderView: (zoom: number, panX = 0, panY = -0.06) => {
         setRenderOptions((p) => ({ ...p, zoom, panX, panY }));
@@ -1488,7 +1524,8 @@ export function App() {
     trackerRef.current.stop();
     setWebcamRunning(false);
     setCameraStarting(false);
-  }, [trackerRef]);
+    restorePrivacyMode();
+  }, [restorePrivacyMode, trackerRef]);
 
   const showCameraError = useCallback((err: unknown) => {
     const error = err instanceof Error ? err.message : t.toastCameraFailed;
@@ -1560,8 +1597,11 @@ export function App() {
       });
       if (!nextStop) {
         setTrackingMode('webcam');
-      } else if (trackingModeRef.current === 'webcam') {
-        setTrackingMode('cursor');
+      } else {
+        restorePrivacyMode();
+        if (trackingModeRef.current === 'webcam') {
+          setTrackingMode('cursor');
+        }
       }
       return;
     }
@@ -1570,15 +1610,7 @@ export function App() {
     } else {
       void startWebcam();
     }
-  }, [startWebcam, stopWebcam, trackerRef]);
-
-  const pushSharedControl = useCallback(
-    (patch: Partial<SharedStudioControl>) => {
-      if (isObsMode) return;
-      void iphoneTrackerRef.current.pushControl(patch);
-    },
-    [iphoneTrackerRef, isObsMode]
-  );
+  }, [restorePrivacyMode, startWebcam, stopWebcam, trackerRef]);
 
   const handleSelectCharacter = useCallback(
     (id: CharacterId) => {
@@ -1601,13 +1633,34 @@ export function App() {
 
   const handleChangeTrackingConfig = useCallback(
     (patch: Partial<FaceTrackingConfig>) => {
-      setTrackingConfig((c) => {
-        const next = { ...c, ...patch };
-        pushSharedControl({ trackingConfig: next });
-        return next;
-      });
+      if (
+        shouldPromptBeforeDisablingPrivacy({
+          currentPrivacyMode: trackingConfigRef.current.privacyMode,
+          requestedPrivacyMode: patch.privacyMode,
+          warnDismissed: readPrivacyWarnDismissed(),
+        })
+      ) {
+        setPrivacyConfirmOpen(true);
+        return;
+      }
+      applyTrackingConfigPatch(patch);
     },
-    [pushSharedControl]
+    [applyTrackingConfigPatch]
+  );
+
+  const handleCancelPrivacyOff = useCallback(() => {
+    setPrivacyConfirmOpen(false);
+  }, []);
+
+  const handleConfirmPrivacyOff = useCallback(
+    (dontShowAgain: boolean) => {
+      if (dontShowAgain) {
+        writePrivacyWarnDismissed();
+      }
+      setPrivacyConfirmOpen(false);
+      applyTrackingConfigPatch({ privacyMode: false });
+    },
+    [applyTrackingConfigPatch]
   );
 
   const handleChangePartState = useCallback(
@@ -1723,12 +1776,14 @@ export function App() {
       });
       if (plan.stopWebcam) {
         clearCamera();
+      } else if (src === 'iphone') {
+        restorePrivacyMode();
       }
       if (plan.resetTelemetry) {
         setTelemetry(IDLE_TELEMETRY);
       }
     },
-    [clearCamera, trackerRef]
+    [clearCamera, restorePrivacyMode, trackerRef]
   );
 
   const stopGyro = useCallback(
@@ -1751,8 +1806,11 @@ export function App() {
         setTrackingMode(nextMode);
         if (nextMode === 'webcam' && !petStatusRef.current.webcamActive) {
           petSocketRef.current?.send({ type: 'tracking:command', action: 'start-webcam' });
-        } else if (nextMode !== 'webcam' && petStatusRef.current.webcamActive) {
-          petSocketRef.current?.send({ type: 'tracking:command', action: 'stop-webcam' });
+        } else if (shouldRestorePrivacyOnModeChange(nextMode)) {
+          if (petStatusRef.current.webcamActive) {
+            petSocketRef.current?.send({ type: 'tracking:command', action: 'stop-webcam' });
+          }
+          restorePrivacyMode();
         }
         return;
       }
@@ -1766,6 +1824,8 @@ export function App() {
         if (trackerRef.current.isRunning() || cameraStartRef.current) {
           clearCamera();
           setTelemetry(IDLE_TELEMETRY);
+        } else {
+          restorePrivacyMode();
         }
         const seq = ++gyroStartSeqRef.current;
         void gyroTrackerRef.current
@@ -1819,9 +1879,12 @@ export function App() {
         stopGyro(false);
       }
 
-      if (mode !== 'webcam' && (trackerRef.current.isRunning() || cameraStartRef.current)) {
+      if (shouldRestorePrivacyOnModeChange(mode) && (trackerRef.current.isRunning() || cameraStartRef.current)) {
         stopWebcam(mode);
         return;
+      }
+      if (shouldRestorePrivacyOnModeChange(mode)) {
+        restorePrivacyMode();
       }
       if (
         shouldResetTelemetryOnModeChange({
@@ -1852,6 +1915,7 @@ export function App() {
       clearCamera,
       gyroTrackerRef,
       isObsMode,
+      restorePrivacyMode,
       showToast,
       startWebcam,
       stopGyro,
@@ -1867,9 +1931,9 @@ export function App() {
 
   const handleStartPrivacyTracking = useCallback(() => {
     handleChangeTrackingSource('webcam');
-    setTrackingConfig((c) => ({ ...c, privacyMode: true }));
+    applyTrackingConfigPatch({ privacyMode: true });
     handleChangeMode('webcam');
-  }, [handleChangeMode, handleChangeTrackingSource]);
+  }, [applyTrackingConfigPatch, handleChangeMode, handleChangeTrackingSource]);
 
   const handleSelectExpression = useCallback(
     (id: string) => {
@@ -2027,6 +2091,7 @@ export function App() {
         const res = await requestClosePet();
         if (res.status) setPetStatus(res.status);
         setTelemetry(IDLE_TELEMETRY);
+        restorePrivacyMode();
         showToast(t.toastPetClosed);
       } else {
         const hadWebcam = trackerRef.current.isRunning() || Boolean(cameraStartRef.current);
@@ -2044,6 +2109,9 @@ export function App() {
         const initialState = buildPetSyncState({
           webcamEnabled: hadWebcam,
           audioLipSyncEnabled: hadAudio,
+          ...(hadWebcam
+            ? { trackingConfig: restorePrivacyModeConfig(trackingConfigRef.current) }
+            : {}),
         });
         const res = await requestOpenPet(initialState);
         if (res.ok && res.status) {
@@ -2067,6 +2135,7 @@ export function App() {
     buildPetSyncState,
     clearCamera,
     petBusy,
+    restorePrivacyMode,
     showToast,
     t.toastPetClosed,
     t.toastPetElectronMissing,
@@ -2368,7 +2437,9 @@ export function App() {
             });
           }
           if (ctrl.trackingConfig) {
-            setTrackingConfig((c) => ({ ...c, ...ctrl.trackingConfig }));
+            const nextCtrlCfg = mergeTrackingConfig(trackingConfigRef.current, ctrl.trackingConfig);
+            trackingConfigRef.current = nextCtrlCfg;
+            setTrackingConfig(nextCtrlCfg);
           }
           if (ctrl.calibrateSeq && ctrl.calibrateSeq > lastAppliedCalibrateSeqRef.current) {
             lastAppliedCalibrateSeqRef.current = ctrl.calibrateSeq;
@@ -2939,6 +3010,13 @@ export function App() {
   useEffect(() => {
     if (isObsMode) return;
     const onKey = (e: KeyboardEvent) => {
+      if (privacyConfirmOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setPrivacyConfirmOpen(false);
+        }
+        return;
+      }
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -3023,6 +3101,7 @@ export function App() {
     handleToggleTheme,
     handleUndo,
     isObsMode,
+    privacyConfirmOpen,
     shortcutsOpen,
     targetCharacterId,
   ]);
@@ -3766,6 +3845,13 @@ export function App() {
       {/* Keyboard Shortcuts Reference Modal (?) */}
       {!isObsMode && <ShortcutHelpModal open={shortcutsOpen} onClose={handleCloseShortcuts} />}
       {!isObsMode && <CubismExportDialog result={cubismExportResult} onClose={handleCloseCubismExport} />}
+      {!isObsMode && (
+        <PrivacyConfirmDialog
+          open={privacyConfirmOpen}
+          onCancel={handleCancelPrivacyOff}
+          onConfirm={handleConfirmPrivacyOff}
+        />
+      )}
       {!isObsMode && !isMobile && (
         <StudioTour open={tourOpen} isMobile={false} onClose={handleCloseTour} />
       )}
