@@ -328,7 +328,7 @@ Write your own studio. Do not ship this one with the labels sanded off.
 
 <a href="https://www.star-history.com/?type=date&amp;repos=Misakago%2Flangcore-live2d-studio">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date&amp;theme=dark&amp;v=2026-12-10" />
-    <img alt="GitHub Star History for LangCore Live2D Studio" src="https://api.star-history.com/chart?repos=Misakago/langcore-live2d-studio&amp;type=date&amp;v=2026-12-10" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://langcore-live2d-studio.togetherconsider.workers.dev/api/star-history?theme=dark" />
+    <img alt="GitHub Star History for LangCore Live2D Studio" src="https://langcore-live2d-studio.togetherconsider.workers.dev/api/star-history?theme=light" />
   </picture>
 </a>
