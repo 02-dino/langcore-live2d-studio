@@ -1,0 +1,54 @@
+name: 🌟 Character Capsule Slot / 顶栏角色胶囊位特批申请
+description: Apply for a maintainer-approved top-bar character capsule slot in LangCore Live2D Studio. 申请 Studio 顶栏角色胶囊特批席位（需附人设文案、设定图与原作者声明）。
+title: "[Capsule]: "
+labels: ["enhancement", "area: rig-model", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Studio top-bar character capsule slots are **maintainer-curated and require special approval**.
+        Studio 顶栏角色胶囊位属于**主站精选特批席位**，进入评审必须提供**完整的人设文案、设定图与原作者声明**；请等待维护者特批确认后再提交 PR。
+  - type: textarea
+    id: bio
+    attributes:
+      label: Complete Character Bio & Lore / 完整人设文案
+      description: Provide character name (zh-CN / en), backstory, personality, visual traits, and tagline. 请提供中英文角色名、背景设定、性格特征与标语。
+      placeholder: |
+        - 角色名 / Name:
+        - 定位 / Tagline:
+        - 人设与背景 / Backstory & Personality:
+    validations:
+      required: true
+  - type: textarea
+    id: sheet
+    attributes:
+      label: Character Reference Sheet / 完整设定图
+      description: Paste or drag-and-drop the full character reference sheet / design art (and optional rigged preview). 请直接粘贴/拖拽角色完整设定图（可附 Studio 绑定效果预览图）。
+    validations:
+      required: true
+  - type: textarea
+    id: author_declaration
+    attributes:
+      label: Original Author & Rights Declaration / 原作者声明与授权协议
+      description: State the original artist/author credit, confirm copyright ownership or authorization, and specify the license (e.g. CC-BY-NC-ND-4.0) granting LangCore Live2D Studio permission to showcase and distribute the character pack. 请明确原作者署名、版权归属/授权证明，以及授予本项目的展示与分发协议（如 CC-BY-NC-ND-4.0）。
+      placeholder: |
+        - 原作者 / Original Author:
+        - 版权与授权声明 / Rights & License: 本人确认拥有该角色设定与立绘的合法版权/授权，同意 LangCore Live2D Studio 以 CC-BY-NC-ND-4.0 协议展示与分发。
+    validations:
+      required: true
+  - type: textarea
+    id: technical
+    attributes:
+      label: Rig Summary (Optional) / 绑定信息（选填）
+      description: Layer count, props/accessories, physics highlights, or test notes. 图层数量、挂件道具、物理亮点或自测情况。
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Submission Confirmation / 申请确认
+      options:
+        - label: I have provided complete bio copy, reference sheet art, and original author rights declaration. 我已提供完整人设文案、设定图与原作者声明。
+          required: true
+        - label: I understand top-bar capsule slots require maintainer approval before opening a PR. 我知晓顶栏胶囊位需经维护者特批确认后再提交 PR。
+          required: true
