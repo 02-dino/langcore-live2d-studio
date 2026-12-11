@@ -1,19 +1,46 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Copy, X } from 'lucide-react';
-import yoloester114 from '../../docs/workshop/yoloester114.jpg';
-import zhu12588768 from '../../docs/workshop/zhu12588768.jpg';
-import bei351009016 from '../../docs/workshop/bei351009016.jpg';
-import bv1gnczzsenb from '../../docs/workshop/bv1gnczzsenb.jpg';
-import bv19ucezeecp from '../../docs/workshop/bv19ucezeecp.jpg';
-import bv1jechzqejp from '../../docs/workshop/bv1jechzqejp.jpg';
-import bv193cpzleaz from '../../docs/workshop/bv193cpzleaz.jpg';
-import bv1hmcjzdeyg from '../../docs/workshop/bv1hmcjzdeyg.jpg';
-import bv1z7chzpee9 from '../../docs/workshop/bv1z7chzpee9.jpg';
-import molinzzjSunconure from '../../docs/workshop/molinzzj-sunconure.jpg';
+import rawPieces from '../workshop/pieces.json';
 import { useI18n, type Locale } from '../i18n/translations';
 import { copyWorkshopPrompt } from '../workshop/antigravityPrompt';
 import { AntigravityCopiedDialog } from './AntigravityCopiedDialog';
 import { BILIBILI_URL, X_POST_URL } from './BrandLinkWithGuide';
+
+const COVER_MODULES = import.meta.glob<string>('../../docs/workshop/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+});
+
+function resolveCover(filename: string): string {
+  return COVER_MODULES[`../../docs/workshop/${filename}`] ?? '';
+}
+
+type Platform = 'all' | 'bilibili' | 'x' | 'github';
+
+type PieceRecord = {
+  id: string;
+  platform: Exclude<Platform, 'all'>;
+  cover: string;
+  href: string;
+  author: string;
+  date: string;
+  title: Record<Locale, string>;
+};
+
+type Piece = PieceRecord & { src: string };
+
+const PIECES: Piece[] = (rawPieces as PieceRecord[]).map((piece) => ({
+  ...piece,
+  src: resolveCover(piece.cover),
+}));
+
+const FILTER_LABELS: Record<Locale, Record<Platform, string>> = {
+  'zh-CN': { all: '全部', bilibili: 'B站', x: 'X', github: 'GitHub' },
+  'zh-TW': { all: '全部', bilibili: 'B站', x: 'X', github: 'GitHub' },
+  en: { all: 'All', bilibili: 'Bilibili', x: 'X', github: 'GitHub' },
+  ja: { all: 'すべて', bilibili: 'Bilibili', x: 'X', github: 'GitHub' },
+  ko: { all: '전체', bilibili: 'Bilibili', x: 'X', github: 'GitHub' },
+};
 
 const WORKSHOP_URL = 'https://github.com/Misakago/langcore-live2d-studio/discussions/49';
 
@@ -81,136 +108,6 @@ const COPY: Record<Locale, Copy> = {
   },
 };
 
-type Piece = {
-  src: string;
-  href: string;
-  author: string;
-  title: Record<Locale, string>;
-};
-
-const PIECES: Piece[] = [
-  {
-    src: yoloester114,
-    href: 'https://x.com/YoloEster114/status/2130903344223048012',
-    author: '@YoloEster114',
-    title: {
-      'zh-CN': '唐奶蛙',
-      'zh-TW': '唐奶蛙',
-      en: 'Tang Naiwa',
-      ja: '唐奶蛙',
-      ko: '탕나이와',
-    },
-  },
-  {
-    src: zhu12588768,
-    href: 'https://x.com/zhu12588768/status/2130926710745079858',
-    author: '@zhu12588768',
-    title: {
-      'zh-CN': '一张设定图',
-      'zh-TW': '一張設定圖',
-      en: 'One-sheet rig',
-      ja: '一枚絵リグ',
-      ko: '한 장 리그',
-    },
-  },
-  {
-    src: bei351009016,
-    href: 'https://x.com/bei351009016/status/2130868098966380893',
-    author: '@bei351009016',
-    title: {
-      'zh-CN': '本地 Qwen',
-      'zh-TW': '本地 Qwen',
-      en: 'Local Qwen',
-      ja: 'ローカル Qwen',
-      ko: '로컬 Qwen',
-    },
-  },
-  {
-    src: bv1gnczzsenb,
-    href: 'https://www.bilibili.com/video/BV1GNCzzsEnb/',
-    author: 'BV1GNCzzsEnb',
-    title: {
-      'zh-CN': '制作过程',
-      'zh-TW': '製作過程',
-      en: 'Walkthrough',
-      ja: '制作過程',
-      ko: '제작 과정',
-    },
-  },
-  {
-    src: bv19ucezeecp,
-    href: 'https://www.bilibili.com/video/BV19UCEzeEcp/',
-    author: '银河系第三旋臂交通委',
-    title: {
-      'zh-CN': '直出大肥鱼',
-      'zh-TW': '直出大肥魚',
-      en: 'Dafeiyu rig',
-      ja: '大肥魚',
-      ko: '다페이위',
-    },
-  },
-  {
-    src: bv1jechzqejp,
-    href: 'https://www.bilibili.com/video/BV1JECHzQEjp/',
-    author: 'Viderkiher1124',
-    title: {
-      'zh-CN': '双子座',
-      'zh-TW': '雙子座',
-      en: 'Gemini',
-      ja: 'ふたご座',
-      ko: '쌍둥이자리',
-    },
-  },
-  {
-    src: bv193cpzleaz,
-    href: 'https://www.bilibili.com/video/BV193CpzLEaZ/',
-    author: '刀鸽',
-    title: {
-      'zh-CN': '诗音 Sion',
-      'zh-TW': '詩音 Sion',
-      en: 'Sion (42-part)',
-      ja: '詩音 Sion',
-      ko: '시온 Sion',
-    },
-  },
-  {
-    src: bv1z7chzpee9,
-    href: 'https://www.bilibili.com/video/BV1z7CHzpEe9/',
-    author: '梦凛Estrella',
-    title: {
-      'zh-CN': '星月魔女',
-      'zh-TW': '星月魔女',
-      en: 'Starlight Witch',
-      ja: '星月魔女',
-      ko: '별달 마녀',
-    },
-  },
-  {
-    src: bv1hmcjzdeyg,
-    href: 'https://www.bilibili.com/video/BV1HMCJzDEyG/',
-    author: '奶茶味的香草',
-    title: {
-      'zh-CN': '大肥鱼 WebGL2',
-      'zh-TW': '大肥魚 WebGL2',
-      en: 'Dafeiyu WebGL2',
-      ja: '大肥魚 WebGL2',
-      ko: '다페이위 WebGL2',
-    },
-  },
-  {
-    src: molinzzjSunconure,
-    href: 'https://github.com/Molinzzj/langcore-live2d-studio',
-    author: '@Molinzzj',
-    title: {
-      'zh-CN': '小太阳 2K',
-      'zh-TW': '小太陽 2K',
-      en: 'Sun Conure 2K',
-      ja: 'サンコニュア 2K',
-      ko: '썬코뉴어 2K',
-    },
-  },
-];
-
 interface WorkshopShelfProps {
   placement: 'desktop' | 'mobile';
   onOpenChange?: (open: boolean) => void;
@@ -219,9 +116,16 @@ interface WorkshopShelfProps {
 export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenChange }) => {
   const { locale } = useI18n();
   const copy = COPY[locale];
+  const filterLabels = FILTER_LABELS[locale];
   const [open, setOpen] = useState(false);
+  const [platform, setPlatform] = useState<Platform>('all');
   const [promptOpen, setPromptOpen] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
+
+  const visiblePieces = useMemo(
+    () => (platform === 'all' ? PIECES : PIECES.filter((p) => p.platform === platform)),
+    [platform],
+  );
 
   useEffect(() => {
     onOpenChange?.(open);
@@ -373,12 +277,41 @@ export const WorkshopShelf: React.FC<WorkshopShelfProps> = ({ placement, onOpenC
         </button>
       </div>
 
+      <div className="flex items-center gap-1 shrink-0 overflow-x-auto">
+        {(['all', 'bilibili', 'x', 'github'] as const).map((tab) => {
+          const active = platform === tab;
+          const count = tab === 'all' ? PIECES.length : PIECES.filter((p) => p.platform === tab).length;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setPlatform(tab)}
+              aria-pressed={active}
+              className="md3-interactive h-6 px-2.5 rounded-full text-[11px] font-medium cursor-pointer shrink-0 transition-colors"
+              style={
+                active
+                  ? {
+                      background: 'var(--md-sys-color-primary)',
+                      color: 'var(--md-sys-color-on-primary)',
+                    }
+                  : {
+                      background: 'var(--md-sys-color-surface-container)',
+                      color: 'var(--md-sys-color-on-surface-variant)',
+                    }
+              }
+            >
+              {filterLabels[tab]} · {count}
+            </button>
+          );
+        })}
+      </div>
+
       <div
         className={`grid gap-2 overflow-y-auto min-h-0 content-start items-start ${
           placement === 'desktop' ? 'grid-cols-5' : 'grid-cols-2'
         }`}
       >
-        {PIECES.map((piece) => (
+        {visiblePieces.map((piece) => (
           <a
             key={piece.href}
             href={piece.href}
