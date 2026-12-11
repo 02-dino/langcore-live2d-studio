@@ -38,6 +38,7 @@ import {
 import { CHARACTER_PACKS, resolvePackCopy, resolvePropLabel } from '../characters/registry';
 import type { CharacterPropSpec } from '../characters/types';
 import { useI18n } from '../i18n/translations';
+import { CUBISM_EXPORT_COPY } from '../export/cubismPrompt';
 import { useStudioExtras } from './studioI18nExtras';
 import type { MusicChoice } from './OptionMenu';
 
@@ -87,6 +88,7 @@ interface CommandPaletteProps {
   onToggleInspector: () => void;
   inspectorOpen: boolean;
   onExportRigJson: () => void;
+  onExportCubism: () => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -168,6 +170,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
     onToggleInspector,
     inspectorOpen,
     onExportRigJson,
+    onExportCubism,
     onUndo,
     onRedo,
     canUndo,
@@ -477,6 +480,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
           run: onExportRigJson,
         },
         {
+          id: 'action-export-cubism',
+          group: 'actions',
+          title: CUBISM_EXPORT_COPY[locale].buttonTitle,
+          keywords: CUBISM_EXPORT_COPY[locale].paletteKeywords,
+          icon: <Layers className="w-4 h-4" />,
+          run: onExportCubism,
+        },
+        {
           id: 'action-shortcuts',
           group: 'actions',
           title: extras.shortcutsTitle,
@@ -529,6 +540,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
       onChangeMusic,
       onUploadMusic,
       onExportRigJson,
+      onExportCubism,
+      locale,
       onOpenShortcuts,
       onReplayTour,
       onToggleChrome,
