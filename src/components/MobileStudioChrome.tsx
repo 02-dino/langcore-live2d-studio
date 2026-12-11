@@ -35,6 +35,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ZoomIn,
+  Ribbon,
 } from 'lucide-react';
 import {
   EXPRESSION_PRESETS,
@@ -63,6 +64,7 @@ import { StudioSlider } from './StudioSlider';
 import { SpeechPanel, useSpeechDict } from './SpeechPanel';
 import { useI18n } from '../i18n/translations';
 import { STAGE_COPY } from '../stage/stageI18n';
+import { ACCESSORY_COPY } from '../accessories/accessoryI18n';
 import { CUBISM_EXPORT_COPY } from '../export/cubismPrompt';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import {
@@ -111,6 +113,8 @@ interface MobileStudioChromeProps {
   onUploadBackground: () => void;
   castCount?: number;
   onToggleCast?: () => void;
+  accessoryCount?: number;
+  onToggleAccessories?: () => void;
   musicChoice: MusicChoice;
   hasCustomMusic?: boolean;
   onChangeMusic: (choice: MusicChoice) => void;
@@ -211,6 +215,8 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
   onUploadBackground,
   castCount = 1,
   onToggleCast,
+  accessoryCount = 0,
+  onToggleAccessories,
   musicChoice,
   hasCustomMusic = false,
   onChangeMusic,
@@ -495,6 +501,29 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
                     }}
                   >
                     <Users className="w-4 h-4" />
+                  </button>
+                )}
+                {onToggleAccessories && (
+                  <button
+                    type="button"
+                    data-accessory-library-toggle=""
+                    onClick={() => {
+                      setMoreOpen(false);
+                      onToggleAccessories();
+                    }}
+                    aria-label={ACCESSORY_COPY[locale].title}
+                    title={ACCESSORY_COPY[locale].title}
+                    className="md3-interactive w-8.5 h-8.5 rounded-full flex items-center justify-center cursor-pointer"
+                    style={{
+                      background: accessoryCount > 0
+                        ? 'var(--md-sys-color-primary-container)'
+                        : 'var(--md-sys-color-surface-container)',
+                      color: accessoryCount > 0
+                        ? 'var(--md-sys-color-on-primary-container)'
+                        : 'var(--md-sys-color-on-surface-variant)',
+                    }}
+                  >
+                    <Ribbon className="w-4 h-4" />
                   </button>
                 )}
                 <OptionMenu
