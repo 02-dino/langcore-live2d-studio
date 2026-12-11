@@ -26,9 +26,17 @@ export function useOnlineCount(): number | null {
 
   useEffect(() => {
     const id = getOrCreatePresenceId();
+    const HEARTBEAT_MS = 90_000;
+    const MIN_RESUME_GAP_MS = 20_000;
 
     let cancelled = false;
+    let lastBeatAt = 0;
+
     const beat = async () => {
+      if (document.hidden) return;
+      const now = Date.now();
+      if (now - lastBeatAt < MIN_RESUME_GAP_MS) return;
+      lastBeatAt = now;
       try {
         const res = await fetch('/api/presence', {
           method: 'POST',
@@ -43,11 +51,17 @@ export function useOnlineCount(): number | null {
       }
     };
 
+    const onVisibility = () => {
+      if (!document.hidden) void beat();
+    };
+
     void beat();
-    const timer = window.setInterval(() => void beat(), 20_000);
+    const timer = window.setInterval(() => void beat(), HEARTBEAT_MS);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 

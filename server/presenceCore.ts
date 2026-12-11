@@ -1,4 +1,4 @@
-export const PRESENCE_TTL_MS = 45_000;
+export const PRESENCE_TTL_MS = 180_000;
 export const MAX_PRESENCE_SESSIONS = 2_000;
 export const STAR_HISTORY_CACHE_SEC = 1_800; // 30 minutes
 const STAR_HISTORY_REPO = 'misakago/langcore-live2d-studio';

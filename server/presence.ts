@@ -27,15 +27,15 @@ const JSON_HEADERS = {
 const MAX_BODY_BYTES = 1024;
 
 export class PresenceRoom {
-  constructor(private readonly state: PresenceState) {}
+  private readonly sessions = new Map<string, number>();
+
+  constructor(_state: PresenceState) {}
 
   async fetch(request: Request): Promise<Response> {
     const contentLength = Number(request.headers.get('content-length') || '0');
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
       return Response.json({ error: 'Payload too large' }, { status: 413, headers: JSON_HEADERS });
     }
-    const stored = (await this.state.storage.get<Record<string, number>>('sessions')) ?? {};
-    const sessions = new Map(Object.entries(stored));
     let id = '';
     if (request.method === 'POST') {
       const raw = await request.text().catch(() => '');
@@ -48,8 +48,7 @@ export class PresenceRoom {
         }
       }
     }
-    const count = touchPresence(sessions, id, Date.now());
-    await this.state.storage.put('sessions', Object.fromEntries(sessions));
+    const count = touchPresence(this.sessions, id, Date.now());
     return Response.json({ count }, { headers: JSON_HEADERS });
   }
 }
@@ -57,6 +56,16 @@ export class PresenceRoom {
 async function handleStarHistory(request: Request, url: URL): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { 'cache-control': 'no-store' } });
+  }
+  const cacheStorage = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  const cacheKey = new Request(url.toString(), { method: 'GET' });
+  if (cacheStorage) {
+    const cached = await cacheStorage.match(cacheKey);
+    if (cached) {
+      return request.method === 'HEAD'
+        ? new Response(null, { status: cached.status, headers: cached.headers })
+        : cached;
+    }
   }
   const upstreamUrl = buildStarHistoryUpstreamUrl(url.searchParams.get('theme'), Date.now());
   try {
@@ -70,15 +79,19 @@ async function handleStarHistory(request: Request, url: URL): Promise<Response> 
         headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
       });
     }
+    const body = await upstream.text();
     const headers = new Headers({
       'content-type': 'image/svg+xml; charset=utf-8',
       'cache-control': `public, max-age=${STAR_HISTORY_CACHE_SEC}, s-maxage=${STAR_HISTORY_CACHE_SEC}`,
       'x-content-type-options': 'nosniff',
     });
-    return new Response(request.method === 'HEAD' ? null : upstream.body, {
-      status: 200,
-      headers,
-    });
+    const response = new Response(body, { status: 200, headers });
+    if (cacheStorage) {
+      await cacheStorage.put(cacheKey, response.clone()).catch(() => {});
+    }
+    return request.method === 'HEAD'
+      ? new Response(null, { status: 200, headers })
+      : response;
   } catch {
     return new Response('Star history fetch failed', {
       status: 502,
