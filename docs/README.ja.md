@@ -122,6 +122,10 @@
       <a href="https://x.com/yukidaruma05329/status/2131211812389757137"><img src="./workshop/yukidaruma05329.jpg" alt="龍角シスター by @yukidaruma05329" width="100%" /></a><br/>
       <sub><a href="https://x.com/yukidaruma05329/status/2131211812389757137">@yukidaruma05329</a></sub>
     </td>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV1JJCWzfEQj/"><img src="./workshop/bv1jjcwzfeqj.jpg" alt="手描き仕上げ OC by 一只星立" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1JJCWzfEQj/">一只星立</a></sub>
+    </td>
   </tr>
 </table>
 <!-- WORKSHOP_GRID_END -->

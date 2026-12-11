@@ -126,6 +126,10 @@ Characters people made with this repo. Names, sources, and thanks: **[创意工�
       <a href="https://x.com/yukidaruma05329/status/2131211812389757137"><img src="./docs/workshop/yukidaruma05329.jpg" alt="Dragon Horn Mobile by @yukidaruma05329" width="100%" /></a><br/>
       <sub><a href="https://x.com/yukidaruma05329/status/2131211812389757137">@yukidaruma05329</a></sub>
     </td>
+    <td width="20%" align="center">
+      <a href="https://www.bilibili.com/video/BV1JJCWzfEQj/"><img src="./docs/workshop/bv1jjcwzfeqj.jpg" alt="Hand-Retouched OC by 一只星立" width="100%" /></a><br/>
+      <sub><a href="https://www.bilibili.com/video/BV1JJCWzfEQj/">一只星立</a></sub>
+    </td>
   </tr>
 </table>
 <!-- WORKSHOP_GRID_END -->
