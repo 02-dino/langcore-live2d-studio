@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import {
-  CHARACTER_PACKS,
+  getAllCharacterPacks,
   resolvePackCopy,
+  subscribeCharacterPacks,
 } from '../characters/registry';
 import type { CharacterId } from '../characters/types';
 import { useI18n } from '../i18n/translations';
@@ -20,6 +21,7 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
     const { locale, t } = useI18n();
     const slot = SLOT_COPY[locale];
     const [promptOpen, setPromptOpen] = useState(false);
+    const allPacks = useSyncExternalStore(subscribeCharacterPacks, getAllCharacterPacks, getAllCharacterPacks);
 
     const handleCopySlot = async (): Promise<void> => {
       const ok = await copyAntigravityPrompt(locale);
@@ -40,7 +42,7 @@ export const CharacterSwitcher: React.FC<CharacterSwitcherProps> = React.memo(
           border: '1px solid var(--md-sys-color-outline-variant)',
         }}
       >
-        {CHARACTER_PACKS.map((pack) => {
+        {allPacks.map((pack) => {
           const active = pack.id === activeCharacterId;
           const copy = resolvePackCopy(pack, locale);
 

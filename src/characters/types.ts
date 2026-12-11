@@ -54,6 +54,14 @@ export interface CharacterPropSpec {
   readonly keywords: string;
 }
 
+export interface CharacterRemoteSource {
+  readonly repoSpec: string;
+  readonly repoUrl: string;
+  readonly author: string;
+  readonly assetBaseUrl: string;
+  readonly fallbackAssetBaseUrl?: string;
+}
+
 export interface CharacterPack {
   readonly schema: 1;
   readonly id: CharacterId;
@@ -69,6 +77,7 @@ export interface CharacterPack {
     readonly 'zh-CN': CharacterPackCopy;
     readonly en: CharacterPackCopy;
   };
+  readonly remoteSource?: CharacterRemoteSource;
 }
 
 /** Capabilities derived purely from a loaded rig's parts — never hardcoded per character. */

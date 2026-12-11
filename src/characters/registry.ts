@@ -190,16 +190,66 @@ for (const pack of visiblePacks) {
   packById.set(pack.id, pack);
 }
 
+const remotePackById = new Map<CharacterId, CharacterPack>();
+const registryListeners = new Set<() => void>();
+let cachedAllPacks: readonly CharacterPack[] = visiblePacks;
+
+function rebuildAllPacksCache(): void {
+  const remotes = Array.from(remotePackById.values()).sort(
+    (a, b) => a.order - b.order || a.id.localeCompare(b.id)
+  );
+  cachedAllPacks = [...visiblePacks, ...remotes];
+  for (const listener of registryListeners) {
+    try {
+      listener();
+    } catch {
+      // Ignore subscriber errors so registry stays consistent
+    }
+  }
+}
+
 export const CHARACTER_PACKS: readonly CharacterPack[] = visiblePacks;
 export const DEFAULT_CHARACTER_ID: CharacterId = visiblePacks[0].id;
 
+export function getAllCharacterPacks(): readonly CharacterPack[] {
+  return cachedAllPacks;
+}
+
+export function registerRemoteCharacterPacks(packs: readonly CharacterPack[]): void {
+  let changed = false;
+  for (const pack of packs) {
+    if (packById.has(pack.id)) continue; // Never shadow built-in character packs
+    remotePackById.set(pack.id, pack);
+    changed = true;
+  }
+  if (changed) rebuildAllPacksCache();
+}
+
+export function unregisterRemoteCharacterPacks(repoSpec: string): void {
+  let changed = false;
+  for (const [id, pack] of remotePackById.entries()) {
+    if (pack.remoteSource?.repoSpec === repoSpec) {
+      remotePackById.delete(id);
+      changed = true;
+    }
+  }
+  if (changed) rebuildAllPacksCache();
+}
+
+export function subscribeCharacterPacks(listener: () => void): () => void {
+  registryListeners.add(listener);
+  return () => {
+    registryListeners.delete(listener);
+  };
+}
+
 export function findCharacterPack(rawId: string | undefined): CharacterPack | undefined {
   if (!rawId) return undefined;
-  return packById.get(rawId as CharacterId);
+  return packById.get(rawId as CharacterId) ?? remotePackById.get(rawId as CharacterId);
 }
 
 export function getCharacterPack(id: CharacterId): CharacterPack {
-  const found = packById.get(id);
+  const found = packById.get(id) ?? remotePackById.get(id);
   if (!found) {
     throw new Error(`Unknown character pack id: ${id}`);
   }
@@ -207,8 +257,9 @@ export function getCharacterPack(id: CharacterId): CharacterPack {
 }
 
 export function getNextCharacterId(current: CharacterId): CharacterId {
-  const idx = visiblePacks.findIndex((p) => p.id === current);
-  return visiblePacks[(idx + 1) % visiblePacks.length].id;
+  const all = cachedAllPacks;
+  const idx = all.findIndex((p) => p.id === current);
+  return all[(idx + 1) % all.length].id;
 }
 
 export function resolvePackCopy(pack: CharacterPack, locale: PackLocale): CharacterPackCopy {

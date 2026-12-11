@@ -46,7 +46,17 @@ export class GuestActorRuntime {
     this.ready = false;
     const res = await fetch(pack.rigUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const manifest = parseRigManifest((await res.json()) as unknown, pack.id);
+    const manifest = parseRigManifest(
+      (await res.json()) as unknown,
+      pack.id,
+      pack.remoteSource
+        ? {
+            assetBaseUrl: pack.remoteSource.assetBaseUrl,
+            maxParts: 128,
+            maxCanvasDim: 4096,
+          }
+        : undefined
+    );
     if (this.disposed || seq !== this.loadSeq) return;
     await renderer.loadRig(manifest, pack.render);
     if (this.disposed || seq !== this.loadSeq) return;

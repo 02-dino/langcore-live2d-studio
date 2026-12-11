@@ -45,8 +45,10 @@ import {
   findCharacterPack,
   getCharacterPack,
   getNextCharacterId,
+  registerRemoteCharacterPacks,
   resolvePackCopy,
   resolvePropLabel,
+  unregisterRemoteCharacterPacks,
 } from './characters/registry';
 import { parseRigManifest } from './characters/parseRig';
 import { countWornOutfitAccessories, resolveOutfitAccessoryIds } from './characters/outfitAccessories';
@@ -117,10 +119,11 @@ import {
 import { GuestActorCanvas } from './stage/GuestActorCanvas';
 import type { GuestRuntimeRegistry } from './stage/guestRuntime';
 import { StageCastPanel } from './stage/StageCastPanel';
-import { AccessoryLibraryPanel } from './accessories/AccessoryLibraryPanel';
+import { addGuest } from './stage/cast';
+import { evaluateAgentKeyframes, getKeyframesDurationSec } from './engine/agentTimeline';
+import type { AgentKeyframe } from './types/agentDriver';
 import {
   ACCESSORY_REPO_STORAGE_KEY,
-  fetchGitHubAccessoryRepo,
   filterLoadableAccessories,
   parseGitHubRepoSpec,
   probeImageDimensions,
@@ -138,6 +141,22 @@ import {
   wearAccessory,
   type WornAccessory,
 } from './accessories/userAccessories';
+import { ExtensionHubPanel } from './packages/ExtensionHubPanel';
+import {
+  fetchGitHubPackage,
+  fetchSandboxPluginSource,
+  parsePackageSpecList,
+} from './packages/githubPackageRepo';
+import {
+  PACKAGE_LIMITS,
+  type DeclarativeExpressionPreset,
+  type DeclarativeMotionPreset,
+  type DeclarativeStageTheme,
+  type LoadedGitHubPackage,
+  type LoadedSandboxPlugin,
+} from './packages/packageProtocol';
+import { PluginConsentModal } from './plugins/PluginConsentModal';
+import { PluginWidgetDock, type ActiveSandboxPluginInstance } from './plugins/PluginWidgetDock';
 import { ACCESSORY_LIMITS } from './accessories/accessoryProtocol';
 import { STAGE_COPY } from './stage/stageI18n';
 import { PetBridgeSocket, fetchPetStatus, requestClosePet, requestOpenPet, requestPetCommand, UNAVAILABLE_PET_STATUS } from './bridge/petBridgeClient';
@@ -369,6 +388,8 @@ function parseInitialQuery() {
       backgroundStyle: null as RenderOptions['backgroundStyle'] | null,
       cast: null as StageCast | null,
       accessoriesRepo: null as string | null,
+      packageRepos: [] as string[],
+      rawCharParam: null as string | null,
       holoCard: false,
     };
   }
@@ -376,7 +397,8 @@ function parseInitialQuery() {
   const obsMode = sp.get('obs') === '1' || sp.get('obs') === 'true';
   const holoCard =
     !obsMode && (sp.get('card') === '1' || sp.get('card') === 'true' || sp.get('holo') === '1');
-  const matchedPack = findCharacterPack(sp.get('char') ?? undefined);
+  const rawCharParam = sp.get('char');
+  const matchedPack = findCharacterPack(rawCharParam ?? undefined);
   const charId = matchedPack ? matchedPack.id : DEFAULT_CHARACTER_ID;
   const modeRaw = sp.get('mode');
   const mode: TrackingMode =
@@ -405,6 +427,8 @@ function parseInitialQuery() {
     backgroundStyle,
     cast: decodeCast(sp.get('cast')),
     accessoriesRepo: parseGitHubRepoSpec(sp.get('accessories'))?.spec ?? null,
+    packageRepos: parsePackageSpecList(sp.get('pkg')).map((r) => r.spec),
+    rawCharParam,
     holoCard,
   };
 }
@@ -592,6 +616,21 @@ export function App() {
   const [wornAccessories, setWornAccessories] = useState<WornAccessory[]>(loadStoredWornAccessories);
   const wornAccessoriesRef = useRef(wornAccessories);
   wornAccessoriesRef.current = wornAccessories;
+  const [loadedPackages, setLoadedPackages] = useState<LoadedGitHubPackage[]>([]);
+  const [loadingPackage, setLoadingPackage] = useState(false);
+  const [packageError, setPackageError] = useState<string | null>(null);
+  const [activeStageTheme, setActiveStageTheme] = useState<DeclarativeStageTheme | null>(null);
+  const [activeMotionKey, setActiveMotionKey] = useState<string | null>(null);
+  const activePluginMotionRef = useRef<{
+    key: string;
+    keyframes: AgentKeyframe[];
+    durationSec: number;
+    loop: boolean;
+    elapsed: number;
+  } | null>(null);
+  const sandboxParamOverridesRef = useRef<Map<string, Partial<Record<ParamId, number>>>>(new Map());
+  const [pendingConsentPlugin, setPendingConsentPlugin] = useState<LoadedSandboxPlugin | null>(null);
+  const [activeSandboxPlugins, setActiveSandboxPlugins] = useState<ActiveSandboxPluginInstance[]>([]);
   /** The rig exactly as authored; `manifest` is this plus the user's worn accessories. */
   const baseManifestRef = useRef<RigManifest | null>(null);
   const manifestRef = useRef(manifest);
@@ -1102,7 +1141,14 @@ export function App() {
         const res = await fetch(pack.rigUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rawJson: unknown = await res.json();
-        const baseData = parseRigManifest(rawJson, pack.id);
+        const remoteOpts = pack.remoteSource
+          ? {
+              assetBaseUrl: pack.remoteSource.assetBaseUrl,
+              maxParts: PACKAGE_LIMITS.maxRemoteRigParts,
+              maxCanvasDim: PACKAGE_LIMITS.maxRemoteCanvasDim,
+            }
+          : undefined;
+        let baseData = parseRigManifest(rawJson, pack.id, remoteOpts);
         // A deleted / hidden community accessory must never take the whole character down with it.
         const wantedAccessories = wornAccessoriesRef.current;
         const wearable = await filterLoadableAccessories(wantedAccessories);
@@ -1113,7 +1159,7 @@ export function App() {
           setWornAccessories((prev) => prev.filter((w) => !dropped.has(w.key)));
           showToast(accessoryCopyRef.current.expired);
         }
-        const data = augmentRigManifest(baseData, wearable);
+        let data = augmentRigManifest(baseData, wearable);
 
         const initialParts: Record<string, { visible: boolean; opacity: number }> = {};
         for (const p of data.parts) {
@@ -1128,7 +1174,22 @@ export function App() {
         }
 
         if (rendererRef.current) {
-          await rendererRef.current.loadRig(data, pack.render);
+          try {
+            await rendererRef.current.loadRig(data, pack.render);
+          } catch (loadErr) {
+            // Fallback from jsDelivr to raw.githubusercontent.com for newly pushed remote commits
+            if (pack.remoteSource?.fallbackAssetBaseUrl) {
+              baseData = parseRigManifest(rawJson, pack.id, {
+                assetBaseUrl: pack.remoteSource.fallbackAssetBaseUrl,
+                maxParts: PACKAGE_LIMITS.maxRemoteRigParts,
+                maxCanvasDim: PACKAGE_LIMITS.maxRemoteCanvasDim,
+              });
+              data = augmentRigManifest(baseData, wearable);
+              await rendererRef.current.loadRig(data, pack.render);
+            } else {
+              throw loadErr;
+            }
+          }
           if (cancelled) return;
           rendererRef.current.updatePartState(initialParts);
           applyAccessoryGeometry(rendererRef.current, baseData, wearable);
@@ -1224,55 +1285,122 @@ export function App() {
     }
   }, [isObsMode, rendererRef, wornAccessories]);
 
-  // Auto-load & wear custom accessories when `?accessories=owner/repo` is supplied in the URL.
-  useEffect(() => {
-    const queryRepo = initialQueryRef.current.accessoriesRepo;
-    if (!queryRepo) return;
-    let cancelled = false;
-    const ctrl = new AbortController();
-    (async () => {
+  const loadGitHubPackageRepo = useCallback(
+    async (rawSpec: string, opts?: { autoWear?: boolean; autoSelectCharacter?: boolean }) => {
+      setLoadingPackage(true);
+      setPackageError(null);
       try {
-        const loaded = await fetchGitHubAccessoryRepo(queryRepo, ctrl.signal);
-        if (cancelled || loaded.items.length === 0) return;
-        const resolved: WornAccessory[] = [];
-        for (const item of loaded.items.slice(0, MAX_WORN_ACCESSORIES)) {
-          try {
-            const { width, height } = await probeImageDimensions(item.src);
-            if (cancelled) return;
-            resolved.push({
-              key: item.key,
-              libraryId: null,
-              name: resolveRepoAccessoryName(item, locale),
-              anchor: item.anchor,
-              placement: item.placement,
-              src: item.src,
-              width: Math.min(width, ACCESSORY_LIMITS.maxDimension),
-              height: Math.min(height, ACCESSORY_LIMITS.maxDimension),
-            });
-          } catch {
-            // Skip unreachable individual PNG
+        const pkg = await fetchGitHubPackage(rawSpec);
+        if (pkg.characters.length > 0) {
+          registerRemoteCharacterPacks(pkg.characters);
+          if (opts?.autoSelectCharacter) {
+            const rawChar = initialQueryRef.current.rawCharParam;
+            const matched =
+              (rawChar && pkg.characters.find((c) => c.id === rawChar || c.id.endsWith(`:${rawChar}`))) ||
+              (!rawChar ? pkg.characters[0] : null);
+            if (matched) {
+              setTargetCharacterId(matched.id);
+            }
           }
         }
-        if (cancelled || resolved.length === 0) return;
-        setWornAccessories((prev) => {
-          let next = prev;
-          for (const acc of resolved) {
-            next = wearAccessory(next, acc) ?? next;
-          }
-          return next;
+        setLoadedPackages((prev) => {
+          const filtered = prev.filter((p) => p.repo.spec !== pkg.repo.spec);
+          return [...filtered, pkg].slice(-PACKAGE_LIMITS.maxRepos);
         });
-        showToast(accessoryCopyRef.current.repoLoaded.replace('{count}', String(resolved.length)));
+        setActiveAccessoryRepo(pkg.repo.spec);
+
+        if (opts?.autoWear && pkg.accessories.length > 0) {
+          const resolved: WornAccessory[] = [];
+          for (const item of pkg.accessories.slice(0, MAX_WORN_ACCESSORIES)) {
+            try {
+              const { width, height } = await probeImageDimensions(item.src);
+              resolved.push({
+                key: item.key,
+                libraryId: null,
+                name: resolveRepoAccessoryName(item, locale),
+                anchor: item.anchor,
+                placement: item.placement,
+                src: item.src,
+                width: Math.min(width, ACCESSORY_LIMITS.maxDimension),
+                height: Math.min(height, ACCESSORY_LIMITS.maxDimension),
+              });
+            } catch {
+              // Skip unreachable individual PNG
+            }
+          }
+          if (resolved.length > 0) {
+            setWornAccessories((prev) => {
+              let next = prev;
+              for (const acc of resolved) {
+                next = wearAccessory(next, acc) ?? next;
+              }
+              return next;
+            });
+          }
+        }
+        showToast(`${pkg.name} (${pkg.repo.spec})`);
       } catch (err) {
-        if (cancelled || ctrl.signal.aborted) return;
         const msg = err instanceof Error ? err.message : String(err);
-        showToast(accessoryCopyRef.current.repoLoadFailed.replace('{msg}', msg));
+        setPackageError(msg);
+        showToast(msg);
+      } finally {
+        setLoadingPackage(false);
+      }
+    },
+    [initialQueryRef, locale, showToast]
+  );
+
+  const handleUnloadPackageRepo = useCallback(
+    (repoSpec: string) => {
+      unregisterRemoteCharacterPacks(repoSpec);
+      setLoadedPackages((prev) => prev.filter((p) => p.repo.spec !== repoSpec));
+      setActiveSandboxPlugins((prev) => {
+        const kept: ActiveSandboxPluginInstance[] = [];
+        for (const inst of prev) {
+          if (inst.plugin.repoSpec === repoSpec) {
+            sandboxParamOverridesRef.current.delete(inst.plugin.key);
+          } else {
+            kept.push(inst);
+          }
+        }
+        return kept;
+      });
+      setActiveStageTheme((prev) => (prev?.repoSpec === repoSpec ? null : prev));
+      if (activePluginMotionRef.current?.key.startsWith(`${repoSpec}:`)) {
+        activePluginMotionRef.current = null;
+        setActiveMotionKey(null);
+      }
+      if (targetCharacterId.startsWith(`gh:${repoSpec}:`)) {
+        setTargetCharacterId(DEFAULT_CHARACTER_ID);
+      }
+    },
+    [targetCharacterId]
+  );
+
+  // Auto-load GitHub packages from `?pkg=owner/repo` and legacy `?accessories=owner/repo`
+  useEffect(() => {
+    const specs: string[] = [];
+    for (const s of initialQueryRef.current.packageRepos) {
+      if (!specs.includes(s)) specs.push(s);
+    }
+    const legacyAcc = initialQueryRef.current.accessoriesRepo;
+    if (legacyAcc && !specs.includes(legacyAcc)) specs.push(legacyAcc);
+    if (specs.length === 0) return;
+
+    let cancelled = false;
+    (async () => {
+      for (let i = 0; i < specs.length; i++) {
+        if (cancelled) return;
+        await loadGitHubPackageRepo(specs[i], {
+          autoWear: true,
+          autoSelectCharacter: i === 0,
+        });
       }
     })();
     return () => {
       cancelled = true;
-      ctrl.abort();
     };
-  }, [initialQueryRef, locale, showToast]);
+  }, [initialQueryRef, loadGitHubPackageRepo]);
 
   // The OBS / stream window mirrors what the studio tab is wearing.
   useEffect(() => {
@@ -1581,6 +1709,32 @@ export function App() {
       if (!isPetOpen && agentDriverRef.current?.sample(working, dt)) {
         if (agentDriverRef.current.isControllingEyes()) {
           allowAutoBlink = false;
+        }
+      }
+
+      // Active declarative / sandbox plugin motion timeline
+      const pluginMotion = activePluginMotionRef.current;
+      if (!isPetOpen && pluginMotion) {
+        pluginMotion.elapsed += dt;
+        const tSample = pluginMotion.loop
+          ? pluginMotion.elapsed % Math.max(0.05, pluginMotion.durationSec)
+          : pluginMotion.elapsed;
+        const sampled = evaluateAgentKeyframes(pluginMotion.keyframes, tSample);
+        for (const [k, v] of Object.entries(sampled)) {
+          if (typeof v === 'number') working[k as ParamId] = v;
+        }
+        if (!pluginMotion.loop && pluginMotion.elapsed >= pluginMotion.durationSec) {
+          activePluginMotionRef.current = null;
+          setActiveMotionKey(null);
+        }
+      }
+
+      // Active approved sandbox plugin parameter overrides (bounded & auto-cleared on stop)
+      if (!isPetOpen && sandboxParamOverridesRef.current.size > 0) {
+        for (const patch of sandboxParamOverridesRef.current.values()) {
+          for (const [k, v] of Object.entries(patch)) {
+            if (typeof v === 'number') working[k as ParamId] = v;
+          }
         }
       }
 
@@ -2554,7 +2708,11 @@ export function App() {
       url.searchParams.set('bg', renderOptions.backgroundStyle);
     }
     if (stageCast.guests.length > 0) url.searchParams.set('cast', encodeCast(stageCast));
-    if (activeAccessoryRepo) url.searchParams.set('accessories', activeAccessoryRepo);
+    if (loadedPackages.length > 0) {
+      url.searchParams.set('pkg', loadedPackages.map((p) => p.repo.spec).join(','));
+    } else if (activeAccessoryRepo) {
+      url.searchParams.set('accessories', activeAccessoryRepo);
+    }
     if (holoCardOpen) {
       url.searchParams.set('card', '1');
     }
@@ -3214,27 +3372,39 @@ export function App() {
 
   const stageBgClass = isObsMode
     ? ''
-    : renderOptions.backgroundStyle === 'transparent'
-      ? 'checker-backdrop'
-      : renderOptions.backgroundStyle === 'studio'
-        ? 'studio-stage-grid'
-        : '';
+    : activeStageTheme
+      ? ''
+      : renderOptions.backgroundStyle === 'transparent'
+        ? 'checker-backdrop'
+        : renderOptions.backgroundStyle === 'studio'
+          ? 'studio-stage-grid'
+          : '';
 
   const stageBgStyle: React.CSSProperties = isObsMode
     ? { background: 'transparent' }
-    : customBackgroundUrl
+    : activeStageTheme?.backgroundImageUrl
       ? {
           backgroundColor: '#10141c',
-          backgroundImage: `url("${customBackgroundUrl}")`,
+          backgroundImage: `url("${activeStageTheme.backgroundImageUrl}")`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
         }
-    : renderOptions.backgroundStyle === 'dark'
-      ? { background: 'radial-gradient(circle at 50% 40%, #17223a 0%, #090d16 100%)' }
-      : renderOptions.backgroundStyle === 'chroma'
-        ? { background: '#00b140' }
-        : {};
+      : activeStageTheme?.backgroundCss
+        ? { background: activeStageTheme.backgroundCss }
+        : customBackgroundUrl
+          ? {
+              backgroundColor: '#10141c',
+              backgroundImage: `url("${customBackgroundUrl}")`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }
+          : renderOptions.backgroundStyle === 'dark'
+            ? { background: 'radial-gradient(circle at 50% 40%, #17223a 0%, #090d16 100%)' }
+            : renderOptions.backgroundStyle === 'chroma'
+              ? { background: '#00b140' }
+              : {};
 
   const miniStageAvailable = shouldShowMiniStageButton({
     petBridgeAvailable: petStatus.available,
@@ -4007,15 +4177,120 @@ export function App() {
       )}
 
       {!isObsMode && !chromeHidden && !petStatus.open && !holoCardOpen && (
-        <AccessoryLibraryPanel
+        <ExtensionHubPanel
           open={accessoryPanelOpen}
           onClose={handleCloseAccessoryPanel}
           isMobile={isMobile}
+          packages={loadedPackages}
+          loadingRepo={loadingPackage}
+          repoError={packageError}
+          onLoadRepo={(spec) => loadGitHubPackageRepo(spec, { autoWear: false, autoSelectCharacter: false })}
+          onUnloadRepo={handleUnloadPackageRepo}
+          activeCharacterId={targetCharacterId}
+          onSelectCharacter={(id) => setTargetCharacterId(id)}
+          onAddCharacterToStage={(id) => {
+            setStageCast((prev) => addGuest(prev, id));
+            setCastPanelOpen(true);
+          }}
           worn={wornAccessories}
           onChangeWorn={handleChangeWornAccessories}
-          activeRepoSpec={activeAccessoryRepo}
-          onChangeActiveRepoSpec={setActiveAccessoryRepo}
-          onToast={showToast}
+          activeMotionKey={activeMotionKey}
+          onPlayMotion={(motion: DeclarativeMotionPreset) => {
+            activePluginMotionRef.current = {
+              key: motion.key,
+              keyframes: motion.keyframes,
+              durationSec: motion.durationSec,
+              loop: motion.loop,
+              elapsed: 0,
+            };
+            setActiveMotionKey(motion.key);
+          }}
+          onStopMotion={() => {
+            activePluginMotionRef.current = null;
+            setActiveMotionKey(null);
+          }}
+          onTriggerDeclarativeExpression={(expr: DeclarativeExpressionPreset) => {
+            targetExprRef.current = { ...expr.params };
+            setActiveExpressionId(expr.id);
+          }}
+          activeThemeKey={activeStageTheme?.key ?? null}
+          onApplyStageTheme={setActiveStageTheme}
+          runningSandboxKeys={new Set(activeSandboxPlugins.map((i) => i.plugin.key))}
+          onRequestRunSandbox={(plugin) => setPendingConsentPlugin(plugin)}
+          onStopSandbox={(pluginKey) => {
+            sandboxParamOverridesRef.current.delete(pluginKey);
+            setActiveSandboxPlugins((prev) => prev.filter((i) => i.plugin.key !== pluginKey));
+          }}
+          onNotify={showToast}
+        />
+      )}
+
+      <PluginConsentModal
+        plugin={pendingConsentPlugin}
+        onCancel={() => setPendingConsentPlugin(null)}
+        onApprove={(plugin) => {
+          setPendingConsentPlugin(null);
+          void fetchSandboxPluginSource(plugin)
+            .then((sourceCode) => {
+              setActiveSandboxPlugins((prev) => [
+                ...prev.filter((i) => i.plugin.key !== plugin.key),
+                { plugin, sourceCode },
+              ]);
+            })
+            .catch((err) => {
+              showToast(err instanceof Error ? err.message : String(err));
+            });
+        }}
+      />
+
+      {!isObsMode && !petStatus.open && !holoCardOpen && (
+        <PluginWidgetDock
+          instances={activeSandboxPlugins}
+          themeMode={theme}
+          isMobile={isMobile}
+          handlers={{
+            getParams: () => ({ ...liveParamsRef.current }),
+            setParams: (pluginKey, patch) => {
+              const prev = sandboxParamOverridesRef.current.get(pluginKey) ?? {};
+              sandboxParamOverridesRef.current.set(pluginKey, { ...prev, ...patch });
+            },
+            clearParams: (pluginKey) => {
+              sandboxParamOverridesRef.current.delete(pluginKey);
+            },
+            triggerExpression: (exprId) => {
+              const builtIn = EXPRESSION_PRESETS.find((e) => e.id === exprId);
+              if (builtIn) {
+                handleSelectExpression(builtIn.id);
+                return true;
+              }
+              for (const pkg of loadedPackages) {
+                for (const pl of pkg.plugins) {
+                  if (pl.kind !== 'declarative') continue;
+                  const found = pl.expressions.find((e) => e.id === exprId);
+                  if (found) {
+                    targetExprRef.current = { ...found.params };
+                    setActiveExpressionId(found.id);
+                    return true;
+                  }
+                }
+              }
+              return false;
+            },
+            playTimeline: (pluginKey, keyframes, loop) => {
+              activePluginMotionRef.current = {
+                key: `${pluginKey}:rpc`,
+                keyframes,
+                durationSec: Math.max(0.2, getKeyframesDurationSec(keyframes)),
+                loop,
+                elapsed: 0,
+              };
+              setActiveMotionKey(`${pluginKey}:rpc`);
+            },
+          }}
+          onStopPlugin={(pluginKey) => {
+            sandboxParamOverridesRef.current.delete(pluginKey);
+            setActiveSandboxPlugins((prev) => prev.filter((i) => i.plugin.key !== pluginKey));
+          }}
         />
       )}
 

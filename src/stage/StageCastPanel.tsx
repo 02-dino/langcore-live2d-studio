@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import {
   AlignHorizontalSpaceAround,
   BringToFront,
@@ -11,7 +11,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { CHARACTER_PACKS, getCharacterPack, resolvePackCopy } from '../characters/registry';
+import {
+  getAllCharacterPacks,
+  getCharacterPack,
+  resolvePackCopy,
+  subscribeCharacterPacks,
+} from '../characters/registry';
 import type { CharacterId } from '../characters/types';
 import { StudioSlider } from '../components/StudioSlider';
 import { useI18n } from '../i18n/translations';
@@ -76,6 +81,7 @@ export const StageCastPanel: React.FC<StageCastPanelProps> = React.memo(
   ({ open, onClose, cast, mainCharacterId, onChangeCast, isMobile }) => {
     const { locale } = useI18n();
     const copy = STAGE_COPY[locale];
+    const allPacks = useSyncExternalStore(subscribeCharacterPacks, getAllCharacterPacks, getAllCharacterPacks);
     if (!open) return null;
 
     const hasGuests = cast.guests.length > 0;
@@ -267,7 +273,7 @@ export const StageCastPanel: React.FC<StageCastPanelProps> = React.memo(
               {canAdd ? copy.add : copy.castFull.replace('{n}', String(MAX_GUESTS + 1))}
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {CHARACTER_PACKS.map((pack) => (
+              {allPacks.map((pack) => (
                 <button
                   key={pack.id}
                   type="button"

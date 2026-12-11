@@ -146,12 +146,63 @@ export function deriveRigCapabilities(
   };
 }
 
+export interface ParseRigOptions {
+  /** When loading a remote GitHub character rig, resolves relative part paths against this HTTPS CDN base URL. */
+  assetBaseUrl?: string;
+  /** Maximum number of parts allowed (guards client GPU memory for untrusted remote rigs). */
+  maxParts?: number;
+  /** Maximum canvas width/height allowed. */
+  maxCanvasDim?: number;
+}
+
+const REMOTE_SAFE_PART_PATH_RE = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*\.(?:png|webp)$/i;
+
+function resolveRemotePartSrc(rawSrc: string, assetBaseUrl: string): string {
+  const trimmed = rawSrc.trim();
+  if (trimmed.includes('..') || trimmed.includes('\\')) {
+    throw new Error(`Unsafe remote part path: "${rawSrc}"`);
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new Error(`Invalid remote part URL: "${rawSrc}"`);
+    }
+    const allowedHost =
+      parsed.hostname === 'raw.githubusercontent.com' ||
+      (parsed.hostname === 'cdn.jsdelivr.net' && parsed.pathname.startsWith('/gh/'));
+    if (parsed.protocol !== 'https:' || !allowedHost || !/\.(?:png|webp)$/i.test(parsed.pathname)) {
+      throw new Error(`Disallowed remote part URL: "${rawSrc}"`);
+    }
+    return trimmed;
+  }
+
+  let rel = trimmed.replace(/^\.\//, '');
+  if (rel.startsWith('/')) {
+    throw new Error(`Absolute path not allowed in remote rig: "${rawSrc}"`);
+  }
+  // Support rigs copied from local `./model/parts/...` or `./characters/<id>/parts/...`
+  const partsIdx = rel.indexOf('parts/');
+  if (partsIdx > 0 && !rel.startsWith('parts/')) {
+    rel = rel.slice(partsIdx);
+  }
+  if (!REMOTE_SAFE_PART_PATH_RE.test(rel)) {
+    throw new Error(`Invalid remote part asset path: "${rawSrc}"`);
+  }
+  return `${assetBaseUrl.replace(/\/+$/, '')}/${rel}`;
+}
+
 /**
  * Boundary parser for external rig.json payloads.
  * Accepts schema:2 (explicit pixel coordinates) and transparently normalizes legacy schema:1 rigs
  * so internal engine code never guesses pixel vs normalized units.
  */
-export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigManifest {
+export function parseRigManifest(
+  raw: unknown,
+  packId: CharacterId,
+  options?: ParseRigOptions
+): ParsedRigManifest {
   if (!isRecord(raw)) {
     throw new Error('rig.json root must be an object');
   }
@@ -164,6 +215,9 @@ export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigMa
 
   if (canvasWidth <= 0 || canvasHeight <= 0) {
     throw new Error('rig.json canvas dimensions must be positive');
+  }
+  if (options?.maxCanvasDim && (canvasWidth > options.maxCanvasDim || canvasHeight > options.maxCanvasDim)) {
+    throw new Error(`rig.json canvas dimensions exceed limit (${options.maxCanvasDim}px)`);
   }
 
   const rawHead = asPair(raw.headPivot, 'headPivot');
@@ -191,6 +245,9 @@ export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigMa
   if (!Array.isArray(raw.parts) || raw.parts.length === 0) {
     throw new Error('rig.json must include a non-empty parts array');
   }
+  if (options?.maxParts && raw.parts.length > options.maxParts) {
+    throw new Error(`rig.json parts count (${raw.parts.length}) exceeds limit (${options.maxParts})`);
+  }
 
   const legacyLocalPivots =
     schema === 1 && (rawHead[0] > 1.5 || rawHead[1] > 1.5);
@@ -210,7 +267,10 @@ export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigMa
     const rawPivot = asPair(entry.pivot, `parts[${idx}].pivot`);
     const meshCols = Math.max(1, Math.round(asNumber(entry.meshCols, `parts[${idx}].meshCols`)));
     const meshRows = Math.max(1, Math.round(asNumber(entry.meshRows, `parts[${idx}].meshRows`)));
-    const src = asString(entry.src, `parts[${idx}].src`);
+    const rawPartSrc = asString(entry.src, `parts[${idx}].src`);
+    const src = options?.assetBaseUrl
+      ? resolveRemotePartSrc(rawPartSrc, options.assetBaseUrl)
+      : rawPartSrc;
 
     if (!isRecord(entry.bounds)) {
       throw new Error(`Invalid bounds on part "${id}"`);
