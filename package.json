@@ -10,6 +10,7 @@
     "check:packs": "node scripts/check-character-decoupling.mjs",
     "preview": "vite preview --config config/vite.config.ts",
     "deploy": "wrangler deploy --config config/wrangler.jsonc",
+    "test": "npm run test:pet",
     "test:pet": "node --test tests/*.test.mjs"
   },
   "dependencies": {
