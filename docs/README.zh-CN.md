@@ -49,9 +49,16 @@
 - **X（Twitter）展示推文**：https://x.com/misakagogogo/status/2130546112713179347
 - **QQ 群**：点击链接加入群聊【langcore-live2d-studio交流群】：https://qm.qq.com/q/y1q9qcWsQa （群号 1137322972）
 - **Discord**：https://discord.gg/8xuhXXWG8
+- **语核科技官方公众号专访**：[48h 内全网数百万次围观，GitHub拿下 2k+ Stars！做出语核酱的大佬，竟然是我的同事？](https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA)
 - **zwil Pan 的技术解读**：https://x.com/myzwilpan/status/2130981360412291566
 - **关于语核科技 / Noumi**：角色形象基于**语核科技（LangCore）**品牌形象「语核酱」创作，欢迎访问 [语核科技官网 (langcore.cn)](https://langcore.cn/?s=misaka&utm_source=github&utm_medium=readme) 或海外站 [Noumi (noumi.ai)](https://noumi.ai/?s=misaka&utm_source=github&utm_medium=readme) 了解背后的 AI 产品生态。
 - **新角色拆件 1 分钟避坑速查**：遇到 503 限额、绿衣抠图或眼部残线？先看 [FAQ_REMAKE.md](./FAQ_REMAKE.md)。
+
+<p align="center">
+  <a href="https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA">
+    <img src="./wechat-feature.jpg" alt="语核科技官方公众号专访：48h 内全网数百万次围观，GitHub拿下 2k+ Stars！做出语核酱的大佬，竟然是我的同事？" width="460" />
+  </a>
+</p>
 
 <p align="center">
   <a href="https://qm.qq.com/q/y1q9qcWsQa">
@@ -266,6 +273,7 @@ npm run deploy
 ## 相关链接
 
 - **语核科技官网**：https://langcore.cn/?s=misaka&utm_source=github&utm_medium=readme
+- **语核科技官方公众号专访**：https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA
 - **Noumi（海外站）**：https://noumi.ai/?s=misaka&utm_source=github&utm_medium=readme
 - **在线体验**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **讨论区**：https://github.com/Misakago/langcore-live2d-studio/discussions

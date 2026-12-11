@@ -49,9 +49,16 @@ A zero-SDK, browser-native WebGL2 Live2D Studio featuring **LangCore (语核酱)
 - **Showcase on X (Twitter)**: https://x.com/misakagogogo/status/2130546112713179347
 - **QQ group**: Join [langcore-live2d-studio交流群](https://qm.qq.com/q/y1q9qcWsQa) (1137322972).
 - **Discord**: https://discord.gg/8xuhXXWG8
+- **Official WeChat Feature (语核科技公众号专访)**: [48h 内全网数百万次围观，GitHub拿下 2k+ Stars！做出语核酱的大佬，竟然是我的同事？](https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA)
 - **Technical walkthrough by zwil Pan**: https://x.com/myzwilpan/status/2130981360412291566
 - **About LangCore / Noumi**: Inspired by the mascot of **LangCore Tech (语核科技)** — visit [langcore.cn](https://langcore.cn/?s=misaka&utm_source=github&utm_medium=readme) (China) or [noumi.ai](https://noumi.ai/?s=misaka&utm_source=github&utm_medium=readme) (Global) to explore the AI ecosystem behind her.
 - **Remake Quick FAQ**: Stuck on 503 quota, green-outfit matting, or eye artifacts? Read [docs/FAQ_REMAKE.md](./docs/FAQ_REMAKE.md).
+
+<p align="center">
+  <a href="https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA">
+    <img src="./docs/wechat-feature.jpg" alt="语核科技官方公众号专访：48h 内全网数百万次围观，GitHub拿下 2k+ Stars！做出语核酱的大佬，竟然是我的同事？" width="460" />
+  </a>
+</p>
 
 <p align="center">
   <a href="https://qm.qq.com/q/y1q9qcWsQa">
@@ -279,6 +286,7 @@ Huge thanks to the community contributors shipping features, fixes, and docs to 
 ## Links & Support
 
 - **LangCore Tech (语核科技官网)**: https://langcore.cn/?s=misaka&utm_source=github&utm_medium=readme
+- **Official WeChat Feature (语核科技公众号专访)**: https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA
 - **Noumi (Global)**: https://noumi.ai/?s=misaka&utm_source=github&utm_medium=readme
 - **Live Studio**: https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Discussions**: https://github.com/Misakago/langcore-live2d-studio/discussions

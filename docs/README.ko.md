@@ -207,6 +207,7 @@ GitHub **Release** 게시 시 `.github/workflows/deploy.yml`이 자동 배포한
 ## 관련 링크
 
 - **어핵과기 (LangCore Tech 공식 사이트)**: https://langcore.cn/?s=misaka
+- **어핵과기 공식 WeChat 인터뷰 기사**: https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA
 - **Noumi (글로벌)**: https://noumi.ai/?s=misaka
 - **라이브 스튜디오**: https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Discussions**: https://github.com/Misakago/langcore-live2d-studio/discussions

@@ -207,6 +207,7 @@ GitHub **Release** 公開時も `.github/workflows/deploy.yml` が自動デプ�
 ## 関連リンク
 
 - **語核科技（LangCore Tech）公式サイト**：https://langcore.cn/?s=misaka
+- **語核科技 公式 WeChat 特集記事**：https://mp.weixin.qq.com/s/B-A4C9KAOdot0ZRJD1IBAA
 - **Noumi（グローバル）**：https://noumi.ai/?s=misaka
 - **オンラインデモ**：https://langcore-live2d-studio.togetherconsider.workers.dev
 - **Discussions**：https://github.com/Misakago/langcore-live2d-studio/discussions
