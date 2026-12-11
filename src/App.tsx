@@ -10,6 +10,7 @@ import {
   Redo2,
   RotateCcw,
   Sparkles,
+  SquareDashedMousePointer,
   Undo2,
   Unlock,
   ZoomIn,
@@ -65,6 +66,7 @@ import { MobileStudioChrome, type MobileSheetId } from './components/MobileStudi
 import { WorkshopShelf } from './components/WorkshopShelf';
 import { CommandPalette } from './components/CommandPalette';
 import { ShortcutHelpModal } from './components/ShortcutHelpModal';
+import { REGION_FEEDBACK_COPY, RegionFeedback } from './components/RegionFeedback';
 import { StudioTour, TOUR_DONE_KEY } from './components/StudioTour';
 import { filterParamDefinitionsForCapabilities } from './components/studioPanelModel';
 import { useStudioExtras } from './components/studioI18nExtras';
@@ -228,6 +230,63 @@ function clonePartStates(
   return out;
 }
 
+const MIN_ZOOM = 0.55;
+// No practical ceiling: 50x is only a guard against runaway wheel input and float precision loss.
+const MAX_ZOOM = 50;
+const ZOOM_BUTTON_STEP = 1.15;
+
+// Pan lives in clip space while the model spans roughly +-zoom there, so the
+// reachable range has to grow with zoom or the edges (face, feet) can never be
+// dragged to the middle of the stage once zoomed in.
+function panLimitFor(zoom: number): number {
+  return Math.max(0.85, zoom);
+}
+
+function clampPan(value: number, zoom: number): number {
+  const limit = panLimitFor(zoom);
+  return Math.max(-limit, Math.min(limit, value));
+}
+
+function clampZoom(zoom: number): number {
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
+}
+
+// Zoom around the stage center: whatever sits in the middle stays there.
+function zoomView<T extends { zoom: number; panX: number; panY: number }>(prev: T, rawZoom: number): T {
+  const zoom = clampZoom(rawZoom);
+  const k = zoom / prev.zoom;
+  return {
+    ...prev,
+    zoom,
+    panX: clampPan(prev.panX * k, zoom),
+    panY: clampPan(prev.panY * k, zoom),
+  };
+}
+
+// Zoom around a point given in clip space (-1..1, y up): the model point under it stays under it.
+function zoomViewAt<T extends { zoom: number; panX: number; panY: number }>(
+  prev: T,
+  rawZoom: number,
+  focusX: number,
+  focusY: number
+): T {
+  const zoom = clampZoom(rawZoom);
+  const k = zoom / prev.zoom;
+  return {
+    ...prev,
+    zoom,
+    panX: clampPan(focusX - (focusX - prev.panX) * k, zoom),
+    panY: clampPan(focusY - (focusY - prev.panY) * k, zoom),
+  };
+}
+
+// Client pixels -> clip space of the stage canvas.
+function clientToClip(el: Element | null, clientX: number, clientY: number): [number, number] {
+  const r = el?.getBoundingClientRect();
+  if (!r || r.width <= 0 || r.height <= 0) return [0, 0];
+  return [((clientX - r.left) / r.width) * 2 - 1, -(((clientY - r.top) / r.height) * 2 - 1)];
+}
+
 function parseInitialQuery() {
   if (typeof window === 'undefined') {
     return {
@@ -266,9 +325,9 @@ function parseInitialQuery() {
     charId,
     mode,
     source,
-    zoom: Number.isFinite(z) ? Math.max(0.55, Math.min(2.6, z)) : null,
-    panX: Number.isFinite(px) ? Math.max(-0.8, Math.min(0.8, px)) : null,
-    panY: Number.isFinite(py) ? Math.max(-0.8, Math.min(0.8, py)) : null,
+    zoom: Number.isFinite(z) ? clampZoom(z) : null,
+    panX: Number.isFinite(px) ? clampPan(px, Number.isFinite(z) ? clampZoom(z) : 1) : null,
+    panY: Number.isFinite(py) ? clampPan(py, Number.isFinite(z) ? clampZoom(z) : 1) : null,
     backgroundStyle,
   };
 }
@@ -396,6 +455,10 @@ export function App() {
   const miniStageCleanupRef = useRef<(() => void) | null>(null);
 
   const rendererRef = useRef<Live2DWebGLRenderer | null>(null);
+  const [regionFeedbackOpen, setRegionFeedbackOpen] = useState(false);
+  const closeRegionFeedback = useCallback(() => setRegionFeedbackOpen(false), []);
+  const regionFeedbackOpenRef = useRef(false);
+  const [regionFeedbackCount, setRegionFeedbackCount] = useState(0);
   const physicsRef = useLazyRef(() => new Live2DPhysicsEngine());
   const trackerRef = useLazyRef(() => new WebcamFaceTracker());
   const iphoneTrackerRef = useLazyRef(() => new IPhoneVtsTracker());
@@ -410,6 +473,11 @@ export function App() {
   const targetExprRef = useRef<Partial<ParamValues> | null>(null);
   const liveParamsRef = useLazyRef(createDefaultParams);
   const cursorTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  useEffect(() => {
+    regionFeedbackOpenRef.current = regionFeedbackOpen;
+    // Face front while annotating, so the box lines up with the parts' rest positions.
+    if (regionFeedbackOpen) cursorTargetRef.current = { x: 0, y: 0 };
+  }, [regionFeedbackOpen]);
   const cursorSmoothRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const isDraggingRef = useRef(false);
   const dragStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
@@ -839,6 +907,8 @@ export function App() {
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
+      // While a feedback box is being drawn the model must hold still under it.
+      if (regionFeedbackOpenRef.current) return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = -((e.clientY / window.innerHeight) * 2 - 1);
       cursorTargetRef.current = {
@@ -2130,10 +2200,8 @@ export function App() {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.07 : 0.93;
-      setRenderOptions((prev) => ({
-        ...prev,
-        zoom: Math.max(0.55, Math.min(2.6, prev.zoom * factor)),
-      }));
+      const [fx, fy] = clientToClip(canvasRef.current ?? stage, e.clientX, e.clientY);
+      setRenderOptions((prev) => zoomViewAt(prev, prev.zoom * factor, fx, fy));
     };
     stage.addEventListener('wheel', onWheel, { passive: false });
     return () => stage.removeEventListener('wheel', onWheel);
@@ -2157,8 +2225,8 @@ export function App() {
     const dy = -((e.clientY - dragStartRef.current.y) / window.innerHeight) * 2;
     setRenderOptions((prev) => ({
       ...prev,
-      panX: Math.max(-0.8, Math.min(0.8, dragStartRef.current.panX + dx)),
-      panY: Math.max(-0.8, Math.min(0.8, dragStartRef.current.panY + dy)),
+      panX: clampPan(dragStartRef.current.panX + dx, prev.zoom),
+      panY: clampPan(dragStartRef.current.panY + dy, prev.zoom),
     }));
   };
 
@@ -2228,8 +2296,8 @@ export function App() {
         const dy = -((touch.clientY - g.startY) / window.innerHeight) * 2;
         setRenderOptions((prev) => ({
           ...prev,
-          panX: Math.max(-0.85, Math.min(0.85, g.startPanX + dx)),
-          panY: Math.max(-0.85, Math.min(0.85, g.startPanY + dy)),
+          panX: clampPan(g.startPanX + dx, prev.zoom),
+          panY: clampPan(g.startPanY + dy, prev.zoom),
         }));
       }
     } else if (g.mode === 'pinch' && e.touches.length === 2) {
@@ -2237,14 +2305,16 @@ export function App() {
       const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
       const midX = (t0.clientX + t1.clientX) * 0.5;
       const midY = (t0.clientY + t1.clientY) * 0.5;
-      const nextZoom = Math.max(0.55, Math.min(2.6, g.startZoom * (dist / g.startDist)));
-      const dx = ((midX - g.startX) / window.innerWidth) * 2;
-      const dy = -((midY - g.startY) / window.innerHeight) * 2;
+      const nextZoom = clampZoom(g.startZoom * (dist / g.startDist));
+      const k = nextZoom / g.startZoom;
+      // Keep the model point that was under the fingers at gesture start under their midpoint now.
+      const [sx, sy] = clientToClip(canvasRef.current, g.startX, g.startY);
+      const [mx, my] = clientToClip(canvasRef.current, midX, midY);
       setRenderOptions((prev) => ({
         ...prev,
         zoom: nextZoom,
-        panX: Math.max(-0.85, Math.min(0.85, g.startPanX + dx)),
-        panY: Math.max(-0.85, Math.min(0.85, g.startPanY + dy)),
+        panX: clampPan(mx - (sx - g.startPanX) * k, nextZoom),
+        panY: clampPan(my - (sy - g.startPanY) * k, nextZoom),
       }));
     }
   };
@@ -2675,6 +2745,21 @@ export function App() {
           </div>
         )}
 
+        {!isObsMode && !petStatus.open && (
+          <RegionFeedback
+            active={regionFeedbackOpen && !chromeHidden}
+            onClose={closeRegionFeedback}
+            canvasRef={canvasRef}
+            manifest={manifest}
+            view={renderOptions}
+            getParams={() => liveParamsRef.current}
+            characterName={activeCopy.name}
+            locale={locale}
+            onToast={showToast}
+            onCountChange={setRegionFeedbackCount}
+          />
+        )}
+
         {petStatus.open && !isObsMode && (
           <div
             onMouseDown={(e) => e.stopPropagation()}
@@ -2870,12 +2955,36 @@ export function App() {
               <Redo2 className="w-3.5 h-3.5" />
             </button>
 
+            <button
+              type="button"
+              onClick={() => setRegionFeedbackOpen((v) => !v)}
+              aria-pressed={regionFeedbackOpen}
+              className="md3-interactive relative w-7 h-7 rounded-full flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
+              style={
+                regionFeedbackOpen
+                  ? { background: 'var(--md-sys-color-primary)', color: 'var(--md-sys-color-on-primary)' }
+                  : undefined
+              }
+              title={REGION_FEEDBACK_COPY[locale].button}
+              aria-label={REGION_FEEDBACK_COPY[locale].button}
+            >
+              <SquareDashedMousePointer className="w-3.5 h-3.5" />
+              {regionFeedbackCount > 0 && (
+                <span
+                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full text-[9px] font-bold font-mono-num flex items-center justify-center"
+                  style={{ background: '#ff2d2d', color: '#fff' }}
+                >
+                  {regionFeedbackCount}
+                </span>
+              )}
+            </button>
+
             <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
 
             <button
               type="button"
               onClick={() =>
-                setRenderOptions((p) => ({ ...p, zoom: Math.max(0.55, p.zoom - 0.12) }))
+                setRenderOptions((p) => zoomView(p, p.zoom / ZOOM_BUTTON_STEP))
               }
               className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
               title={t.zoomOut}
@@ -2890,7 +2999,7 @@ export function App() {
             <button
               type="button"
               onClick={() =>
-                setRenderOptions((p) => ({ ...p, zoom: Math.min(2.6, p.zoom + 0.12) }))
+                setRenderOptions((p) => zoomView(p, p.zoom * ZOOM_BUTTON_STEP))
               }
               className="md3-interactive w-7 h-7 rounded-full flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
               title={t.zoomIn}
